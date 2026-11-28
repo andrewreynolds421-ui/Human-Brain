@@ -56,6 +56,7 @@ REL = 0              # Stage 102: a relational step - every ordered pair of reca
                      #     learned role slots (e.g. thing / relation / other thing) - instead of a bag of its words, so who is
                      #     left of whom survives into the pair step
 D_REL = 128
+LIFE = os.environ.get("LIFE", "")   # Stage 100: train and test on VEGA's life - "floor" (working window only) or "store" (every episode kept)
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
 
 
@@ -249,7 +250,7 @@ def main():
     global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL; REL = a.rel
     if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
     ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
-    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + os.environ.get("EV_TAG", "")
+    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -329,7 +330,11 @@ def main():
             net.train(); return float(np.concatenate(hit).mean())
 
         NT = int(os.environ.get("EV_NTEST", 0)) or None                                        # smoke tests: fewer test items
-        tasks, allc = load_all(); T = sorted(tasks); rng = np.random.default_rng(890 + a.seed)
+        if LIFE:                                                                              # Stage 100: VEGA's life (scripts/stage100.py)
+            import stage100 as S100
+            tasks, allc = S100.load(LIFE)
+        else: tasks, allc = load_all()
+        T = sorted(tasks); rng = np.random.default_rng(890 + a.seed)
         if a.val:                                                                             # Stage 99: last 10 % of each task's training stories held out
             for t in T:
                 tr = tasks[t]["train"]; k = len(tr) // 10; tasks[t]["val"] = tr[-k:]; tasks[t]["train"] = tr[:-k]
@@ -424,6 +429,10 @@ def main():
             hops = []; acc = accuracy(tasks[t]["test"][:NT], hops); out["tasks"][tasks[t]["name"]] = round(acc, 4)
             if hops: out["step_hits"][tasks[t]["name"]] = [round(float(np.mean([h[j] for h in hops if len(h) > j])), 3) for j in range(max(map(len, hops)))]   # does recall step j land on supporting sentence j?
             print(tasks[t]["name"], round(acc, 4), out["step_hits"].get(tasks[t]["name"]), flush=True)
+        if LIFE:                                                                              # Stage 100: how recall holds up with time
+            allt = [it for t in T for it in tasks[t]["test"][:NT] if it["kind"] != "never"]
+            out["life_by_delay"] = {k: dict(n=len(g), acc=round(accuracy(g), 4)) for k, g in S100.by_delay(allt).items()}
+            print("by delay (days):", out["life_by_delay"], flush=True)
         out["passed_95"] = int(sum(v >= 0.95 for v in out["tasks"].values())); out["mean_error"] = round(100 * (1 - np.mean(list(out["tasks"].values()))), 2)
         out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel)
         if a.val:
