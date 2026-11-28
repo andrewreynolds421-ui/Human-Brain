@@ -1,0 +1,147 @@
+built {'page_nouns_det': 0.9425, 'page_nouns_refl_number': 0.9925, 'page_nouns_refl_gender': 0.9575, 'page_nouns_refl_across': 0.9475, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.98, 'page_nouns_gap_wh': 0.9975, 'page_nouns_gap_that': 0.9975, 'page_nouns_aux_agree_relative': 0.985, 'page_nouns_verb_agree_relative': 0.8175, 'page_nouns_who_gap': 0.9675, 'page_nouns_name_reflexive': 0.95, 'page_nouns_question_ever': 0.09, 'held_out_nouns_det': 0.7675, 'held_out_nouns_refl_number': 0.935, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8625, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.5375, 'held_out_nouns_gap_wh': 0.9125, 'held_out_nouns_gap_that': 0.9625, 'held_out_nouns_aux_agree_relative': 0.5925, 'held_out_nouns_verb_agree_relative': 0.6775, 'held_out_nouns_who_gap': 0.425, 'held_out_nouns_name_reflexive': 0.95, 'held_out_nouns_question_ever': 0.09}
+{'questions': 16000, 'minutes': 2.1, 'loss': 1.182}
+{'questions': 32000, 'minutes': 4.2, 'loss': 1.388}
+{'questions': 48000, 'minutes': 6.2, 'loss': 0.821}
+{'questions': 64000, 'minutes': 8.6, 'loss': 0.065}
+task weights [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05] errors [0.0, 0.12, 0.33, 0.19, 0.12, 0.19, 0.16, 0.11, 0.09, 0.28, 0.02, 0.0, 0.03, 0.31, 0.0, 0.02, 0.56, 0.09, 0.88, 0.0]
+{'questions': 80000, 'minutes': 10.9, 'loss': 0.71}
+{'questions': 96000, 'minutes': 13.2, 'loss': 0.911}
+{'questions': 112000, 'minutes': 15.5, 'loss': 0.954}
+{'questions': 128000, 'minutes': 17.7, 'loss': 0.771}
+task weights [0.028, 0.044, 0.07, 0.052, 0.044, 0.052, 0.048, 0.042, 0.04, 0.064, 0.03, 0.028, 0.032, 0.068, 0.028, 0.03, 0.1, 0.04, 0.14, 0.028] errors [0.0, 0.05, 0.33, 0.23, 0.03, 0.05, 0.3, 0.05, 0.02, 0.14, 0.05, 0.02, 0.03, 0.08, 0.0, 0.05, 0.47, 0.11, 0.81, 0.0]
+{'questions': 144000, 'minutes': 20.0, 'loss': 1.128}
+{'questions': 160000, 'minutes': 22.2, 'loss': 0.01}
+{'questions': 176000, 'minutes': 24.5, 'loss': 1.278}
+{'questions': 192000, 'minutes': 26.7, 'loss': 0.276}
+task weights [0.028, 0.035, 0.079, 0.065, 0.033, 0.035, 0.075, 0.035, 0.031, 0.05, 0.035, 0.031, 0.033, 0.04, 0.028, 0.035, 0.101, 0.045, 0.155, 0.028] errors [0.0, 0.14, 0.14, 0.14, 0.03, 0.03, 0.14, 0.03, 0.0, 0.09, 0.05, 0.0, 0.02, 0.05, 0.0, 0.05, 0.5, 0.05, 0.72, 0.0]
+{'questions': 208000, 'minutes': 28.9, 'loss': 1.04}
+{'questions': 224000, 'minutes': 31.0, 'loss': 0.446}
+{'questions': 240000, 'minutes': 33.2, 'loss': 0.764}
+{'questions': 256000, 'minutes': 35.4, 'loss': 0.968}
+task weights [0.029, 0.056, 0.056, 0.056, 0.035, 0.035, 0.056, 0.035, 0.029, 0.047, 0.038, 0.029, 0.032, 0.038, 0.029, 0.038, 0.126, 0.038, 0.169, 0.029] errors [0.0, 0.06, 0.2, 0.09, 0.02, 0.02, 0.14, 0.09, 0.0, 0.11, 0.02, 0.0, 0.02, 0.0, 0.0, 0.03, 0.48, 0.12, 0.69, 0.0]
+{'questions': 272000, 'minutes': 37.6, 'loss': 1.075}
+{'questions': 288000, 'minutes': 39.6, 'loss': 0.725}
+{'questions': 304000, 'minutes': 41.8, 'loss': 0.232}
+{'questions': 320000, 'minutes': 44.1, 'loss': 0.369}
+task weights [0.029, 0.042, 0.07, 0.048, 0.032, 0.032, 0.057, 0.048, 0.029, 0.051, 0.032, 0.029, 0.032, 0.029, 0.029, 0.035, 0.126, 0.054, 0.167, 0.029] errors [0.02, 0.06, 0.17, 0.16, 0.03, 0.05, 0.14, 0.0, 0.03, 0.08, 0.02, 0.0, 0.02, 0.05, 0.0, 0.03, 0.34, 0.11, 0.66, 0.0]
+{'questions': 336000, 'minutes': 46.3, 'loss': 0.047}
+{'questions': 352000, 'minutes': 48.6, 'loss': 1.221}
+{'questions': 368000, 'minutes': 50.8, 'loss': 0.807}
+{'questions': 384000, 'minutes': 53.0, 'loss': 0.061}
+task weights [0.033, 0.043, 0.066, 0.062, 0.036, 0.039, 0.059, 0.029, 0.036, 0.046, 0.033, 0.029, 0.033, 0.039, 0.029, 0.036, 0.102, 0.052, 0.169, 0.029] errors [0.0, 0.03, 0.28, 0.03, 0.0, 0.02, 0.16, 0.08, 0.0, 0.02, 0.0, 0.0, 0.0, 0.03, 0.0, 0.0, 0.39, 0.11, 0.53, 0.0]
+{'questions': 400000, 'minutes': 55.4, 'loss': 1.738}
+{'questions': 416000, 'minutes': 57.8, 'loss': 0.817}
+{'questions': 432000, 'minutes': 60.3, 'loss': 0.254}
+{'questions': 448000, 'minutes': 62.6, 'loss': 0.363}
+task weights [0.03, 0.037, 0.098, 0.037, 0.03, 0.034, 0.068, 0.049, 0.03, 0.034, 0.03, 0.03, 0.03, 0.037, 0.03, 0.03, 0.124, 0.056, 0.158, 0.03] errors [0.0, 0.03, 0.2, 0.05, 0.03, 0.03, 0.16, 0.02, 0.0, 0.08, 0.02, 0.0, 0.02, 0.0, 0.0, 0.05, 0.42, 0.05, 0.34, 0.0]
+{'questions': 464000, 'minutes': 65.0, 'loss': 0.034}
+{'questions': 480000, 'minutes': 67.3, 'loss': 0.324}
+{'questions': 496000, 'minutes': 69.6, 'loss': 0.935}
+{'questions': 512000, 'minutes': 71.8, 'loss': 0.054}
+task weights [0.03, 0.039, 0.084, 0.043, 0.039, 0.039, 0.072, 0.034, 0.03, 0.051, 0.034, 0.03, 0.034, 0.03, 0.03, 0.043, 0.142, 0.043, 0.122, 0.03] errors [0.0, 0.11, 0.27, 0.03, 0.02, 0.0, 0.12, 0.0, 0.0, 0.08, 0.02, 0.0, 0.0, 0.02, 0.0, 0.05, 0.38, 0.12, 0.23, 0.0]
+{'questions': 528000, 'minutes': 74.1, 'loss': 0.004}
+{'questions': 544000, 'minutes': 76.4, 'loss': 0.01}
+{'questions': 560000, 'minutes': 78.8, 'loss': 0.643}
+{'questions': 576000, 'minutes': 81.3, 'loss': 0.237}
+task weights [0.03, 0.06, 0.103, 0.039, 0.035, 0.03, 0.064, 0.03, 0.03, 0.052, 0.035, 0.03, 0.03, 0.035, 0.03, 0.043, 0.132, 0.064, 0.094, 0.03] errors [0.0, 0.02, 0.09, 0.03, 0.02, 0.02, 0.14, 0.06, 0.02, 0.03, 0.0, 0.0, 0.0, 0.0, 0.0, 0.02, 0.44, 0.11, 0.09, 0.0]
+{'questions': 592000, 'minutes': 83.6, 'loss': 0.001}
+{'questions': 608000, 'minutes': 85.8, 'loss': 0.295}
+{'questions': 624000, 'minutes': 88.1, 'loss': 0.455}
+{'questions': 640000, 'minutes': 90.3, 'loss': 0.399}
+task weights [0.032, 0.037, 0.063, 0.042, 0.037, 0.037, 0.079, 0.053, 0.037, 0.042, 0.032, 0.032, 0.032, 0.032, 0.032, 0.037, 0.18, 0.069, 0.063, 0.032] errors [0.0, 0.05, 0.17, 0.03, 0.02, 0.0, 0.09, 0.03, 0.02, 0.06, 0.0, 0.0, 0.03, 0.05, 0.0, 0.03, 0.47, 0.11, 0.12, 0.0]
+{'questions': 656000, 'minutes': 92.6, 'loss': 0.006}
+{'questions': 672000, 'minutes': 94.9, 'loss': 0.777}
+{'questions': 688000, 'minutes': 97.3, 'loss': 0.115}
+{'questions': 704000, 'minutes': 99.7, 'loss': 0.69}
+task weights [0.031, 0.045, 0.082, 0.04, 0.036, 0.031, 0.059, 0.04, 0.036, 0.05, 0.031, 0.031, 0.04, 0.045, 0.031, 0.04, 0.17, 0.063, 0.068, 0.031] errors [0.0, 0.05, 0.36, 0.0, 0.02, 0.0, 0.08, 0.02, 0.0, 0.0, 0.02, 0.0, 0.0, 0.0, 0.0, 0.03, 0.48, 0.03, 0.02, 0.0]
+{'questions': 720000, 'minutes': 102.2, 'loss': 0.476}
+{'questions': 736000, 'minutes': 104.7, 'loss': 0.644}
+{'questions': 752000, 'minutes': 107.3, 'loss': 0.496}
+{'questions': 768000, 'minutes': 109.7, 'loss': 0.002}
+task weights [0.032, 0.047, 0.152, 0.032, 0.037, 0.032, 0.058, 0.037, 0.032, 0.032, 0.037, 0.032, 0.032, 0.032, 0.032, 0.042, 0.194, 0.042, 0.037, 0.032] errors [0.0, 0.06, 0.11, 0.0, 0.02, 0.0, 0.11, 0.05, 0.0, 0.0, 0.02, 0.0, 0.02, 0.0, 0.0, 0.02, 0.42, 0.03, 0.02, 0.0]
+{'questions': 784000, 'minutes': 112.1, 'loss': 0.297}
+{'questions': 800000, 'minutes': 114.3, 'loss': 0.005}
+{'questions': 816000, 'minutes': 116.6, 'loss': 0.01}
+{'questions': 832000, 'minutes': 118.9, 'loss': 0.357}
+task weights [0.033, 0.058, 0.076, 0.033, 0.039, 0.033, 0.076, 0.052, 0.033, 0.033, 0.039, 0.033, 0.039, 0.033, 0.033, 0.039, 0.2, 0.045, 0.039, 0.033] errors [0.0, 0.03, 0.12, 0.0, 0.0, 0.0, 0.09, 0.0, 0.0, 0.02, 0.0, 0.0, 0.03, 0.0, 0.0, 0.03, 0.44, 0.03, 0.03, 0.0]
+{'questions': 848000, 'minutes': 121.4, 'loss': 0.006}
+{'questions': 864000, 'minutes': 123.8, 'loss': 0.071}
+{'questions': 880000, 'minutes': 126.2, 'loss': 0.12}
+{'questions': 896000, 'minutes': 128.6, 'loss': 0.289}
+task weights [0.033, 0.046, 0.084, 0.033, 0.033, 0.033, 0.071, 0.033, 0.033, 0.04, 0.033, 0.033, 0.046, 0.033, 0.033, 0.046, 0.211, 0.046, 0.046, 0.033] errors [0.0, 0.03, 0.14, 0.0, 0.0, 0.0, 0.22, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.02, 0.47, 0.03, 0.02, 0.0]
+{'questions': 912000, 'minutes': 131.1, 'loss': 0.001}
+{'questions': 928000, 'minutes': 133.5, 'loss': 0.158}
+{'questions': 944000, 'minutes': 135.8, 'loss': 0.443}
+{'questions': 960000, 'minutes': 138.0, 'loss': 1.7}
+task weights [0.033, 0.044, 0.086, 0.033, 0.033, 0.033, 0.115, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.038, 0.21, 0.044, 0.038, 0.033] errors [0.0, 0.03, 0.17, 0.0, 0.02, 0.0, 0.09, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.39, 0.02, 0.05, 0.0]
+{'questions': 976000, 'minutes': 140.3, 'loss': 0.188}
+{'questions': 992000, 'minutes': 142.6, 'loss': 0.054}
+{'questions': 1008000, 'minutes': 144.8, 'loss': 0.067}
+{'questions': 1024000, 'minutes': 147.1, 'loss': 0.193}
+task weights [0.033, 0.047, 0.106, 0.033, 0.04, 0.033, 0.073, 0.04, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.199, 0.04, 0.053, 0.033] errors [0.0, 0.05, 0.09, 0.0, 0.0, 0.0, 0.06, 0.05, 0.0, 0.0, 0.02, 0.0, 0.02, 0.0, 0.0, 0.02, 0.36, 0.02, 0.02, 0.0]
+{'questions': 1040000, 'minutes': 149.3, 'loss': 0.013}
+{'questions': 1056000, 'minutes': 151.6, 'loss': 0.291}
+{'questions': 1072000, 'minutes': 154.0, 'loss': 0.05}
+{'questions': 1088000, 'minutes': 156.3, 'loss': 0.024}
+task weights [0.034, 0.056, 0.077, 0.034, 0.034, 0.034, 0.063, 0.056, 0.034, 0.034, 0.041, 0.034, 0.041, 0.034, 0.034, 0.041, 0.199, 0.041, 0.041, 0.034] errors [0.0, 0.06, 0.11, 0.0, 0.02, 0.0, 0.05, 0.05, 0.0, 0.0, 0.02, 0.0, 0.02, 0.0, 0.0, 0.0, 0.33, 0.09, 0.0, 0.0]
+{'questions': 1104000, 'minutes': 158.6, 'loss': 0.012}
+{'questions': 1120000, 'minutes': 161.1, 'loss': 0.155}
+{'questions': 1136000, 'minutes': 163.4, 'loss': 0.125}
+{'questions': 1152000, 'minutes': 165.7, 'loss': 0.001}
+task weights [0.034, 0.061, 0.082, 0.034, 0.041, 0.034, 0.054, 0.054, 0.034, 0.034, 0.041, 0.034, 0.041, 0.034, 0.034, 0.034, 0.178, 0.075, 0.034, 0.034] errors [0.0, 0.03, 0.06, 0.0, 0.0, 0.0, 0.05, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.02, 0.0, 0.02, 0.34, 0.03, 0.0, 0.0]
+{'questions': 1168000, 'minutes': 167.9, 'loss': 0.001}
+{'questions': 1184000, 'minutes': 170.2, 'loss': 0.097}
+{'questions': 1200000, 'minutes': 172.4, 'loss': 0.373}
+{'questions': 1216000, 'minutes': 174.6, 'loss': 0.358}
+task weights [0.035, 0.052, 0.068, 0.035, 0.035, 0.035, 0.06, 0.044, 0.035, 0.035, 0.035, 0.035, 0.035, 0.044, 0.035, 0.044, 0.214, 0.052, 0.035, 0.035] errors [0.0, 0.02, 0.06, 0.0, 0.0, 0.0, 0.05, 0.02, 0.0, 0.0, 0.02, 0.0, 0.0, 0.0, 0.0, 0.02, 0.33, 0.03, 0.02, 0.0]
+{'questions': 1232000, 'minutes': 176.8, 'loss': 0.231}
+{'questions': 1248000, 'minutes': 179.1, 'loss': 0.001}
+{'questions': 1264000, 'minutes': 181.4, 'loss': 0.282}
+{'questions': 1280000, 'minutes': 183.5, 'loss': 0.138}
+task weights [0.036, 0.044, 0.069, 0.036, 0.036, 0.036, 0.06, 0.044, 0.036, 0.036, 0.044, 0.036, 0.036, 0.036, 0.036, 0.044, 0.209, 0.052, 0.044, 0.036] errors [0.0, 0.03, 0.11, 0.0, 0.0, 0.0, 0.05, 0.02, 0.0, 0.0, 0.0, 0.0, 0.02, 0.0, 0.0, 0.02, 0.33, 0.02, 0.0, 0.0]
+{'questions': 1296000, 'minutes': 185.9, 'loss': 0.246}
+{'questions': 1312000, 'minutes': 188.2, 'loss': 0.092}
+{'questions': 1328000, 'minutes': 190.6, 'loss': 0.012}
+{'questions': 1344000, 'minutes': 192.9, 'loss': 0.109}
+task weights [0.035, 0.051, 0.091, 0.035, 0.035, 0.035, 0.059, 0.043, 0.035, 0.035, 0.035, 0.035, 0.043, 0.035, 0.035, 0.043, 0.203, 0.043, 0.035, 0.035] errors [0.0, 0.02, 0.08, 0.0, 0.0, 0.0, 0.05, 0.02, 0.0, 0.0, 0.02, 0.0, 0.02, 0.0, 0.0, 0.0, 0.41, 0.02, 0.0, 0.0]
+{'questions': 1360000, 'minutes': 195.2, 'loss': 0.175}
+{'questions': 1376000, 'minutes': 197.5, 'loss': 0.002}
+{'questions': 1392000, 'minutes': 199.7, 'loss': 0.18}
+{'questions': 1408000, 'minutes': 202.0, 'loss': 0.268}
+task weights [0.035, 0.043, 0.074, 0.035, 0.035, 0.035, 0.058, 0.043, 0.035, 0.035, 0.043, 0.035, 0.043, 0.035, 0.035, 0.035, 0.236, 0.043, 0.035, 0.035] errors [0.0, 0.02, 0.05, 0.0, 0.0, 0.0, 0.06, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 0.02, 0.0, 0.0]
+{'questions': 1424000, 'minutes': 204.2, 'loss': 0.023}
+{'questions': 1440000, 'minutes': 206.5, 'loss': 0.121}
+{'questions': 1456000, 'minutes': 208.7, 'loss': 0.072}
+{'questions': 1472000, 'minutes': 210.9, 'loss': 0.206}
+task weights [0.037, 0.046, 0.064, 0.037, 0.037, 0.037, 0.073, 0.046, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.211, 0.046, 0.037, 0.037] errors [0.0, 0.02, 0.08, 0.0, 0.0, 0.0, 0.05, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.22, 0.03, 0.0, 0.0]
+{'questions': 1488000, 'minutes': 213.2, 'loss': 0.314}
+{'questions': 1504000, 'minutes': 215.4, 'loss': 0.001}
+{'questions': 1520000, 'minutes': 217.6, 'loss': 0.0}
+{'questions': 1536000, 'minutes': 219.8, 'loss': 0.096}
+task weights [0.037, 0.047, 0.086, 0.037, 0.037, 0.037, 0.066, 0.047, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.037, 0.173, 0.057, 0.037, 0.037] errors [0.0, 0.02, 0.06, 0.0, 0.0, 0.0, 0.05, 0.03, 0.0, 0.0, 0.02, 0.0, 0.02, 0.0, 0.0, 0.0, 0.23, 0.0, 0.0, 0.0]
+{'questions': 1552000, 'minutes': 222.2, 'loss': 0.003}
+{'questions': 1568000, 'minutes': 224.6, 'loss': 0.06}
+{'questions': 1584000, 'minutes': 226.8, 'loss': 0.001}
+{'questions': 1600000, 'minutes': 229.1, 'loss': 0.187}
+qa1_single-supporting-fact 1.0 [1.0]
+qa2_two-supporting-facts 0.974 [1.0, 0.945]
+qa3_three-supporting-facts 0.872 [0.998, 0.976, 0.845]
+qa4_two-arg-relations 1.0 [0.989]
+qa5_three-arg-relations 0.995 [0.991]
+qa6_yes-no-questions 1.0 [0.997]
+qa7_counting 0.962 [0.996, 0.976, 1.0]
+qa8_lists-sets 0.954 [1.0, 0.976, 0.864]
+qa9_simple-negation 1.0 [0.996]
+qa10_indefinite-knowledge 0.994 [0.996]
+qa11_basic-coreference 0.996 [1.0, 0.995]
+qa12_conjunction 0.999 [1.0]
+qa13_compound-coreference 1.0 [1.0, 1.0]
+qa14_time-reasoning 1.0 [0.999, 1.0]
+qa15_basic-deduction 1.0 [1.0, 1.0]
+qa16_basic-induction 1.0 [1.0, 1.0, 1.0]
+qa17_positional-reasoning 0.709 [1.0, 1.0]
+qa18_size-reasoning 0.982 [0.617, 0.898]
+qa19_path-finding 0.995 [0.742, 0.997]
+qa20_agents-motivations 1.0 [1.0]
+{'passages': {'1': 0.2874, '2': 0.2869, '3': 0.2967, '4': 0.3167, '5': 0.2967, '6': 0.3167, '7+': 0.2633}, 'passages_reader': {'1': 0.4176, '2': 0.4221, '3': 0.3533, '4': 0.3933, '5': 0.2733, '6': 0.33, '7+': 0.2933}, 'passages_both': {'1': 0.4253, '2': 0.4385, '3': 0.3867, '4': 0.4467, '5': 0.3733, '6': 0.3867, '7+': 0.3633}, 'passages_most_frequent': {'1': 0.1762, '2': 0.2869, '3': 0.2967, '4': 0.2833, '5': 0.2367, '6': 0.3233, '7+': 0.2733}}
+{"seed": 1, "questions": 1600000, "tasks": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 0.974, "qa3_three-supporting-facts": 0.872, "qa4_two-arg-relations": 1.0, "qa5_three-arg-relations": 0.995, "qa6_yes-no-questions": 1.0, "qa7_counting": 0.962, "qa8_lists-sets": 0.954, "qa9_simple-negation": 1.0, "qa10_indefinite-knowledge": 0.994, "qa11_basic-coreference": 0.996, "qa12_conjunction": 0.999, "qa13_compound-coreference": 1.0, "qa14_time-reasoning": 1.0, "qa15_basic-deduction": 1.0, "qa16_basic-induction": 1.0, "qa17_positional-reasoning": 0.709, "qa18_size-reasoning": 0.982, "qa19_path-finding": 0.995, "qa20_agents-motivations": 1.0}, "step_hits": {"qa1_single-supporting-fact": [1.0], "qa2_two-supporting-facts": [1.0, 0.945], "qa3_three-supporting-facts": [0.998, 0.976, 0.845], "qa4_two-arg-relations": [0.989], "qa5_three-arg-relations": [0.991], "qa6_yes-no-questions": [0.997], "qa7_counting": [0.996, 0.976, 1.0], "qa8_lists-sets": [1.0, 0.976, 0.864], "qa9_simple-negation": [0.996], "qa10_indefinite-knowledge": [0.996], "qa11_basic-coreference": [1.0, 0.995], "qa12_conjunction": [1.0], "qa13_compound-coreference": [1.0, 1.0], "qa14_time-reasoning": [0.999, 1.0], "qa15_basic-deduction": [1.0, 1.0], "qa16_basic-induction": [1.0, 1.0, 1.0], "qa17_positional-reasoning": [1.0, 1.0], "qa18_size-reasoning": [0.617, 0.898], "qa19_path-finding": [0.742, 0.997], "qa20_agents-motivations": [1.0]}, "config": {"reader": "stage 73", "sup": 1, "roles": true, "sem": false, "space": false, "space_sup": false, "entities": false, "reward": false, "hindsight": false, "passages": true, "one_answer_list": 60, "hops": 3, "tag": "events_sup1_roles_val_cos_mix_prio_rel2_s102_", "n_params": 1857810}, "passed_95": 18, "mean_error": 2.84, "recipe": {"wd": 0.0, "sched": "cos", "drop": 0.0, "mix": true, "prio": true, "fade": 0.0, "aug": 0.0, "val": true, "rel": 2}, "val": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 0.962, "qa3_three-supporting-facts": 0.871, "qa4_two-arg-relations": 1.0, "qa5_three-arg-relations": 0.999, "qa6_yes-no-questions": 1.0, "qa7_counting": 0.952, "qa8_lists-sets": 0.973, "qa9_simple-negation": 1.0, "qa10_indefinite-knowledge": 0.994, "qa11_basic-coreference": 0.996, "qa12_conjunction": 1.0, "qa13_compound-coreference": 1.0, "qa14_time-reasoning": 1.0, "qa15_basic-deduction": 1.0, "qa16_basic-induction": 1.0, "qa17_positional-reasoning": 0.759, "qa18_size-reasoning": 0.99, "qa19_path-finding": 0.996, "qa20_agents-motivations": 1.0}, "val_mean_error": 2.54, "train_sample": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 0.99, "qa3_three-supporting-facts": 0.9667, "qa4_two-arg-relations": 1.0, "qa5_three-arg-relations": 1.0, "qa6_yes-no-questions": 1.0, "qa7_counting": 0.9933, "qa8_lists-sets": 0.97, "qa9_simple-negation": 1.0, "qa10_indefinite-knowledge": 1.0, "qa11_basic-coreference": 0.9967, "qa12_conjunction": 1.0, "qa13_compound-coreference": 1.0, "qa14_time-reasoning": 1.0, "qa15_basic-dedu
