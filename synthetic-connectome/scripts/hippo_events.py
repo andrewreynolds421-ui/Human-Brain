@@ -49,6 +49,10 @@ SPACE = False        # Stage 92: a spatial map - things are placed in 2-D so tha
 ROLES = False        # Stage 90b: role-aware recall - read one word of the recalled event by its role in the sentence
 SEM = False          # Stage 90a: word meaning from the semantic cortex (scripts/semantic_cortex.py) joined to every word
 D_SEM = 128
+REL = 0              # Stage 102: a relational step - every ordered pair of recalled facts (with the question) goes through one shared
+                     # network and the results are summed (Santoro et al. 2017; Palm et al. 2018). 1 = after recall, into the answer;
+                     # 2 = also between recall steps, so what one pair implies can steer the next recall (three-fact chains)
+D_REL = 128
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
 
 
@@ -123,11 +127,11 @@ def build(M, seed):
             super().__init__()
             s.wk = nn.Linear(E, D_KEY); s.pp = nn.Linear(D_KEY, N_DG)                              # EC -> DG / CA3 key (as Stage 75)
             s.ksal = nn.Linear(H, 1); s.sal = nn.Linear(E, 1); s.sproj = nn.Linear(H, D)           # key strength (role), importance, event gist
-            s.pfc0 = nn.Linear(H, P); s.pfc = nn.GRUCell((1 + NR) * E + D, P)                             # prefrontal working memory
+            s.pfc0 = nn.Linear(H, P); s.pfc = nn.GRUCell((1 + NR) * E + D + (D_REL if REL >= 2 else 0), P)                             # prefrontal working memory
             s.cue_q = nn.Linear(P, E); s.qs = nn.Linear(P, D); s.tw = nn.Linear(P, 3)              # cue word, gist cue, time (recency / before / after)
             s.beta = nn.Parameter(torch.tensor(10.0)); s.temp = nn.Parameter(torch.tensor(5.0))
             s.reent = nn.Sequential(nn.Linear(E + P, 256), nn.Tanh(), nn.Linear(256, E))           # big loop (Stage 84); starts as a copy
-            s.mix = nn.Linear(H, NR * HOPS + 1 + (1 if ENTITIES else 0)); s.dec = nn.Sequential(nn.Linear(P + H + NR * HOPS * E + HOPS + 1 + (64 if SPACE else 0) + (D_ENT if ENTITIES else 0), 256), nn.Tanh(), nn.Linear(256, E))
+            s.mix = nn.Linear(H, NR * HOPS + 1 + (1 if ENTITIES else 0)); s.dec = nn.Sequential(nn.Linear(P + H + NR * HOPS * E + HOPS + 1 + (64 if SPACE else 0) + (D_ENT if ENTITIES else 0) + (D_REL if REL else 0), 256), nn.Tanh(), nn.Linear(256, E))
             if ROLES: s.hproj = nn.Linear(H, D); s.rq = nn.Linear(P + E, D)                          # a word's role (from its context) / the role asked for
             if SPACE:                                                                              # entorhinal-like map (MODEL)
                 s.sp_h = nn.Linear(H, D); s.sp_u = nn.Parameter(torch.randn(2, D) * 0.1)             # which two things a sentence relates (by role)
@@ -144,6 +148,15 @@ def build(M, seed):
             with torch.no_grad():
                 s.reent[2].weight.zero_(); s.reent[2].bias.zero_(); s.recw.weight.zero_(); s.recw.bias.zero_(); s.tw.weight.zero_(); s.tw.bias.zero_()
             g = torch.Generator().manual_seed(89 + seed); s.register_buffer("dg", torch.randn(D_KEY, N_DG, generator=g) / D_KEY ** 0.5)
+            if REL:                                                                                # Stage 102 (created last: everything above starts as before)
+                s.rel_q = nn.Linear(H, 64); s.rel_g = nn.Sequential(nn.Linear(2 * NR * E + 64, 256), nn.ReLU(), nn.Linear(256, 256), nn.ReLU(), nn.Linear(256, D_REL))
+                s.rel_f = nn.Sequential(nn.Linear(D_REL, D_REL), nn.ReLU(), nn.Linear(D_REL, D_REL))
+
+        def relate(s, objs, q):
+            """Relational step: g(o_i, o_j, q) for every ordered pair of recalled facts, summed, then f."""
+            o = torch.stack(objs, 1); B, K, _ = o.shape; qq = s.rel_q(q)
+            pairs = torch.cat([o[:, :, None].expand(-1, -1, K, -1), o[:, None].expand(-1, K, -1, -1), qq[:, None, None].expand(-1, K, K, -1)], -1)
+            return s.rel_f(s.rel_g(pairs).sum((1, 2)) / K)
 
         def code(s, e):
             k = s.wk(e); a = s.pp(k); d = torch.relu(k @ s.dg); kth = d.topk(int(ACTIVE * N_DG), dim=-1).values[..., -1:]
@@ -158,6 +171,7 @@ def build(M, seed):
             lsm = torch.log(smask + 1e-9); lm = torch.log(qmask + 1e-9)
             st = torch.tanh(s.pfc0(q)); tau = torch.ones(B); found, rs, scs, atts, counts, rr = [], [], [], [], [], []; pol = torch.zeros(B); ent = torch.zeros(B)
             if ROLES: hrole = s.hproj(hs); lmask = torch.log(mask + 1e-9)
+            objs = []
             for k in range(HOPS):
                 Sq = torch.cat([qe] + [f[:, None] for f in found], 1); Sm = torch.cat([lm] + [torch.zeros(B, 1)] * len(found), 1)
                 cue = (torch.softmax((Sq * s.cue_q(st)[:, None]).sum(-1) / Ed ** 0.5 + Sm, -1)[..., None] * Sq).sum(1)
@@ -178,10 +192,12 @@ def build(M, seed):
                     wsc = (hrole * s.rq(torch.cat([st, cue], -1))[:, None]).sum(-1) / D ** 0.5
                     w2 = torch.softmax(torch.log(torch.einsum("bs,bst->bt", a, Mh) + 1e-9) + wsc + lmask, -1)
                     r2 = (w2[..., None] * es).sum(1); extra = [r2]; rr.append(r2)
-                st = s.pfc(torch.cat([r, cue] + extra + [(a[..., None] * ssum).sum(1)], -1), st)
+                if REL: objs.append(torch.cat([r] + extra, -1))
+                relin = [s.relate(objs, q)] if REL >= 2 else []
+                st = s.pfc(torch.cat([r, cue] + extra + [(a[..., None] * ssum).sum(1)] + relin, -1), st)
                 found += extra
                 found.append(r + s.reent(torch.cat([r, st], -1))); rs.append(r); scs.append(torch.log_softmax(sc, -1)); atts.append(a)
-            spf = []
+            spf = [s.relate(objs, q)] if REL else []
             if SPACE:
                 wr = torch.softmax(torch.einsum("btd,rd->brt", s.sp_h(hs), s.sp_u)[:, :, None, :] + torch.log(Mh + 1e-9)[:, None], -1)   # (B, 2, S, T)
                 kc = s.code(torch.einsum("brst,bte->brse", wr, es)); d = s.sp_d(send); g = torch.sigmoid(s.sp_g(send)) * smask[..., None]
@@ -193,7 +209,7 @@ def build(M, seed):
                 aq = torch.softmax((qe[:, None] * s.sp_q(q).view(B, 2, Ed)[:, :, None]).sum(-1) / Ed ** 0.5 + lm[:, None], -1)
                 pq = torch.einsum("brn,bnk->brk", s.code(torch.einsum("brl,ble->bre", aq, qe)), Pm)  # where the two things asked about are
                 occ = [torch.tanh((torch.exp(-((pq[:, r, None, None, :] + s.dirs[None, :, None, :] - allp[:, None]) ** 2).sum(-1) / 0.25) * allg[:, None]).sum(-1)) for r in (0, 1)]   # is something one step away, in each direction?
-                spf = [s.sp_out(torch.cat([pq[:, 1] - pq[:, 0]] + occ, -1))]; s.space = dict(delta=pq[:, 1] - pq[:, 0], gate=g[..., 0], d=d)
+                spf = spf + [s.sp_out(torch.cat([pq[:, 1] - pq[:, 0]] + occ, -1))]; s.space = dict(delta=pq[:, 1] - pq[:, 0], gate=g[..., 0], d=d)
             if ENTITIES:
                 bag = torch.einsum("bst,bte->bse", Mh * imp[:, None], es) / (torch.einsum("bst,bt->bs", Mh, imp)[..., None] + 1e-3)
                 sv = s.en_s(torch.cat([send, bag], -1)); hc = torch.zeros(B, N_CELLS, D_ENT); wk = s.en_keys[None].expand(B, -1, -1)
@@ -220,9 +236,10 @@ def main():
     # Stage 99: how VEGA is taught (all off by default; earlier stages reproduce unchanged)
     ap.add_argument("--wd", type=float, default=0.0); ap.add_argument("--sched", default=""); ap.add_argument("--drop", type=float, default=0.0)
     ap.add_argument("--mix", action="store_true"); ap.add_argument("--prio", action="store_true"); ap.add_argument("--fade", type=float, default=0.0)
-    ap.add_argument("--aug", type=float, default=0.0); ap.add_argument("--val", action="store_true"); a = ap.parse_args()
-    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT; ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
-    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + os.environ.get("EV_TAG", "")
+    ap.add_argument("--aug", type=float, default=0.0); ap.add_argument("--val", action="store_true")
+    ap.add_argument("--rel", type=int, default=0, choices=[0, 1, 2]); a = ap.parse_args()
+    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL; REL = a.rel; ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
+    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -398,7 +415,7 @@ def main():
             if hops: out["step_hits"][tasks[t]["name"]] = [round(float(np.mean([h[j] for h in hops if len(h) > j])), 3) for j in range(max(map(len, hops)))]   # does recall step j land on supporting sentence j?
             print(tasks[t]["name"], round(acc, 4), out["step_hits"].get(tasks[t]["name"]), flush=True)
         out["passed_95"] = int(sum(v >= 0.95 for v in out["tasks"].values())); out["mean_error"] = round(100 * (1 - np.mean(list(out["tasks"].values()))), 2)
-        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val)
+        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel)
         if a.val:
             out["val"] = {tasks[t]["name"]: round(accuracy(tasks[t]["val"][:NT]), 4) for t in T}
             out["val_mean_error"] = round(100 * (1 - np.mean(list(out["val"].values()))), 2)

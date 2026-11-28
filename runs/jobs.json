@@ -1,20 +1,74 @@
 [
  {
-  "name": "s99b_all10_s1",
+  "name": "s102_rel1_s0",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --wd 0.05 --drop 0.1 --mix --prio --fade 0.25 --aug 0.5",
-  "seed": 1,
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --rel 1",
+  "seed": 0,
   "questions": 1600000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s99b_",
-  "batch": "99b-2026-11-28"
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s102_",
+  "batch": "102-2026-11-28"
  },
  {
-  "name": "s99b_all10_s3",
+  "name": "s102_rel1_s1",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --wd 0.05 --drop 0.1 --mix --prio --fade 0.25 --aug 0.5",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --rel 1",
+  "seed": 1,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s102_",
+  "batch": "102-2026-11-28"
+ },
+ {
+  "name": "s102_rel1_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --rel 1",
+  "seed": 2,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s102_",
+  "batch": "102-2026-11-28"
+ },
+ {
+  "name": "s102_rel1_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --rel 1",
   "seed": 3,
   "questions": 1600000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s99b_",
-  "batch": "99b-2026-11-28"
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s102_",
+  "batch": "102-2026-11-28"
+ },
+ {
+  "name": "s102_rel2_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --rel 2",
+  "seed": 0,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s102_",
+  "batch": "102-2026-11-28"
+ },
+ {
+  "name": "s102_rel2_s1",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --rel 2",
+  "seed": 1,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s102_",
+  "batch": "102-2026-11-28"
+ },
+ {
+  "name": "s102_rel2_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --rel 2",
+  "seed": 2,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s102_",
+  "batch": "102-2026-11-28"
+ },
+ {
+  "name": "s102_rel2_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --rel 2",
+  "seed": 3,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s102_",
+  "batch": "102-2026-11-28"
  }
 ]
