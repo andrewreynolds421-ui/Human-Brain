@@ -52,6 +52,9 @@ D_SEM = 128
 REL = 0              # Stage 102: a relational step - every ordered pair of recalled facts (with the question) goes through one shared
                      # network and the results are summed (Santoro et al. 2017; Palm et al. 2018). 1 = after recall, into the answer;
                      # 2 = also between recall steps, so what one pair implies can steer the next recall (three-fact chains)
+                     # 3 = (Stage 102b) as 1, but each fact is a structured triple - three words of the recalled sentence read by
+                     #     learned role slots (e.g. thing / relation / other thing) - instead of a bag of its words, so who is
+                     #     left of whom survives into the pair step
 D_REL = 128
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
 
@@ -127,7 +130,7 @@ def build(M, seed):
             super().__init__()
             s.wk = nn.Linear(E, D_KEY); s.pp = nn.Linear(D_KEY, N_DG)                              # EC -> DG / CA3 key (as Stage 75)
             s.ksal = nn.Linear(H, 1); s.sal = nn.Linear(E, 1); s.sproj = nn.Linear(H, D)           # key strength (role), importance, event gist
-            s.pfc0 = nn.Linear(H, P); s.pfc = nn.GRUCell((1 + NR) * E + D + (D_REL if REL >= 2 else 0), P)                             # prefrontal working memory
+            s.pfc0 = nn.Linear(H, P); s.pfc = nn.GRUCell((1 + NR) * E + D + (D_REL if REL == 2 else 0), P)                             # prefrontal working memory
             s.cue_q = nn.Linear(P, E); s.qs = nn.Linear(P, D); s.tw = nn.Linear(P, 3)              # cue word, gist cue, time (recency / before / after)
             s.beta = nn.Parameter(torch.tensor(10.0)); s.temp = nn.Parameter(torch.tensor(5.0))
             s.reent = nn.Sequential(nn.Linear(E + P, 256), nn.Tanh(), nn.Linear(256, E))           # big loop (Stage 84); starts as a copy
@@ -149,8 +152,9 @@ def build(M, seed):
                 s.reent[2].weight.zero_(); s.reent[2].bias.zero_(); s.recw.weight.zero_(); s.recw.bias.zero_(); s.tw.weight.zero_(); s.tw.bias.zero_()
             g = torch.Generator().manual_seed(89 + seed); s.register_buffer("dg", torch.randn(D_KEY, N_DG, generator=g) / D_KEY ** 0.5)
             if REL:                                                                                # Stage 102 (created last: everything above starts as before)
-                s.rel_q = nn.Linear(H, 64); s.rel_g = nn.Sequential(nn.Linear(2 * NR * E + 64, 256), nn.ReLU(), nn.Linear(256, 256), nn.ReLU(), nn.Linear(256, D_REL))
+                s.rel_q = nn.Linear(H, 64); s.rel_g = nn.Sequential(nn.Linear(2 * (3 if REL == 3 else NR) * E + 64, 256), nn.ReLU(), nn.Linear(256, 256), nn.ReLU(), nn.Linear(256, D_REL))
                 s.rel_f = nn.Sequential(nn.Linear(D_REL, D_REL), nn.ReLU(), nn.Linear(D_REL, D_REL))
+                if REL == 3: s.rel_u = nn.Parameter(torch.randn(3, D) * 0.1)                          # three role slots, read from the reader's context
 
         def relate(s, objs, q):
             """Relational step: g(o_i, o_j, q) for every ordered pair of recalled facts, summed, then f."""
@@ -192,8 +196,12 @@ def build(M, seed):
                     wsc = (hrole * s.rq(torch.cat([st, cue], -1))[:, None]).sum(-1) / D ** 0.5
                     w2 = torch.softmax(torch.log(torch.einsum("bs,bst->bt", a, Mh) + 1e-9) + wsc + lmask, -1)
                     r2 = (w2[..., None] * es).sum(1); extra = [r2]; rr.append(r2)
-                if REL: objs.append(torch.cat([r] + extra, -1))
-                relin = [s.relate(objs, q)] if REL >= 2 else []
+                if REL == 3:                                                                         # a structured fact: one word per role slot
+                    memb = torch.log(torch.einsum("bs,bst->bt", a, Mh) + 1e-9) + lmask
+                    wsl = torch.softmax(memb[:, None] + torch.einsum("btd,kd->bkt", hrole, s.rel_u) / D ** 0.5, -1)
+                    objs.append(torch.einsum("bkt,bte->bke", wsl, es).reshape(B, -1))
+                elif REL: objs.append(torch.cat([r] + extra, -1))
+                relin = [s.relate(objs, q)] if REL == 2 else []
                 st = s.pfc(torch.cat([r, cue] + extra + [(a[..., None] * ssum).sum(1)] + relin, -1), st)
                 found += extra
                 found.append(r + s.reent(torch.cat([r, st], -1))); rs.append(r); scs.append(torch.log_softmax(sc, -1)); atts.append(a)
@@ -237,8 +245,10 @@ def main():
     ap.add_argument("--wd", type=float, default=0.0); ap.add_argument("--sched", default=""); ap.add_argument("--drop", type=float, default=0.0)
     ap.add_argument("--mix", action="store_true"); ap.add_argument("--prio", action="store_true"); ap.add_argument("--fade", type=float, default=0.0)
     ap.add_argument("--aug", type=float, default=0.0); ap.add_argument("--val", action="store_true")
-    ap.add_argument("--rel", type=int, default=0, choices=[0, 1, 2]); a = ap.parse_args()
-    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL; REL = a.rel; ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
+    ap.add_argument("--rel", type=int, default=0, choices=[0, 1, 2, 3]); a = ap.parse_args()
+    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL; REL = a.rel
+    if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
+    ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
     os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
