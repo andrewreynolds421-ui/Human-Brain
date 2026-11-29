@@ -349,7 +349,8 @@ def main():
             out = (hs * mask[..., None], es * mask[..., None], mask, q, qe, qmask, sid, ends, smask, ce)
             if DAYSTAMP:
                 age = torch.zeros(B, S)
-                for i, it in enumerate(items): age[i, :len(it["age"])] = torch.from_numpy(np.asarray(it["age"], np.float32))
+                for i, it in enumerate(items):                                                    # world and passage stories have no days: all ages 0, a constant that recall ignores
+                    if "age" in it: age[i, :len(it["age"])] = torch.from_numpy(np.asarray(it["age"], np.float32))
                 out = out + (age,)
             return out
 
