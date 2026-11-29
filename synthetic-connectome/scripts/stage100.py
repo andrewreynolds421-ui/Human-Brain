@@ -45,8 +45,10 @@ def items_of(L, mode):
         seen = sents[lo:upto]
         supp = [where[tuple(s)] - lo for s in q["supp"]]
         if any(p < 0 for p in supp): supp = None          # a supporting sentence is outside what VEGA can see
-        out.append(dict(sents=seen, q=[str(w) for w in q["q"]], ans=tuple(str(w) for w in q["ans"]), supp=supp,
-                        kind=q["kind"], delay=q["delay"], day=q["day"]))
+        it = dict(sents=seen, q=[str(w) for w in q["q"]], ans=tuple(str(w) for w in q["ans"]), supp=supp,
+                  kind=q["kind"], delay=q["delay"], day=q["day"])
+        if mode == "store": it.update(lref=L["seed"], life=sents)   # the whole life, so the reader can read it once (hippo_events read_fast)
+        out.append(it)
     return out
 
 

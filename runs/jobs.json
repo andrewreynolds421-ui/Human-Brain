@@ -1,20 +1,74 @@
 [
  {
-  "name": "s102_rel1_s1",
+  "name": "s100_floor_s0",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --rel 1",
-  "seed": 1,
-  "questions": 1600000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s102_",
-  "batch": "102-2026-11-28"
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
+  "seed": 0,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=floor EV_TAG=s100_",
+  "batch": "100-2026-11-29"
  },
  {
-  "name": "s102_rel1_s2",
+  "name": "s100_floor_s1",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --rel 1",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
+  "seed": 1,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=floor EV_TAG=s100_",
+  "batch": "100-2026-11-29"
+ },
+ {
+  "name": "s100_floor_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
   "seed": 2,
-  "questions": 1600000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s102_",
-  "batch": "102-2026-11-28"
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=floor EV_TAG=s100_",
+  "batch": "100-2026-11-29"
+ },
+ {
+  "name": "s100_floor_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
+  "seed": 3,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=floor EV_TAG=s100_",
+  "batch": "100-2026-11-29"
+ },
+ {
+  "name": "s100_store_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
+  "seed": 0,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s100_",
+  "batch": "100-2026-11-29"
+ },
+ {
+  "name": "s100_store_s1",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
+  "seed": 1,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s100_",
+  "batch": "100-2026-11-29"
+ },
+ {
+  "name": "s100_store_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
+  "seed": 2,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s100_",
+  "batch": "100-2026-11-29"
+ },
+ {
+  "name": "s100_store_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
+  "seed": 3,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s100_",
+  "batch": "100-2026-11-29"
  }
 ]

@@ -169,8 +169,17 @@ def build(M, seed):
 
         def forward(s, hs, es, mask, q, qe, qmask, sid, ends, smask, ce):
             B, T, _ = hs.shape; S = ends.shape[1]; Ed = es.shape[-1]
-            keys = s.code(es); kstr = torch.sigmoid(s.ksal(hs))[..., 0] * mask; imp = torch.sigmoid(s.sal(es))[..., 0] * mask
-            Mh = (sid[:, None, :] == torch.arange(S)[None, :, None]).float()                         # event x word membership
+            if LIFE and not s.training_dropout:                                                   # Stage 100: a word's key depends only on the word, so code each distinct word once
+                u, inv = torch.unique(es.reshape(-1, Ed), dim=0, return_inverse=True); keys = s.code(u)[inv].reshape(B, T, -1)
+            else: keys = s.code(es)
+            kstr = torch.sigmoid(s.ksal(hs))[..., 0] * mask; imp = torch.sigmoid(s.sal(es))[..., 0] * mask
+            if LIFE and not (SPACE or ENTITIES):                                                 # Stage 100: long lives - word<->event by index, not a dense (S x T) matrix
+                sidc = sid.clamp(min=0); valid = (sid >= 0).float(); Mh = None
+                per_event = lambda v: torch.zeros(B, S).scatter_add(1, sidc, v * valid)          # = einsum("bst,bt->bs", Mh, v)
+                to_words = lambda a: a.gather(1, sidc) * valid                                   # = einsum("bs,bst->bt", a, Mh)
+            else:
+                Mh = (sid[:, None, :] == torch.arange(S)[None, :, None]).float()                     # event x word membership
+                per_event = lambda v: torch.einsum("bst,bt->bs", Mh, v); to_words = lambda a: torch.einsum("bs,bst->bt", a, Mh)
             send = torch.gather(hs, 1, ends[..., None].expand(-1, -1, hs.shape[-1])) * smask[..., None]; ssum = s.sproj(send)
             tpos = (torch.arange(S, dtype=torch.float32)[None] + 1) / smask.sum(1, keepdim=True).clamp(min=1)
             lsm = torch.log(smask + 1e-9); lm = torch.log(qmask + 1e-9)
@@ -181,7 +190,7 @@ def build(M, seed):
                 Sq = torch.cat([qe] + [f[:, None] for f in found], 1); Sm = torch.cat([lm] + [torch.zeros(B, 1)] * len(found), 1)
                 cue = (torch.softmax((Sq * s.cue_q(st)[:, None]).sum(-1) / Ed ** 0.5 + Sm, -1)[..., None] * Sq).sum(1)
                 wm = torch.einsum("btn,bn->bt", keys, s.code(cue))                                   # how well each stored word matches the cue
-                sm = torch.einsum("bst,bt->bs", Mh, wm * kstr)                                       # ... summed per event: any word recalls it
+                sm = per_event(wm * kstr)                                       # ... summed per event: any word recalls it
                 tw = s.tw(st)
                 sc = (s.beta * sm + (ssum * s.qs(st)[:, None]).sum(-1) / D ** 0.5 + 10 * tw[:, :1] * tpos
                       + 10 * tw[:, 1:2] * torch.sigmoid(20 * (tau[:, None] - tpos)) + 10 * tw[:, 2:3] * torch.sigmoid(20 * (tpos - tau[:, None])) + lsm)
@@ -189,16 +198,16 @@ def build(M, seed):
                 if REWARD:                                                                           # commit to ONE event: explore while learning, the strongest when tested
                     jk = torch.multinomial(a, 1)[:, 0] if s.training else a.argmax(-1); lsel = torch.log_softmax(sc, -1)
                     pol = pol + lsel.gather(1, jk[:, None])[:, 0]; ent = ent - (a * lsel.clamp(min=-30)).sum(-1); a = torch.nn.functional.one_hot(jk, S).float()
-                ww = torch.einsum("bs,bst->bt", a, Mh) * imp * (1 - wm.clamp(0, 1))                  # the rest of the event (not the cue word itself)
+                ww = to_words(a) * imp * (1 - wm.clamp(0, 1))                  # the rest of the event (not the cue word itself)
                 r = (ww[..., None] * es).sum(1) / (ww.sum(1, keepdim=True) + 1e-3)
                 tau = (a * tpos).sum(-1); counts.append((torch.sigmoid(s.beta * sm - 5) * smask).sum(-1, keepdim=True))
                 extra = []
                 if ROLES:                                                                            # which word of the recalled event: the one in the role asked for
                     wsc = (hrole * s.rq(torch.cat([st, cue], -1))[:, None]).sum(-1) / D ** 0.5
-                    w2 = torch.softmax(torch.log(torch.einsum("bs,bst->bt", a, Mh) + 1e-9) + wsc + lmask, -1)
+                    w2 = torch.softmax(torch.log(to_words(a) + 1e-9) + wsc + lmask, -1)
                     r2 = (w2[..., None] * es).sum(1); extra = [r2]; rr.append(r2)
                 if REL == 3:                                                                         # a structured fact: one word per role slot
-                    memb = torch.log(torch.einsum("bs,bst->bt", a, Mh) + 1e-9) + lmask
+                    memb = torch.log(to_words(a) + 1e-9) + lmask
                     wsl = torch.softmax(memb[:, None] + torch.einsum("btd,kd->bkt", hrole, s.rel_u) / D ** 0.5, -1)
                     objs.append(torch.einsum("bkt,bte->bke", wsl, es).reshape(B, -1))
                 elif REL: objs.append(torch.cat([r] + extra, -1))
@@ -235,7 +244,7 @@ def build(M, seed):
             lg = s.temp * torch.einsum("be,bce->bc", z / (z.norm(dim=-1, keepdim=True) + 1e-6), ce / (ce.norm(dim=-1, keepdim=True) + 1e-6))
             wmc = torch.sigmoid(s.beta * torch.einsum("btn,bcn->bct", keys, s.code(ce)) - 5) * kstr[:, None]     # recognition: each candidate as a cue
             g = s.recw(q); lg = lg + g[:, :1] * wmc.sum(-1)
-            for k in range(HOPS): lg = lg + g[:, k + 1:k + 2] * torch.einsum("bct,bt->bc", wmc, torch.einsum("bs,bst->bt", atts[k], Mh))
+            for k in range(HOPS): lg = lg + g[:, k + 1:k + 2] * torch.einsum("bct,bt->bc", wmc, to_words(atts[k]))
             return lg, scs
     return EventMemory()
 
@@ -260,7 +269,7 @@ def main():
         if os.environ.get("STORY_READER"): M.m.load_state_dict(torch.load(os.environ["STORY_READER"]), strict=False); print("reading network:", os.environ["STORY_READER"], flush=True)   # Stage 91
         M.m.eval()
         for p in M.m.parameters(): p.requires_grad_(False)
-        net = build(M, a.seed); cache = {}
+        net = build(M, a.seed); cache = {}; net.training_dropout = bool(a.drop)
         LR0 = 5e-4
         if a.wd:                                                                              # decay weight matrices only: biases and single-number settings (attention sharpness) are left alone
             dec = [p for p in net.parameters() if p.requires_grad and p.dim() >= 2]; keep = [p for p in net.parameters() if p.requires_grad and p.dim() < 2]
@@ -278,10 +287,36 @@ def main():
                 cache[c] = sum(e[i] * 0.5 ** i for i in range(len(c)))
             return cache[c]
 
-        def batch(items):
+        life_read = {}                                                                         # Stage 100: each life read once by the frozen reader
+
+        def read_fast(items, spos, ql):
+            """The reader's outputs for (whole life so far + question) without re-reading the life: the reader is a
+            causal GRU, so its outputs on the story are the same whatever comes after; only the question is read on."""
+            m = M.m; L = max(spos[i] + ql[i] for i in range(len(items))) + 2
+            o = torch.zeros(len(items), L, m.cell.hidden_size + m.null.shape[-1]); e = torch.zeros(len(items), L, m.e.base.embedding_dim)
+            with torch.no_grad():
+                for i, it in enumerate(items):
+                    lid = it["lref"]
+                    if lid not in life_read:
+                        ws = [w for sn in it["life"] for w in sn]
+                        x1, ob, omk = M.batch([dict(words=ws)]); x1 = x1[:, :-1]                     # BOS + the whole life (no end mark)
+                        oo, _ = m(x1, ob, omk); life_read[lid] = (oo[0], m.e(x1)[0])
+                    of, ef = life_read[lid]; P = spos[i]
+                    o[i, :P + 1] = of[:P + 1]; e[i, :P + 1] = ef[:P + 1]
+                    qx = torch.tensor([M.enc(it["q"])[1:-1]]); qe1 = m.e(qx)[0]
+                    h = of[P, :m.cell.hidden_size][None]; r = m.null.reshape(1, -1)              # no picture: attention always on the null slot
+                    for j in range(ql[i]):
+                        h = m.cell(torch.cat([qe1[j:j + 1], r], 1), h); o[i, P + 1 + j] = torch.cat([h, r], 1)[0]
+                    e[i, P + 1:P + 1 + ql[i]] = qe1
+            return o, e
+
+        def batch(items, fast=True):
             flat = [[w for s in it["sents"] for w in s] for it in items]; spos = [len(f) for f in flat]; ql = [len(it["q"]) for it in items]
-            x, objs, om = M.batch([dict(words=f + it["q"], ends=[int(v) - 1 for v in np.cumsum([len(sn) for sn in it["sents"]])]) for f, it in zip(flat, items)])
-            with torch.no_grad(): o, _ = M.m(x, objs, om); e = M.m.e(x)
+            if fast and all("lref" in it for it in items) and not SEM and not os.environ.get("BIG_READER") and not os.environ.get("STORY_READER"):
+                o, e = read_fast(items, spos, ql)
+            else:
+                x, objs, om = M.batch([dict(words=f + it["q"], ends=[int(v) - 1 for v in np.cumsum([len(sn) for sn in it["sents"]])]) for f, it in zip(flat, items)])
+                with torch.no_grad(): o, _ = M.m(x, objs, om); e = M.m.e(x)
             if SEM:
                 sv = torch.zeros(e.shape[0], e.shape[1], D_SEM)
                 for i, (f, it) in enumerate(zip(flat, items)): ws = f + it["q"]; sv[i, 1:1 + len(ws)] = sem(ws)[:e.shape[1] - 1]
@@ -335,6 +370,13 @@ def main():
             tasks, allc = S100.load(LIFE)
         else: tasks, allc = load_all()
         T = sorted(tasks); rng = np.random.default_rng(890 + a.seed)
+        if LIFE == "store":                                                                   # the fast reading must match reading it all again
+            chk = [tasks[t]["test"][k] for t in T for k in (0, 7)]
+            with torch.no_grad():
+                f1 = batch(chk); f0 = batch(chk, fast=False)
+            diff = max(float((u - v).abs().max()) for u, v in zip(f1, f0) if hasattr(u, "shape") and u.shape == v.shape)
+            print("fast life reading vs full re-read, largest difference:", diff, flush=True)
+            assert diff < 1e-4, diff
         if a.val:                                                                             # Stage 99: last 10 % of each task's training stories held out
             for t in T:
                 tr = tasks[t]["train"]; k = len(tr) // 10; tasks[t]["val"] = tr[-k:]; tasks[t]["train"] = tr[:-k]
