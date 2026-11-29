@@ -1,11 +1,11 @@
 [
  {
-  "name": "s103_keep30_s3",
+  "name": "s100b_day_s3",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --daystamp",
   "seed": 3,
-  "questions": 4800000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s103_",
-  "batch": "103-2026-11-29"
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s100b_",
+  "batch": "100b-2026-11-29"
  }
 ]
