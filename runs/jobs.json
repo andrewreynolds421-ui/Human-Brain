@@ -1,11 +1,38 @@
 [
  {
-  "name": "s100b_smoke2",
+  "name": "s100b_day_s0",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --daystamp",
   "seed": 0,
-  "questions": 3200,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store LIFE_TRAIN=3 LIFE_TEST=1 EV_NTEST=32 PRIO_EVERY=20 EV_TAG=s100b_smoke_",
-  "batch": "100b-smoke"
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s100b_",
+  "batch": "100b-2026-11-29"
+ },
+ {
+  "name": "s100b_day_s1",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --daystamp",
+  "seed": 1,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s100b_",
+  "batch": "100b-2026-11-29"
+ },
+ {
+  "name": "s100b_day_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --daystamp",
+  "seed": 2,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s100b_",
+  "batch": "100b-2026-11-29"
+ },
+ {
+  "name": "s100b_day_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --daystamp",
+  "seed": 3,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s100b_",
+  "batch": "100b-2026-11-29"
  }
 ]
