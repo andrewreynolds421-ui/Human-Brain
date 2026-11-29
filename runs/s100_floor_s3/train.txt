@@ -1,0 +1,46 @@
+built {'page_nouns_det': 0.9675, 'page_nouns_refl_number': 1.0, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.97, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.99, 'page_nouns_gap_wh': 1.0, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.99, 'page_nouns_verb_agree_relative': 0.6475, 'page_nouns_who_gap': 0.055, 'page_nouns_name_reflexive': 0.865, 'page_nouns_question_ever': 0.07, 'held_out_nouns_det': 0.9625, 'held_out_nouns_refl_number': 0.9625, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.9475, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.1925, 'held_out_nouns_gap_wh': 0.96, 'held_out_nouns_gap_that': 0.9525, 'held_out_nouns_aux_agree_relative': 0.8275, 'held_out_nouns_verb_agree_relative': 0.72, 'held_out_nouns_who_gap': 0.3775, 'held_out_nouns_name_reflexive': 0.865, 'held_out_nouns_question_ever': 0.07}
+{'questions': 16000, 'minutes': 2.0, 'loss': 1.69}
+{'questions': 32000, 'minutes': 3.9, 'loss': 2.481}
+{'questions': 48000, 'minutes': 5.9, 'loss': 4.04}
+{'questions': 64000, 'minutes': 7.9, 'loss': 2.432}
+task weights [0.2, 0.2, 0.2, 0.2, 0.2] errors [0.25, 0.94, 0.69, 0.42, 0.02]
+{'questions': 80000, 'minutes': 9.9, 'loss': 2.893}
+{'questions': 96000, 'minutes': 12.0, 'loss': 4.921}
+{'questions': 112000, 'minutes': 14.1, 'loss': 1.211}
+{'questions': 128000, 'minutes': 16.1, 'loss': 0.013}
+task weights [0.156, 0.298, 0.247, 0.192, 0.107] errors [0.23, 0.69, 0.69, 0.44, 0.0]
+{'questions': 144000, 'minutes': 18.1, 'loss': 3.881}
+{'questions': 160000, 'minutes': 20.2, 'loss': 1.41}
+{'questions': 176000, 'minutes': 22.2, 'loss': 3.213}
+{'questions': 192000, 'minutes': 24.3, 'loss': 1.363}
+task weights [0.159, 0.265, 0.265, 0.207, 0.105] errors [0.31, 0.84, 0.69, 0.48, 0.0]
+{'questions': 208000, 'minutes': 26.4, 'loss': 2.562}
+{'questions': 224000, 'minutes': 28.4, 'loss': 1.786}
+{'questions': 240000, 'minutes': 30.5, 'loss': 0.491}
+{'questions': 256000, 'minutes': 32.6, 'loss': 1.292}
+task weights [0.168, 0.278, 0.246, 0.204, 0.104] errors [0.22, 0.89, 0.69, 0.41, 0.0]
+{'questions': 272000, 'minutes': 34.6, 'loss': 3.13}
+{'questions': 288000, 'minutes': 36.6, 'loss': 1.957}
+{'questions': 304000, 'minutes': 38.7, 'loss': 1.46}
+{'questions': 320000, 'minutes': 40.6, 'loss': 2.067}
+task weights [0.152, 0.298, 0.254, 0.193, 0.104] errors [0.27, 0.91, 0.69, 0.47, 0.0]
+{'questions': 336000, 'minutes': 42.6, 'loss': 1.538}
+{'questions': 352000, 'minutes': 44.6, 'loss': 1.971}
+{'questions': 368000, 'minutes': 46.7, 'loss': 0.103}
+{'questions': 384000, 'minutes': 48.7, 'loss': 4.097}
+task weights [0.159, 0.291, 0.246, 0.201, 0.104] errors [0.17, 0.8, 0.69, 0.5, 0.0]
+{'questions': 400000, 'minutes': 50.7, 'loss': 0.004}
+{'questions': 416000, 'minutes': 52.8, 'loss': 1.687}
+{'questions': 432000, 'minutes': 54.8, 'loss': 0.004}
+{'questions': 448000, 'minutes': 56.7, 'loss': 2.023}
+task weights [0.143, 0.281, 0.257, 0.215, 0.104] errors [0.27, 0.89, 0.69, 0.48, 0.0]
+{'questions': 464000, 'minutes': 58.8, 'loss': 0.004}
+{'questions': 480000, 'minutes': 60.8, 'loss': 2.687}
+life1_now 0.6978 [0.68]
+life2_long_ago 0.1714 [0.515]
+life3_told_once 0.2074 [1.0]
+life4_changed 0.5031 [0.99]
+life5_never 1.0 None
+by delay (days): {'0': {'n': 1363, 'acc': 0.8929}, '1': {'n': 697, 'acc': 0.8178}, '2-3': {'n': 821, 'acc': 0.296}, '4-7': {'n': 965, 'acc': 0.1088}, '8-14': {'n': 1004, 'acc': 0.1076}, '15-29': {'n': 878, 'acc': 0.0581}}
+{'passages': {'1': 0.3295, '2': 0.3361, '3': 0.3167, '4': 0.3333, '5': 0.2933, '6': 0.31, '7+': 0.3}, 'passages_reader': {'1': 0.4176, '2': 0.4016, '3': 0.37, '4': 0.3733, '5': 0.26, '6': 0.35, '7+': 0.2933}, 'passages_both': {'1': 0.5057, '2': 0.4549, '3': 0.4, '4': 0.43, '5': 0.3467, '6': 0.3767, '7+': 0.36}, 'passages_most_frequent': {'1': 0.1762, '2': 0.2869, '3': 0.2967, '4': 0.2833, '5': 0.2367, '6': 0.3233, '7+': 0.2733}}
+{"seed": 3, "questions": 480000, "tasks": {"life1_now": 0.6978, "life2_long_ago": 0.1714, "life3_told_once": 0.2074, "life4_changed": 0.5031, "life5_never": 1.0}, "step_hits": {"life1_now": [0.68], "life2_long_ago": [0.515], "life3_told_once": [1.0], "life4_changed": [0.99]}, "config": {"reader": "stage 73", "sup": 1, "roles": true, "sem": false, "space": false, "space_sup": false, "entities": false, "reward": false, "hindsight": false, "passages": true, "one_answer_list": 21, "hops": 3, "tag": "events_sup1_roles_val_cos_mix_prio_lifefloor_s100_", "n_params": 1426770}, "life_by_delay": {"0": {"n": 1363, "acc": 0.8929}, "1": {"n": 697, "acc": 0.8178}, "2-3": {"n": 821, "acc": 0.296}, "4-7": {"n": 965, "acc": 0.1088}, "8-14": {"n": 1004, "acc": 0.1076}, "15-29": {"n": 878, "acc": 0.0581}}, "passed_95": 1, "mean_error": 48.41, "recipe": {"wd": 0.0, "sched": "cos", "drop": 0.0, "mix": true, "prio": true, "fade": 0.0, "aug": 0.0, "val": true, "rel": 0}, "val": {"life1_now": 0.6758, "life2_long_ago": 0.1663, "life3_told_once": 0.2162, "life4_changed": 0.4865, "life5_never": 0.9992}, "val_mean_error": 49.12, "train_sample": {"life1_now": 0.72, "life2_long_ago": 0.1767, "life3_told_once": 0.2733, "life4_changed": 0.5333, "life5_never": 1.0}, "task_weights": {"life1_now": 0.1588, "life2_long_ago": 0.2875, "life3_told_once": 0.2457, "life4_changed": 0.2039, "life5_never": 0.1041}, "world": {"same": 0.996, "held_names": 0.957, "held_objects_places": 0.977, "long": 0.989}, "passages": {"1": 0.3295, "2": 0.3361, "3": 0.3167, "4": 0.3333, "5": 0.2933, "6": 0.31, "7+": 0.3}, "passages_reader": {"1": 0.4176, "2": 0.4016, "3": 0.37, "4": 0.3733, "5": 0.26, "6": 0.35, "7+": 0.2933}, "passages_both": {"1": 0.5057, "2": 0.4549, "3": 0.4, "4": 0.43, "5": 0.3467, "6": 0.3767, "7+": 0.36}, "passages_most_frequent": {"1": 0.1762, "2": 0.2869, "3": 0.2967, "4": 0.2833, "5": 0.2367, "6": 0.3233, "7+": 0.2733}}
