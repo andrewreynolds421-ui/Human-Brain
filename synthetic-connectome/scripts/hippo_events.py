@@ -56,6 +56,8 @@ REL = 0              # Stage 102: a relational step - every ordered pair of reca
                      #     learned role slots (e.g. thing / relation / other thing) - instead of a bag of its words, so who is
                      #     left of whom survives into the pair step
 D_REL = 128
+DAYSTAMP = False     # Stage 100b: every stored event carries how many days ago it happened; recall can ask for an age
+                     # (a "when" code, like hippocampal time cells / the lateral entorhinal time signal)
 LIFE = os.environ.get("LIFE", "")   # Stage 100: train and test on VEGA's life - "floor" (working window only) or "store" (every episode kept)
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
 
@@ -152,6 +154,9 @@ def build(M, seed):
             with torch.no_grad():
                 s.reent[2].weight.zero_(); s.reent[2].bias.zero_(); s.recw.weight.zero_(); s.recw.bias.zero_(); s.tw.weight.zero_(); s.tw.bias.zero_()
             g = torch.Generator().manual_seed(89 + seed); s.register_buffer("dg", torch.randn(D_KEY, N_DG, generator=g) / D_KEY ** 0.5)
+            if DAYSTAMP:                                                                           # Stage 100b (created late: everything above starts as before)
+                s.day_t = nn.Linear(P, 1); s.day_w = nn.Linear(P, 4)
+                with torch.no_grad(): s.day_w.weight.zero_(); s.day_w.bias.zero_()                 # no effect until learned
             if REL:                                                                                # Stage 102 (created last: everything above starts as before)
                 s.rel_q = nn.Linear(H, 64); s.rel_g = nn.Sequential(nn.Linear(2 * (3 if REL == 3 else NR) * E + 64, 256), nn.ReLU(), nn.Linear(256, 256), nn.ReLU(), nn.Linear(256, D_REL))
                 s.rel_f = nn.Sequential(nn.Linear(D_REL, D_REL), nn.ReLU(), nn.Linear(D_REL, D_REL))
@@ -167,7 +172,7 @@ def build(M, seed):
             k = s.wk(e); a = s.pp(k); d = torch.relu(k @ s.dg); kth = d.topk(int(ACTIVE * N_DG), dim=-1).values[..., -1:]
             d = d * (d >= kth); a = a + d / (d.norm(dim=-1, keepdim=True) + 1e-6); return a / (a.norm(dim=-1, keepdim=True) + 1e-6)
 
-        def forward(s, hs, es, mask, q, qe, qmask, sid, ends, smask, ce):
+        def forward(s, hs, es, mask, q, qe, qmask, sid, ends, smask, ce, age=None):
             B, T, _ = hs.shape; S = ends.shape[1]; Ed = es.shape[-1]
             if LIFE and not s.training_dropout:                                                   # Stage 100: a word's key depends only on the word, so code each distinct word once
                 u, inv = torch.unique(es.reshape(-1, Ed), dim=0, return_inverse=True); keys = s.code(u)[inv].reshape(B, T, -1)
@@ -192,7 +197,13 @@ def build(M, seed):
                 wm = torch.einsum("btn,bn->bt", keys, s.code(cue))                                   # how well each stored word matches the cue
                 sm = per_event(wm * kstr)                                       # ... summed per event: any word recalls it
                 tw = s.tw(st)
-                sc = (s.beta * sm + (ssum * s.qs(st)[:, None]).sum(-1) / D ** 0.5 + 10 * tw[:, :1] * tpos
+                if DAYSTAMP and age is not None:                                                     # Stage 100b: recall by age in days
+                    ta = 30 * torch.sigmoid(s.day_t(st))                                             # the age asked for ("two days ago" -> 2)
+                    dfe = torch.stack([age / 30, torch.sigmoid(4 * (age - ta + 0.5)),                 # how old; at least that old;
+                                       torch.exp(-(age - ta) ** 2), torch.sigmoid(4 * (ta + 0.5 - age))], -1)   # exactly that old; no older
+                    tsc = 10 * (dfe * s.day_w(st)[:, None]).sum(-1)
+                else: tsc = 0.0
+                sc = (tsc + s.beta * sm + (ssum * s.qs(st)[:, None]).sum(-1) / D ** 0.5 + 10 * tw[:, :1] * tpos
                       + 10 * tw[:, 1:2] * torch.sigmoid(20 * (tau[:, None] - tpos)) + 10 * tw[:, 2:3] * torch.sigmoid(20 * (tpos - tau[:, None])) + lsm)
                 a = torch.softmax(sc, -1)                                                            # pattern completion over events
                 if REWARD:                                                                           # commit to ONE event: explore while learning, the strongest when tested
@@ -255,11 +266,13 @@ def main():
     ap.add_argument("--wd", type=float, default=0.0); ap.add_argument("--sched", default=""); ap.add_argument("--drop", type=float, default=0.0)
     ap.add_argument("--mix", action="store_true"); ap.add_argument("--prio", action="store_true"); ap.add_argument("--fade", type=float, default=0.0)
     ap.add_argument("--aug", type=float, default=0.0); ap.add_argument("--val", action="store_true")
-    ap.add_argument("--rel", type=int, default=0, choices=[0, 1, 2, 3]); a = ap.parse_args()
-    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL; REL = a.rel
+    ap.add_argument("--rel", type=int, default=0, choices=[0, 1, 2, 3])
+    ap.add_argument("--daystamp", action="store_true"); a = ap.parse_args()
+    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL, DAYSTAMP; REL = a.rel; DAYSTAMP = a.daystamp
+    if DAYSTAMP and not LIFE: ap.error("--daystamp needs LIFE=floor or LIFE=store (bAbI stories have no days)")
     if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
     ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
-    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + os.environ.get("EV_TAG", "")
+    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -333,7 +346,12 @@ def main():
             ce = torch.stack([torch.stack([emb(c) for c in it["cands"]]) for it in items])
             if a.drop and net.training:                                                       # Stage 99: dropout (DMN+, robust DNC)
                 D = torch.nn.functional.dropout; hs, es, q, qe = D(hs, a.drop), D(es, a.drop), D(q, a.drop), D(qe, a.drop)
-            return hs * mask[..., None], es * mask[..., None], mask, q, qe, qmask, sid, ends, smask, ce
+            out = (hs * mask[..., None], es * mask[..., None], mask, q, qe, qmask, sid, ends, smask, ce)
+            if DAYSTAMP:
+                age = torch.zeros(B, S)
+                for i, it in enumerate(items): age[i, :len(it["age"])] = torch.from_numpy(np.asarray(it["age"], np.float32))
+                out = out + (age,)
+            return out
 
         def sup_loss(scs, items):
             tot, n = 0.0, 0
@@ -476,7 +494,7 @@ def main():
             out["life_by_delay"] = {k: dict(n=len(g), acc=round(accuracy(g), 4)) for k, g in S100.by_delay(allt).items()}
             print("by delay (days):", out["life_by_delay"], flush=True)
         out["passed_95"] = int(sum(v >= 0.95 for v in out["tasks"].values())); out["mean_error"] = round(100 * (1 - np.mean(list(out["tasks"].values()))), 2)
-        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel)
+        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel, daystamp=a.daystamp)
         if a.val:
             out["val"] = {tasks[t]["name"]: round(accuracy(tasks[t]["val"][:NT]), 4) for t in T}
             out["val_mean_error"] = round(100 * (1 - np.mean(list(out["val"].values()))), 2)

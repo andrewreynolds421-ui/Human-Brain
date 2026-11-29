@@ -32,11 +32,11 @@ TEST_BASE = 100_000                                       # test lives use seeds
 
 def items_of(L, mode):
     """Every question of one life as hippo_events items for one condition."""
-    sents, where = [], {}                                 # all sentences in reading order; (day, episode, i) -> position
+    sents, where, sday = [], {}, []                       # sday: the day each sentence was heard (Stage 100b day stamp)                                 # all sentences in reading order; (day, episode, i) -> position
     by_day = {}                                           # day -> number of sentences read by the end of that day
     for ep in L["episodes"]:
         for i, s in enumerate(ep["sents"]):
-            where[(ep["day"], ep["episode"], i)] = len(sents); sents.append([str(w) for w in s])
+            where[(ep["day"], ep["episode"], i)] = len(sents); sents.append([str(w) for w in s]); sday.append(int(ep["day"]))
         by_day[ep["day"]] = len(sents)
     out = []
     for q in L["questions"]:
@@ -46,7 +46,7 @@ def items_of(L, mode):
         supp = [where[tuple(s)] - lo for s in q["supp"]]
         if any(p < 0 for p in supp): supp = None          # a supporting sentence is outside what VEGA can see
         it = dict(sents=seen, q=[str(w) for w in q["q"]], ans=tuple(str(w) for w in q["ans"]), supp=supp,
-                  kind=q["kind"], delay=q["delay"], day=q["day"])
+                  kind=q["kind"], delay=q["delay"], day=q["day"], age=q["day"] - np.asarray(sday[lo:upto], np.int8))   # days ago, per sentence
         if mode == "store": it.update(lref=L["seed"], life=sents)   # the whole life, so the reader can read it once (hippo_events read_fast)
         out.append(it)
     return out
