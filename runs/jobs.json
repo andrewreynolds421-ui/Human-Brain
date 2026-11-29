@@ -1,11 +1,92 @@
 [
  {
-  "name": "s100_store_s2",
+  "name": "s101_store_sup0_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 0 --roles --val --sched cos --prio --mix",
+  "seed": 2,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s101_",
+  "batch": "101-2026-11-29"
+ },
+ {
+  "name": "s103_keep30_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
+  "seed": 0,
+  "questions": 4800000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s103_",
+  "batch": "103-2026-11-29"
+ },
+ {
+  "name": "s103_space10_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --space",
+  "seed": 0,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s103_",
+  "batch": "103-2026-11-29"
+ },
+ {
+  "name": "s103_keep30_s1",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
+  "seed": 1,
+  "questions": 4800000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s103_",
+  "batch": "103-2026-11-29"
+ },
+ {
+  "name": "s103_space10_s1",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --space",
+  "seed": 1,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s103_",
+  "batch": "103-2026-11-29"
+ },
+ {
+  "name": "s103_keep30_s2",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix",
   "seed": 2,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s100_",
-  "batch": "100-2026-11-29"
+  "questions": 4800000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s103_",
+  "batch": "103-2026-11-29"
+ },
+ {
+  "name": "s103_space10_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --space",
+  "seed": 2,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s103_",
+  "batch": "103-2026-11-29"
+ },
+ {
+  "name": "s103_keep30_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix",
+  "seed": 3,
+  "questions": 4800000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s103_",
+  "batch": "103-2026-11-29"
+ },
+ {
+  "name": "s103_space10_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --space",
+  "seed": 3,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s103_",
+  "batch": "103-2026-11-29"
+ },
+ {
+  "name": "s103_spacesup10_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --space-sup",
+  "seed": 2,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s103_",
+  "batch": "103-2026-11-29"
  }
 ]
