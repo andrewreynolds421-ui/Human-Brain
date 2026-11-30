@@ -63,6 +63,9 @@ SPEAK = False        # Stage 105: answer in a whole sentence VEGA builds word by
 KNOW = False         # Stage 105 step 2: a familiarity check - does memory hold anything about this question at all? (recognition,
                      # the perirhinal "have I met this?" signal) - so "i do not know" can be checked against memory
 MONITOR = False      # Stage 105 step 2: inner speech - VEGA reads back what it said and learns to understand it as it meant it
+WM_SLOTS = 0         # Stage 106a: prefrontal working memory as separate slots; a basal-ganglia-like gate picks which slot each new
+                     # thought goes into, or none (PBWM, O'Reilly & Frank 2006), and the slots are read by attention
+D_SLOT = 128
 LIFE = os.environ.get("LIFE", "")   # Stage 100: train and test on VEGA's life - "floor" (working window only) or "store" (every episode kept)
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
 
@@ -159,6 +162,10 @@ def build(M, seed):
             with torch.no_grad():
                 s.reent[2].weight.zero_(); s.reent[2].bias.zero_(); s.recw.weight.zero_(); s.recw.bias.zero_(); s.tw.weight.zero_(); s.tw.bias.zero_()
             g = torch.Generator().manual_seed(89 + seed); s.register_buffer("dg", torch.randn(D_KEY, N_DG, generator=g) / D_KEY ** 0.5)
+            if WM_SLOTS:                                                                           # Stage 106a (created late: everything above starts as before)
+                din = (1 + NR) * E + D + (D_REL if REL == 2 else 0)
+                s.wm_in = nn.Linear(din, D_SLOT); s.wm_gate = nn.Linear(P + D_SLOT, WM_SLOTS + 1); s.wm_q = nn.Linear(P, D_SLOT); s.wm_out = nn.Linear(D_SLOT, P)
+                with torch.no_grad(): s.wm_out.weight.zero_(); s.wm_out.bias.zero_()           # reads nothing until learned: starts as today's VEGA
             if KNOW: s.know_q = nn.Linear(H, 16); s.know = nn.Sequential(nn.Linear(3 * HOPS + 16, 64), nn.Tanh(), nn.Linear(64, 1))
             if SPEAK:                                                                              # Stage 105 (created late: everything above starts as before)
                 C = P + E + H; s.sp_init = nn.Linear(C, 256); s.sp_c = nn.Linear(C, E); s.sp_cell = nn.GRUCell(3 * E, 256)
@@ -242,7 +249,7 @@ def build(M, seed):
             send = torch.gather(hs, 1, ends[..., None].expand(-1, -1, hs.shape[-1])) * smask[..., None]; ssum = s.sproj(send)
             tpos = (torch.arange(S, dtype=torch.float32)[None] + 1) / smask.sum(1, keepdim=True).clamp(min=1)
             lsm = torch.log(smask + 1e-9); lm = torch.log(qmask + 1e-9)
-            st = torch.tanh(s.pfc0(q)); tau = torch.ones(B); found, rs, scs, atts, counts, rr = [], [], [], [], [], []; pol = torch.zeros(B); ent = torch.zeros(B)
+            st = torch.tanh(s.pfc0(q)); hg = st; slots = torch.zeros(B, max(1, WM_SLOTS), D_SLOT); s.wm_gates = []; tau = torch.ones(B); found, rs, scs, atts, counts, rr = [], [], [], [], [], []; pol = torch.zeros(B); ent = torch.zeros(B)
             if ROLES: hrole = s.hproj(hs); lmask = torch.log(mask + 1e-9)
             objs = []; kf = []
             for k in range(HOPS):
@@ -277,7 +284,14 @@ def build(M, seed):
                     objs.append(torch.einsum("bkt,bte->bke", wsl, es).reshape(B, -1))
                 elif REL: objs.append(torch.cat([r] + extra, -1))
                 relin = [s.relate(objs, q)] if REL == 2 else []
-                st = s.pfc(torch.cat([r, cue] + extra + [(a[..., None] * ssum).sum(1)] + relin, -1), st)
+                inp = torch.cat([r, cue] + extra + [(a[..., None] * ssum).sum(1)] + relin, -1)
+                if WM_SLOTS:                                                                         # Stage 106a: control state + gated slots
+                    hg = s.pfc(inp, hg); cand = torch.tanh(s.wm_in(inp))
+                    g = torch.softmax(s.wm_gate(torch.cat([hg, cand], -1)), -1); s.wm_gates.append(g)  # which slot (last = keep it out)
+                    slots = slots * (1 - g[:, :WM_SLOTS, None]) + g[:, :WM_SLOTS, None] * cand[:, None]
+                    ra = torch.softmax(torch.einsum("bkd,bd->bk", slots, s.wm_q(hg)) / D_SLOT ** 0.5, -1)
+                    st = hg + s.wm_out((ra[..., None] * slots).sum(1))
+                else: st = s.pfc(inp, st)
                 found += extra
                 found.append(r + s.reent(torch.cat([r, st], -1))); rs.append(r); scs.append(torch.log_softmax(sc, -1)); atts.append(a)
                 if KNOW:                                                                             # how strongly anything matched, how sharply
@@ -326,13 +340,13 @@ def main():
     ap.add_argument("--aug", type=float, default=0.0); ap.add_argument("--val", action="store_true")
     ap.add_argument("--rel", type=int, default=0, choices=[0, 1, 2, 3])
     ap.add_argument("--daystamp", action="store_true"); ap.add_argument("--speak", action="store_true")
-    ap.add_argument("--know", action="store_true"); ap.add_argument("--monitor", action="store_true"); a = ap.parse_args()
-    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL, DAYSTAMP, SPEAK, KNOW, MONITOR; REL = a.rel; DAYSTAMP = a.daystamp; SPEAK = a.speak; KNOW = a.know; MONITOR = a.monitor
+    ap.add_argument("--wm", type=int, default=0); ap.add_argument("--know", action="store_true"); ap.add_argument("--monitor", action="store_true"); a = ap.parse_args()
+    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL, DAYSTAMP, SPEAK, KNOW, MONITOR, WM_SLOTS; WM_SLOTS = a.wm; REL = a.rel; DAYSTAMP = a.daystamp; SPEAK = a.speak; KNOW = a.know; MONITOR = a.monitor
     if MONITOR and not SPEAK: ap.error("--monitor reads back what VEGA says: it needs --speak")
     if DAYSTAMP and not LIFE: ap.error("--daystamp needs LIFE=floor or LIFE=store (bAbI stories have no days)")
     if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
     ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
-    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + os.environ.get("EV_TAG", "")
+    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -595,7 +609,7 @@ def main():
                 out["speech_examples"][tasks[t]["name"]] = [dict(q=" ".join(it["q"]), said=" ".join(w), want=" ".join(it["say"])) for w, it in list(zip(said, its))[:4]]
             print("speech:", out["speech"], flush=True); print("examples:", out["speech_examples"], flush=True)
         out["passed_95"] = int(sum(v >= 0.95 for v in out["tasks"].values())); out["mean_error"] = round(100 * (1 - np.mean(list(out["tasks"].values()))), 2)
-        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel, daystamp=a.daystamp, speak=a.speak, know=a.know, monitor=a.monitor)
+        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel, daystamp=a.daystamp, speak=a.speak, know=a.know, monitor=a.monitor, wm=a.wm)
         if a.val:
             out["val"] = {tasks[t]["name"]: round(accuracy(tasks[t]["val"][:NT]), 4) for t in T}
             out["val_mean_error"] = round(100 * (1 - np.mean(list(out["val"].values()))), 2)
