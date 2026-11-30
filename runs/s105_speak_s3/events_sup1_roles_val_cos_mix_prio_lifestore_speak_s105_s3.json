@@ -1,0 +1,437 @@
+{
+ "seed": 3,
+ "questions": 480000,
+ "training": [
+  {
+   "questions": 16000,
+   "minutes": 16.0,
+   "loss": 1.618
+  },
+  {
+   "questions": 32000,
+   "minutes": 29.1,
+   "loss": 7.658
+  },
+  {
+   "questions": 48000,
+   "minutes": 41.9,
+   "loss": 7.245
+  },
+  {
+   "questions": 64000,
+   "minutes": 55.1,
+   "loss": 6.278
+  },
+  {
+   "questions": 80000,
+   "minutes": 68.3,
+   "loss": 6.583
+  },
+  {
+   "questions": 96000,
+   "minutes": 81.6,
+   "loss": 8.413
+  },
+  {
+   "questions": 112000,
+   "minutes": 94.6,
+   "loss": 0.959
+  },
+  {
+   "questions": 128000,
+   "minutes": 108.0,
+   "loss": 0.012
+  },
+  {
+   "questions": 144000,
+   "minutes": 120.9,
+   "loss": 7.394
+  },
+  {
+   "questions": 160000,
+   "minutes": 134.1,
+   "loss": 1.257
+  },
+  {
+   "questions": 176000,
+   "minutes": 147.2,
+   "loss": 5.689
+  },
+  {
+   "questions": 192000,
+   "minutes": 160.4,
+   "loss": 1.066
+  },
+  {
+   "questions": 208000,
+   "minutes": 174.0,
+   "loss": 7.338
+  },
+  {
+   "questions": 224000,
+   "minutes": 186.7,
+   "loss": 5.414
+  },
+  {
+   "questions": 240000,
+   "minutes": 199.8,
+   "loss": 0.269
+  },
+  {
+   "questions": 256000,
+   "minutes": 212.7,
+   "loss": 1.342
+  },
+  {
+   "questions": 272000,
+   "minutes": 226.2,
+   "loss": 4.211
+  },
+  {
+   "questions": 288000,
+   "minutes": 239.1,
+   "loss": 4.785
+  },
+  {
+   "questions": 304000,
+   "minutes": 252.3,
+   "loss": 1.219
+  },
+  {
+   "questions": 320000,
+   "minutes": 265.3,
+   "loss": 4.465
+  },
+  {
+   "questions": 336000,
+   "minutes": 279.1,
+   "loss": 4.665
+  },
+  {
+   "questions": 352000,
+   "minutes": 292.3,
+   "loss": 5.11
+  },
+  {
+   "questions": 368000,
+   "minutes": 305.4,
+   "loss": 0.073
+  },
+  {
+   "questions": 384000,
+   "minutes": 318.5,
+   "loss": 5.798
+  },
+  {
+   "questions": 400000,
+   "minutes": 335.3,
+   "loss": 0.003
+  },
+  {
+   "questions": 416000,
+   "minutes": 347.7,
+   "loss": 3.398
+  },
+  {
+   "questions": 432000,
+   "minutes": 360.6,
+   "loss": 0.003
+  },
+  {
+   "questions": 448000,
+   "minutes": 373.1,
+   "loss": 1.788
+  },
+  {
+   "questions": 464000,
+   "minutes": 386.1,
+   "loss": 0.003
+  },
+  {
+   "questions": 480000,
+   "minutes": 399.1,
+   "loss": 3.829
+  }
+ ],
+ "tasks": {
+  "life1_now": 0.7129,
+  "life2_long_ago": 0.4308,
+  "life3_told_once": 0.9993,
+  "life4_changed": 0.9979,
+  "life5_never": 1.0
+ },
+ "step_hits": {
+  "life1_now": [
+   0.637
+  ],
+  "life2_long_ago": [
+   0.286
+  ],
+  "life3_told_once": [
+   1.0
+  ],
+  "life4_changed": [
+   0.953
+  ]
+ },
+ "config": {
+  "reader": "stage 73",
+  "sup": 1,
+  "roles": true,
+  "sem": false,
+  "space": false,
+  "space_sup": false,
+  "entities": false,
+  "reward": false,
+  "hindsight": false,
+  "passages": true,
+  "one_answer_list": 21,
+  "hops": 3,
+  "tag": "events_sup1_roles_val_cos_mix_prio_lifestore_speak_s105_",
+  "n_params": 2272723
+ },
+ "life_by_delay": {
+  "0": {
+   "n": 1363,
+   "acc": 0.8826
+  },
+  "1": {
+   "n": 697,
+   "acc": 0.7747
+  },
+  "2-3": {
+   "n": 821,
+   "acc": 0.6979
+  },
+  "4-7": {
+   "n": 965,
+   "acc": 0.687
+  },
+  "8-14": {
+   "n": 1004,
+   "acc": 0.7131
+  },
+  "15-29": {
+   "n": 878,
+   "acc": 0.762
+  }
+ },
+ "speech": {
+  "life1_now": {
+   "exact": 0.7191,
+   "answer_in_sentence": 0.7191,
+   "self_read": 0.5657
+  },
+  "life2_long_ago": {
+   "exact": 0.416,
+   "answer_in_sentence": 0.416,
+   "self_read": 0.414
+  },
+  "life3_told_once": {
+   "exact": 1.0,
+   "answer_in_sentence": 1.0,
+   "self_read": 1.0
+  },
+  "life4_changed": {
+   "exact": 0.9948,
+   "answer_in_sentence": 0.9948,
+   "self_read": 0.9948
+  },
+  "life5_never": {
+   "exact": 1.0,
+   "answer_in_sentence": 0.0,
+   "self_read": 1.0
+  }
+ },
+ "speech_examples": {
+  "life1_now": [
+   {
+    "q": "where is the bell now",
+    "said": "the bell is in the office now",
+    "want": "the bell is in the office now"
+   },
+   {
+    "q": "where is the bell now",
+    "said": "the bell is in the office now",
+    "want": "the bell is in the office now"
+   },
+   {
+    "q": "where is the bell now",
+    "said": "the bell is in the office now",
+    "want": "the bell is in the office now"
+   },
+   {
+    "q": "where is the cup now",
+    "said": "the cup is in the bedroom now",
+    "want": "the cup is in the bedroom now"
+   }
+  ],
+  "life2_long_ago": [
+   {
+    "q": "where was the coat yesterday",
+    "said": "the coat was in the barn yesterday",
+    "want": "the coat was in the office yesterday"
+   },
+   {
+    "q": "where was the bell yesterday",
+    "said": "the bell was in the barn yesterday",
+    "want": "the bell was in the office yesterday"
+   },
+   {
+    "q": "where was the coat three days ago",
+    "said": "the coat was in the office three days ago",
+    "want": "the coat was in the office three days ago"
+   },
+   {
+    "q": "where was the doll three days ago",
+    "said": "the doll was in the office three days ago",
+    "want": "the doll was in the office three days ago"
+   }
+  ],
+  "life3_told_once": [
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   },
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   },
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   },
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   }
+  ],
+  "life4_changed": [
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   },
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   },
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   },
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   }
+  ],
+  "life5_never": [
+   {
+    "q": "what is paul s dog called",
+    "said": "i do not know",
+    "want": "i do not know"
+   },
+   {
+    "q": "what is george s horse called",
+    "said": "i do not know",
+    "want": "i do not know"
+   },
+   {
+    "q": "what is henry s cat called",
+    "said": "i do not know",
+    "want": "i do not know"
+   },
+   {
+    "q": "what is james s cat called",
+    "said": "i do not know",
+    "want": "i do not know"
+   }
+  ]
+ },
+ "passed_95": 3,
+ "mean_error": 17.18,
+ "recipe": {
+  "wd": 0.0,
+  "sched": "cos",
+  "drop": 0.0,
+  "mix": true,
+  "prio": true,
+  "fade": 0.0,
+  "aug": 0.0,
+  "val": true,
+  "rel": 0,
+  "daystamp": false,
+  "speak": true
+ },
+ "val": {
+  "life1_now": 0.684,
+  "life2_long_ago": 0.4248,
+  "life3_told_once": 1.0,
+  "life4_changed": 0.9979,
+  "life5_never": 1.0
+ },
+ "val_mean_error": 17.87,
+ "train_sample": {
+  "life1_now": 0.7967,
+  "life2_long_ago": 0.51,
+  "life3_told_once": 1.0,
+  "life4_changed": 1.0,
+  "life5_never": 1.0
+ },
+ "task_weights": {
+  "life1_now": 0.2034,
+  "life2_long_ago": 0.4643,
+  "life3_told_once": 0.1108,
+  "life4_changed": 0.1108,
+  "life5_never": 0.1108
+ },
+ "world": {
+  "same": 0.999,
+  "held_names": 0.941,
+  "held_objects_places": 0.961,
+  "long": 0.985
+ },
+ "passages": {
+  "1": 0.3525,
+  "2": 0.3361,
+  "3": 0.35,
+  "4": 0.3167,
+  "5": 0.3033,
+  "6": 0.33,
+  "7+": 0.2967
+ },
+ "passages_reader": {
+  "1": 0.4176,
+  "2": 0.4016,
+  "3": 0.37,
+  "4": 0.3733,
+  "5": 0.26,
+  "6": 0.35,
+  "7+": 0.2933
+ },
+ "passages_both": {
+  "1": 0.5287,
+  "2": 0.4344,
+  "3": 0.4233,
+  "4": 0.43,
+  "5": 0.3433,
+  "6": 0.3967,
+  "7+": 0.3667
+ },
+ "passages_most_frequent": {
+  "1": 0.1762,
+  "2": 0.2869,
+  "3": 0.2967,
+  "4": 0.2833,
+  "5": 0.2367,
+  "6": 0.3233,
+  "7+": 0.2733
+ }
+}
