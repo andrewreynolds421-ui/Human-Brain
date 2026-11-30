@@ -1,11 +1,38 @@
 [
  {
-  "name": "s100b_day_s3",
+  "name": "s105_speak_s0",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --daystamp",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak",
+  "seed": 0,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105_",
+  "batch": "105-2026-11-29"
+ },
+ {
+  "name": "s105_speak_s1",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak",
+  "seed": 1,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105_",
+  "batch": "105-2026-11-29"
+ },
+ {
+  "name": "s105_speak_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak",
+  "seed": 2,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105_",
+  "batch": "105-2026-11-29"
+ },
+ {
+  "name": "s105_speak_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak",
   "seed": 3,
   "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s100b_",
-  "batch": "100b-2026-11-29"
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105_",
+  "batch": "105-2026-11-29"
  }
 ]

@@ -58,6 +58,8 @@ REL = 0              # Stage 102: a relational step - every ordered pair of reca
 D_REL = 128
 DAYSTAMP = False     # Stage 100b: every stored event carries how many days ago it happened; recall can ask for an age
                      # (a "when" code, like hippocampal time cells / the lateral entorhinal time signal)
+SPEAK = False        # Stage 105: answer in a whole sentence VEGA builds word by word (a small speech network, Broca's role),
+                     # and read its own sentence back to check it carried the answer (inner speech)
 LIFE = os.environ.get("LIFE", "")   # Stage 100: train and test on VEGA's life - "floor" (working window only) or "store" (every episode kept)
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
 
@@ -154,6 +156,10 @@ def build(M, seed):
             with torch.no_grad():
                 s.reent[2].weight.zero_(); s.reent[2].bias.zero_(); s.recw.weight.zero_(); s.recw.bias.zero_(); s.tw.weight.zero_(); s.tw.bias.zero_()
             g = torch.Generator().manual_seed(89 + seed); s.register_buffer("dg", torch.randn(D_KEY, N_DG, generator=g) / D_KEY ** 0.5)
+            if SPEAK:                                                                              # Stage 105 (created late: everything above starts as before)
+                C = P + E + H; s.sp_init = nn.Linear(C, 256); s.sp_c = nn.Linear(C, E); s.sp_cell = nn.GRUCell(3 * E, 256)
+                s.sp_out = nn.Linear(256 + E, E); s.sp_att = nn.Linear(256, E)   # attention over the words just heard (lets it repeat "the bell")
+                s.sp_scale = nn.Parameter(torch.tensor(5.0)); s._vt = (0, None)
             if DAYSTAMP:                                                                           # Stage 100b (created late: everything above starts as before)
                 s.day_t = nn.Linear(P, 1); s.day_w = nn.Linear(P, 4)
                 with torch.no_grad(): s.day_w.weight.zero_(); s.day_w.bias.zero_()                 # no effect until learned
@@ -167,6 +173,50 @@ def build(M, seed):
             o = torch.stack(objs, 1); B, K, _ = o.shape; qq = s.rel_q(q)
             pairs = torch.cat([o[:, :, None].expand(-1, -1, K, -1), o[:, None].expand(-1, K, -1, -1), qq[:, None, None].expand(-1, K, K, -1)], -1)
             return s.rel_f(s.rel_g(pairs).sum((1, 2)) / K)
+
+        def vocab_table(s):
+            """the reader's own word vectors, for every word it knows (grows when new words are met)"""
+            n = len(M.itos)
+            if s._vt[0] != n:
+                with torch.no_grad(): t = M.m.e(torch.arange(n)[None])[0]
+                s._vt = (n, t / (t.norm(dim=-1, keepdim=True) + 1e-6))
+            return s._vt[1]
+
+        def hear(s, h):
+            """attention over the question's words: what was just said to VEGA"""
+            qe, lm = s.heard
+            a = torch.softmax((qe * s.sp_att(h)[:, None]).sum(-1) / qe.shape[-1] ** 0.5 + lm, -1)
+            return (a[..., None] * qe).sum(1)
+
+        def speech_logits(s, h, ctx, r):
+            o = s.sp_out(torch.cat([h, r], -1)); return s.sp_scale * (o / (o.norm(dim=-1, keepdim=True) + 1e-6)) @ s.vocab_table().T
+
+        def speak_loss(s, ctx, ids):
+            """teacher-forced: ids (B, L) = <s> w1 .. wn </s>, 0 = padding"""
+            T = s.vocab_table(); h = torch.tanh(s.sp_init(ctx)); c = s.sp_c(ctx); loss, n = 0.0, 0; r = s.hear(h)
+            for t in range(ids.shape[1] - 1):
+                h = s.sp_cell(torch.cat([T[ids[:, t]], c, r], -1), h); r = s.hear(h)
+                m = ids[:, t + 1] > 0
+                if m.any(): loss = loss + torch.nn.functional.cross_entropy(s.speech_logits(h, ctx, r)[m], ids[m, t + 1], reduction="sum"); n += int(m.sum())
+            return loss / max(1, n)
+
+        def speak(s, ctx, max_len=14):
+            """greedy: the words VEGA says"""
+            T = s.vocab_table(); h = torch.tanh(s.sp_init(ctx)); c = s.sp_c(ctx); w = torch.ones(ctx.shape[0], dtype=torch.long); out = []
+            done = torch.zeros(ctx.shape[0], dtype=torch.bool); r = s.hear(h)
+            for _ in range(max_len):
+                h = s.sp_cell(torch.cat([T[w], c, r], -1), h); r = s.hear(h); lg = s.speech_logits(h, ctx, r); lg[:, :2] = -1e9   # never <pad> or <s>
+                w = lg.argmax(-1); out.append(w); done = done | (w == 2)
+                if done.all(): break
+            seqs = []
+            for i in range(ctx.shape[0]):
+                ws = []
+                for t in range(len(out)):
+                    k = int(out[t][i])
+                    if k == 2: break
+                    ws.append(M.itos[k])
+                seqs.append(ws)
+            return seqs
 
         def code(s, e):
             k = s.wk(e); a = s.pp(k); d = torch.relu(k @ s.dg); kth = d.topk(int(ACTIVE * N_DG), dim=-1).values[..., -1:]
@@ -252,6 +302,7 @@ def build(M, seed):
             recalled = list(outs)
             if ENTITIES: outs = outs + [s.en_e(ue)]
             z = sum(w[:, k:k + 1] * outs[k] for k in range(len(outs))) + w[:, len(outs):] * s.dec(torch.cat([st, q] + recalled + counts + [rs[0].norm(dim=-1, keepdim=True)] + spf, -1))
+            if SPEAK: s.ctx = torch.cat([st, z, q], -1); s.heard = (qe, lm)                                            # what the speech network starts from
             lg = s.temp * torch.einsum("be,bce->bc", z / (z.norm(dim=-1, keepdim=True) + 1e-6), ce / (ce.norm(dim=-1, keepdim=True) + 1e-6))
             wmc = torch.sigmoid(s.beta * torch.einsum("btn,bcn->bct", keys, s.code(ce)) - 5) * kstr[:, None]     # recognition: each candidate as a cue
             g = s.recw(q); lg = lg + g[:, :1] * wmc.sum(-1)
@@ -267,12 +318,12 @@ def main():
     ap.add_argument("--mix", action="store_true"); ap.add_argument("--prio", action="store_true"); ap.add_argument("--fade", type=float, default=0.0)
     ap.add_argument("--aug", type=float, default=0.0); ap.add_argument("--val", action="store_true")
     ap.add_argument("--rel", type=int, default=0, choices=[0, 1, 2, 3])
-    ap.add_argument("--daystamp", action="store_true"); a = ap.parse_args()
-    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL, DAYSTAMP; REL = a.rel; DAYSTAMP = a.daystamp
+    ap.add_argument("--daystamp", action="store_true"); ap.add_argument("--speak", action="store_true"); a = ap.parse_args()
+    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL, DAYSTAMP, SPEAK; REL = a.rel; DAYSTAMP = a.daystamp; SPEAK = a.speak
     if DAYSTAMP and not LIFE: ap.error("--daystamp needs LIFE=floor or LIFE=store (bAbI stories have no days)")
     if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
     ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
-    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + os.environ.get("EV_TAG", "")
+    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -458,6 +509,13 @@ def main():
                 sw = SUP_W * (1 - (1 - a.fade) * min(1.0, frac / 0.8) if a.fade else 1.0)          # Stage 99: step teaching fades to --fade of its weight by 80 % of training
                 if a.sup: loss = loss + sw * sup_loss(scs, items)
                 if HINDSIGHT: loss = loss + hind_loss(scs, items)
+                if SPEAK:                                                                         # Stage 105: say the answer as a sentence
+                    ix = [i for i, it in enumerate(items) if it.get("say")]
+                    if ix:
+                        seqs = [M.enc(items[i]["say"]) for i in ix]; L_ = max(map(len, seqs))
+                        ids = torch.zeros(len(ix), L_, dtype=torch.long)
+                        for r, sq in enumerate(seqs): ids[r, :len(sq)] = torch.tensor(sq)
+                        qe_, lm_ = net.heard; net.heard = (qe_[ix], lm_[ix]); loss = loss + net.speak_loss(net.ctx[ix], ids)
                 if REWARD:
                     rwd = (lg.argmax(1) == torch.tensor([i["y"] for i in items])).float(); rl = net.rl; rpe = rwd - rl["value"].detach()   # better or worse than expected
                     loss = loss - (rpe * rl["pol"]).mean() + ((rl["value"] - rwd) ** 2).mean() - 0.01 * rl["ent"].mean()
@@ -494,8 +552,26 @@ def main():
             allt = [it for t in T for it in tasks[t]["test"][:NT] if it["kind"] != "never"]
             out["life_by_delay"] = {k: dict(n=len(g), acc=round(accuracy(g), 4)) for k, g in S100.by_delay(allt).items()}
             print("by delay (days):", out["life_by_delay"], flush=True)
+        if SPEAK:                                                                             # Stage 105: what VEGA says, and whether it understands it
+            out["speech"], out["speech_examples"] = {}, {}
+            for t in T:
+                its = [it for it in tasks[t]["test"][:NT] if it.get("say")]
+                if not its: continue
+                said = []
+                net.eval()
+                with torch.no_grad():
+                    for k0 in range(0, len(its), 32):
+                        ch = its[k0:k0 + 32]; net(*batch(ch)); said += net.speak(net.ctx)
+                net.train()
+                exact = np.mean([w == list(it["say"]) for w, it in zip(said, its)])
+                has = np.mean([all(x in w for x in it["ans"]) for w, it in zip(said, its)])
+                back = [dict(sents=[w if w else ["nothing"]], q=it["q"], cands=it["cands"], y=it["y"], supp=None) for w, it in zip(said, its)]
+                selfr = accuracy(back)                                                        # inner speech: answer the question from its own sentence alone
+                out["speech"][tasks[t]["name"]] = dict(exact=round(float(exact), 4), answer_in_sentence=round(float(has), 4), self_read=round(selfr, 4))
+                out["speech_examples"][tasks[t]["name"]] = [dict(q=" ".join(it["q"]), said=" ".join(w), want=" ".join(it["say"])) for w, it in list(zip(said, its))[:4]]
+            print("speech:", out["speech"], flush=True); print("examples:", out["speech_examples"], flush=True)
         out["passed_95"] = int(sum(v >= 0.95 for v in out["tasks"].values())); out["mean_error"] = round(100 * (1 - np.mean(list(out["tasks"].values()))), 2)
-        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel, daystamp=a.daystamp)
+        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel, daystamp=a.daystamp, speak=a.speak)
         if a.val:
             out["val"] = {tasks[t]["name"]: round(accuracy(tasks[t]["val"][:NT]), 4) for t in T}
             out["val_mean_error"] = round(100 * (1 - np.mean(list(out["val"].values()))), 2)

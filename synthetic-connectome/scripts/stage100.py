@@ -47,6 +47,7 @@ def items_of(L, mode):
         if any(p < 0 for p in supp): supp = None          # a supporting sentence is outside what VEGA can see
         it = dict(sents=seen, q=[str(w) for w in q["q"]], ans=tuple(str(w) for w in q["ans"]), supp=supp,
                   kind=q["kind"], delay=q["delay"], day=q["day"], age=q["day"] - np.asarray(sday[lo:upto], np.int8))   # days ago, per sentence
+        it["say"] = say(it["q"], it["ans"], it["kind"])
         if mode == "store": it.update(lref=L["seed"], life=sents)   # the whole life, so the reader can read it once (hippo_events read_fast)
         out.append(it)
     return out
@@ -64,6 +65,21 @@ def load(mode):
     for t in tasks.values():
         for it in t["train"] + t["test"]: it["cands"] = allc; it["y"] = allc.index(it["ans"])
     return tasks, allc
+
+
+def say(q, ans, kind):
+    """Stage 105: the full-sentence answer VEGA should say (built from the question and the answer word)."""
+    q, a = list(q), ans[0]
+    if kind == "never" or a == "unknown": return ["i", "do", "not", "know"]
+    if q[:2] == ["where", "is"]:                                   # where is the cup now -> the cup is in the garden now
+        return q[2:4] + ["is", "in", "the", a] + q[4:]
+    if q[:2] == ["where", "was"]:                                  # where was the cup two days ago -> the cup was in the garden two days ago
+        return q[2:4] + ["was", "in", "the", a] + q[4:]
+    if q[:2] == ["where", "does"]:                                 # where does alice live -> alice lives in the hall
+        return [q[2], "lives", "in", "the", a]
+    if q[:2] == ["what", "is"] and q[-1] == "called":              # what is tom s dog called -> tom s dog is called rex
+        return q[2:-1] + ["is", "called", a]
+    return ["it", "is", a]
 
 
 DELAYS = [(0, 0), (1, 1), (2, 3), (4, 7), (8, 14), (15, 29)]
