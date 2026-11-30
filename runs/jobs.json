@@ -1,29 +1,74 @@
 [
  {
-  "name": "s105_speak_s0",
+  "name": "s105b_know_s0",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak --know",
   "seed": 0,
   "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105_",
-  "batch": "105-2026-11-29"
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105b_",
+  "batch": "105b-2026-11-30"
  },
  {
-  "name": "s105_speak_s1",
+  "name": "s105b_know_s1",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak --know",
   "seed": 1,
   "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105_",
-  "batch": "105-2026-11-29"
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105b_",
+  "batch": "105b-2026-11-30"
  },
  {
-  "name": "s105_speak_s3",
+  "name": "s105b_know_s2",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak --know",
+  "seed": 2,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105b_",
+  "batch": "105b-2026-11-30"
+ },
+ {
+  "name": "s105b_know_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak --know",
   "seed": 3,
   "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105_",
-  "batch": "105-2026-11-29"
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105b_",
+  "batch": "105b-2026-11-30"
+ },
+ {
+  "name": "s105b_monitor_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak --know --monitor",
+  "seed": 0,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105b_",
+  "batch": "105b-2026-11-30"
+ },
+ {
+  "name": "s105b_monitor_s1",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak --know --monitor",
+  "seed": 1,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105b_",
+  "batch": "105b-2026-11-30"
+ },
+ {
+  "name": "s105b_monitor_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak --know --monitor",
+  "seed": 2,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105b_",
+  "batch": "105b-2026-11-30"
+ },
+ {
+  "name": "s105b_monitor_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak --know --monitor",
+  "seed": 3,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s105b_",
+  "batch": "105b-2026-11-30"
  }
 ]

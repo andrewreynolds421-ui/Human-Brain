@@ -60,6 +60,9 @@ DAYSTAMP = False     # Stage 100b: every stored event carries how many days ago 
                      # (a "when" code, like hippocampal time cells / the lateral entorhinal time signal)
 SPEAK = False        # Stage 105: answer in a whole sentence VEGA builds word by word (a small speech network, Broca's role),
                      # and read its own sentence back to check it carried the answer (inner speech)
+KNOW = False         # Stage 105 step 2: a familiarity check - does memory hold anything about this question at all? (recognition,
+                     # the perirhinal "have I met this?" signal) - so "i do not know" can be checked against memory
+MONITOR = False      # Stage 105 step 2: inner speech - VEGA reads back what it said and learns to understand it as it meant it
 LIFE = os.environ.get("LIFE", "")   # Stage 100: train and test on VEGA's life - "floor" (working window only) or "store" (every episode kept)
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
 
@@ -156,6 +159,7 @@ def build(M, seed):
             with torch.no_grad():
                 s.reent[2].weight.zero_(); s.reent[2].bias.zero_(); s.recw.weight.zero_(); s.recw.bias.zero_(); s.tw.weight.zero_(); s.tw.bias.zero_()
             g = torch.Generator().manual_seed(89 + seed); s.register_buffer("dg", torch.randn(D_KEY, N_DG, generator=g) / D_KEY ** 0.5)
+            if KNOW: s.know_q = nn.Linear(H, 16); s.know = nn.Sequential(nn.Linear(3 * HOPS + 16, 64), nn.Tanh(), nn.Linear(64, 1))
             if SPEAK:                                                                              # Stage 105 (created late: everything above starts as before)
                 C = P + E + H; s.sp_init = nn.Linear(C, 256); s.sp_c = nn.Linear(C, E); s.sp_cell = nn.GRUCell(3 * E, 256)
                 s.sp_out = nn.Linear(256 + E, E); s.sp_att = nn.Linear(256, E)   # attention over the words just heard (lets it repeat "the bell")
@@ -240,7 +244,7 @@ def build(M, seed):
             lsm = torch.log(smask + 1e-9); lm = torch.log(qmask + 1e-9)
             st = torch.tanh(s.pfc0(q)); tau = torch.ones(B); found, rs, scs, atts, counts, rr = [], [], [], [], [], []; pol = torch.zeros(B); ent = torch.zeros(B)
             if ROLES: hrole = s.hproj(hs); lmask = torch.log(mask + 1e-9)
-            objs = []
+            objs = []; kf = []
             for k in range(HOPS):
                 Sq = torch.cat([qe] + [f[:, None] for f in found], 1); Sm = torch.cat([lm] + [torch.zeros(B, 1)] * len(found), 1)
                 cue = (torch.softmax((Sq * s.cue_q(st)[:, None]).sum(-1) / Ed ** 0.5 + Sm, -1)[..., None] * Sq).sum(1)
@@ -276,6 +280,8 @@ def build(M, seed):
                 st = s.pfc(torch.cat([r, cue] + extra + [(a[..., None] * ssum).sum(1)] + relin, -1), st)
                 found += extra
                 found.append(r + s.reent(torch.cat([r, st], -1))); rs.append(r); scs.append(torch.log_softmax(sc, -1)); atts.append(a)
+                if KNOW:                                                                             # how strongly anything matched, how sharply
+                    kf += [sc.max(-1).values, torch.logsumexp(sc, -1), -(a * torch.log(a + 1e-9)).sum(-1)]
             spf = [s.relate(objs, q)] if REL else []
             if SPACE:
                 wr = torch.softmax(torch.einsum("btd,rd->brt", s.sp_h(hs), s.sp_u)[:, :, None, :] + torch.log(Mh + 1e-9)[:, None], -1)   # (B, 2, S, T)
@@ -302,7 +308,8 @@ def build(M, seed):
             recalled = list(outs)
             if ENTITIES: outs = outs + [s.en_e(ue)]
             z = sum(w[:, k:k + 1] * outs[k] for k in range(len(outs))) + w[:, len(outs):] * s.dec(torch.cat([st, q] + recalled + counts + [rs[0].norm(dim=-1, keepdim=True)] + spf, -1))
-            if SPEAK: s.ctx = torch.cat([st, z, q], -1); s.heard = (qe, lm)                                            # what the speech network starts from
+            if SPEAK: s.ctx = torch.cat([st, z, q], -1); s.heard = (qe, lm)
+            if KNOW: s.know_logit = s.know(torch.cat([torch.stack(kf, -1) / 10, torch.tanh(s.know_q(q))], -1))[:, 0]                                            # what the speech network starts from
             lg = s.temp * torch.einsum("be,bce->bc", z / (z.norm(dim=-1, keepdim=True) + 1e-6), ce / (ce.norm(dim=-1, keepdim=True) + 1e-6))
             wmc = torch.sigmoid(s.beta * torch.einsum("btn,bcn->bct", keys, s.code(ce)) - 5) * kstr[:, None]     # recognition: each candidate as a cue
             g = s.recw(q); lg = lg + g[:, :1] * wmc.sum(-1)
@@ -318,12 +325,14 @@ def main():
     ap.add_argument("--mix", action="store_true"); ap.add_argument("--prio", action="store_true"); ap.add_argument("--fade", type=float, default=0.0)
     ap.add_argument("--aug", type=float, default=0.0); ap.add_argument("--val", action="store_true")
     ap.add_argument("--rel", type=int, default=0, choices=[0, 1, 2, 3])
-    ap.add_argument("--daystamp", action="store_true"); ap.add_argument("--speak", action="store_true"); a = ap.parse_args()
-    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL, DAYSTAMP, SPEAK; REL = a.rel; DAYSTAMP = a.daystamp; SPEAK = a.speak
+    ap.add_argument("--daystamp", action="store_true"); ap.add_argument("--speak", action="store_true")
+    ap.add_argument("--know", action="store_true"); ap.add_argument("--monitor", action="store_true"); a = ap.parse_args()
+    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL, DAYSTAMP, SPEAK, KNOW, MONITOR; REL = a.rel; DAYSTAMP = a.daystamp; SPEAK = a.speak; KNOW = a.know; MONITOR = a.monitor
+    if MONITOR and not SPEAK: ap.error("--monitor reads back what VEGA says: it needs --speak")
     if DAYSTAMP and not LIFE: ap.error("--daystamp needs LIFE=floor or LIFE=store (bAbI stories have no days)")
     if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
     ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
-    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + os.environ.get("EV_TAG", "")
+    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -516,6 +525,15 @@ def main():
                         ids = torch.zeros(len(ix), L_, dtype=torch.long)
                         for r, sq in enumerate(seqs): ids[r, :len(sq)] = torch.tensor(sq)
                         qe_, lm_ = net.heard; net.heard = (qe_[ix], lm_[ix]); loss = loss + net.speak_loss(net.ctx[ix], ids)
+                if KNOW:                                                                          # was anything ever said about this?
+                    kx = [i for i, it in enumerate(items) if it.get("kind")]
+                    if kx: loss = loss + torch.nn.functional.binary_cross_entropy_with_logits(net.know_logit[kx], torch.tensor([0.0 if items[i]["ans"] == ("unknown",) else 1.0 for i in kx]))
+                if MONITOR and SPEAK and ix:                                                      # inner speech: hear what it said, understand what it meant
+                    meant = lg.detach().argmax(1)[ix]
+                    with torch.no_grad():
+                        net.heard = (qe_[ix], lm_[ix]); said = net.speak(net.ctx[ix])
+                    back = [dict(sents=[w if w else ["nothing"]], q=items[i]["q"], cands=items[i]["cands"], y=int(meant[r]), supp=None) for r, (i, w) in enumerate(zip(ix, said))]
+                    lg2, _ = net(*batch(back)); loss = loss + 0.5 * torch.nn.functional.cross_entropy(lg2, meant)
                 if REWARD:
                     rwd = (lg.argmax(1) == torch.tensor([i["y"] for i in items])).float(); rl = net.rl; rpe = rwd - rl["value"].detach()   # better or worse than expected
                     loss = loss - (rpe * rl["pol"]).mean() + ((rl["value"] - rwd) ** 2).mean() - 0.01 * rl["ent"].mean()
@@ -557,21 +575,27 @@ def main():
             for t in T:
                 its = [it for it in tasks[t]["test"][:NT] if it.get("say")]
                 if not its: continue
-                said = []
+                said, kp = [], []
                 net.eval()
                 with torch.no_grad():
                     for k0 in range(0, len(its), 32):
                         ch = its[k0:k0 + 32]; net(*batch(ch)); said += net.speak(net.ctx)
+                        if KNOW: kp += torch.sigmoid(net.know_logit).tolist()
                 net.train()
                 exact = np.mean([w == list(it["say"]) for w, it in zip(said, its)])
                 has = np.mean([all(x in w for x in it["ans"]) for w, it in zip(said, its)])
                 back = [dict(sents=[w if w else ["nothing"]], q=it["q"], cands=it["cands"], y=it["y"], supp=None) for w, it in zip(said, its)]
                 selfr = accuracy(back)                                                        # inner speech: answer the question from its own sentence alone
                 out["speech"][tasks[t]["name"]] = dict(exact=round(float(exact), 4), answer_in_sentence=round(float(has), 4), self_read=round(selfr, 4))
+                if KNOW:                                                                      # the "i do not know" self-check
+                    told = [it["ans"] != ("unknown",) for it in its]; idk = [w == ["i", "do", "not", "know"] for w in said]
+                    out["speech"][tasks[t]["name"]].update(
+                        check_right=round(float(np.mean([(p > 0.5) == k for p, k in zip(kp, told)])), 4),           # memory check agrees with the truth
+                        consistent=round(float(np.mean([(p <= 0.5) == d for p, d in zip(kp, idk)])), 4))            # what it said agrees with its own check
                 out["speech_examples"][tasks[t]["name"]] = [dict(q=" ".join(it["q"]), said=" ".join(w), want=" ".join(it["say"])) for w, it in list(zip(said, its))[:4]]
             print("speech:", out["speech"], flush=True); print("examples:", out["speech_examples"], flush=True)
         out["passed_95"] = int(sum(v >= 0.95 for v in out["tasks"].values())); out["mean_error"] = round(100 * (1 - np.mean(list(out["tasks"].values()))), 2)
-        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel, daystamp=a.daystamp, speak=a.speak)
+        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel, daystamp=a.daystamp, speak=a.speak, know=a.know, monitor=a.monitor)
         if a.val:
             out["val"] = {tasks[t]["name"]: round(accuracy(tasks[t]["val"][:NT]), 4) for t in T}
             out["val_mean_error"] = round(100 * (1 - np.mean(list(out["val"].values()))), 2)
