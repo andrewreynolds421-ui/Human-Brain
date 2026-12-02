@@ -68,6 +68,31 @@ WM_SLOTS = 0         # Stage 106a: prefrontal working memory as separate slots; 
 D_SLOT = 128
 THINK = False        # Stage 106b: thinking in steps - after each recall, Broca's area says the recalled fact silently, the reader
                      # understands it, and that understanding steers the next recall (inner speech as a working tool)
+CONCLUDE = False     # Stage 106c: after its recollection thoughts (one after every recall) VEGA forms a conclusion sentence by
+                     # attending to its own thoughts and the question, reads it, and the answer is drawn from what it understood
+
+
+def conclusion(q, ans):
+    """Stage 106c: the conclusion sentence for a bAbI question (life questions carry their own in "say")"""
+    q, a = list(q), list(ans)
+    if q[:2] == ["where", "is"]: return q[2:] + ["is", "in", "the"] + a
+    if q[:2] == ["where", "was"] and "before" in q: i = q.index("before"); return q[2:i] + ["was", "in", "the"] + a + q[i:]
+    if q[:2] == ["where", "will"]: return q[2:-1] + ["will", "go", "to", "the"] + a
+    if q[:2] == ["what", "is"] and q[-1] in ("of",) and q[2] == "the" and q[-2] != "afraid": return q[2:4] + ["is"] + q[4:] + ["the"] + a
+    if q[:2] == ["what", "is"] and q[2] in ("north", "south", "east", "west"): return ["the"] + a + ["is"] + q[2:]
+    if q[:2] == ["what", "did"] and "give" in q: return [q[2], "gave", "the"] + a + q[4:]
+    if q[:2] == ["who", "gave"] or q[:2] == ["who", "received"]: return a + q[1:]
+    if q[:2] == ["who", "did"] and "give" in q: return [q[2], "gave"] + q[4:-1] + ["to"] + a
+    if q[:3] == ["how", "many", "objects"]: return [q[4], "is", "carrying"] + a + ["objects"]
+    if q[:2] == ["what", "is"] and q[-1] == "carrying": return [q[2], "is", "carrying"] + a
+    if q[:2] == ["what", "is"] and q[-2:] == ["afraid", "of"]: return [q[2], "is", "afraid", "of"] + a
+    if q[:2] == ["what", "color"]: return [q[3], "is"] + a
+    if q[:2] == ["how", "do"]: return ["go"] + a
+    if q[:2] == ["why", "did"]: return [q[2], "was"] + a
+    if q[0] in ("is", "does"): return a                           # yes / no / maybe
+    return ["it", "is"] + a
+
+
 LIFE = os.environ.get("LIFE", "")   # Stage 100: train and test on VEGA's life - "floor" (working window only) or "store" (every episode kept)
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
 
@@ -171,6 +196,8 @@ def build(M, seed):
             if THINK:
                 s.think_in = nn.Linear(H, P)
                 with torch.no_grad(): s.think_in.weight.zero_(); s.think_in.bias.zero_()        # thoughts change nothing until learned
+            if CONCLUDE:
+                s.conc_proj = nn.Linear(H, E); s.conc_gain = nn.Parameter(torch.zeros(1))      # the conclusion's say in the answer starts at zero
             if KNOW: s.know_q = nn.Linear(H, 16); s.know = nn.Sequential(nn.Linear(3 * HOPS + 16, 64), nn.Tanh(), nn.Linear(64, 1))
             if SPEAK:                                                                              # Stage 105 (created late: everything above starts as before)
                 C = P + E + H; s.sp_init = nn.Linear(C, 256); s.sp_c = nn.Linear(C, E); s.sp_cell = nn.GRUCell(3 * E, 256)
@@ -305,7 +332,7 @@ def build(M, seed):
                     ra = torch.softmax(torch.einsum("bkd,bd->bk", slots, s.wm_q(hg)) / D_SLOT ** 0.5, -1)
                     st = hg + s.wm_out((ra[..., None] * slots).sum(1))
                 else: st = s.pfc(inp, st)
-                if THINK and k < HOPS - 1:                                                           # Stage 106b: say the recalled fact to itself
+                if THINK and k < HOPS - (0 if CONCLUDE else 1):                                                           # Stage 106b: say the recalled fact to itself
                     tctx = torch.cat([st, r, q], -1); s.think_ctx.append(tctx)
                     with torch.no_grad(): said = s.speak(tctx, max_len=10)
                     s.think_said.append(said)
@@ -347,6 +374,17 @@ def build(M, seed):
             wmc = torch.sigmoid(s.beta * torch.einsum("btn,bcn->bct", keys, s.code(ce)) - 5) * kstr[:, None]     # recognition: each candidate as a cue
             g = s.recw(q); lg = lg + g[:, :1] * wmc.sum(-1)
             for k in range(HOPS): lg = lg + g[:, k + 1:k + 2] * torch.einsum("bct,bt->bc", wmc, to_words(atts[k]))
+            if CONCLUDE:                                                                         # Stage 106c: conclude from its own thoughts
+                T_ = s.vocab_table(); tw_ = [[w for k_ in range(len(s.think_said)) for w in s.think_said[k_][i]] for i in range(B)]
+                Lt = max(1, max(len(w) for w in tw_)); te = torch.zeros(B, Lt, T_.shape[1]); tm = torch.zeros(B, Lt)
+                for i, ws in enumerate(tw_):
+                    if ws: ids_ = torch.tensor(M.enc(ws)[1:-1]); te[i, :len(ids_)] = T_[ids_]; tm[i, :len(ids_)] = 1
+                qeT = torch.cat([qe / (qe.norm(dim=-1, keepdim=True) + 1e-6), te], 1); lmT = torch.cat([lm, torch.log(tm + 1e-9)], 1)
+                s.conc_ctx = torch.cat([st, z, q], -1); s.conc_heard = (qeT, lmT); s.heard = (qeT, lmT)
+                with torch.no_grad(): s.conc_said = s.speak(s.conc_ctx, max_len=14)
+                zc = s.conc_proj(s.read_thought(s.conc_said))
+                lg = lg + s.conc_gain * s.temp * torch.einsum("be,bce->bc", zc / (zc.norm(dim=-1, keepdim=True) + 1e-6), ce / (ce.norm(dim=-1, keepdim=True) + 1e-6))
+                s.heard = (qe, lm)
             return lg, scs
     return EventMemory()
 
@@ -359,14 +397,15 @@ def main():
     ap.add_argument("--aug", type=float, default=0.0); ap.add_argument("--val", action="store_true")
     ap.add_argument("--rel", type=int, default=0, choices=[0, 1, 2, 3])
     ap.add_argument("--daystamp", action="store_true"); ap.add_argument("--speak", action="store_true")
-    ap.add_argument("--wm", type=int, default=0); ap.add_argument("--think", action="store_true"); ap.add_argument("--know", action="store_true"); ap.add_argument("--monitor", action="store_true"); a = ap.parse_args()
-    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL, DAYSTAMP, SPEAK, KNOW, MONITOR, WM_SLOTS, THINK; WM_SLOTS = a.wm; THINK = a.think; REL = a.rel; DAYSTAMP = a.daystamp; SPEAK = a.speak; KNOW = a.know; MONITOR = a.monitor
+    ap.add_argument("--wm", type=int, default=0); ap.add_argument("--think", action="store_true"); ap.add_argument("--conclude", action="store_true"); ap.add_argument("--know", action="store_true"); ap.add_argument("--monitor", action="store_true"); a = ap.parse_args()
+    global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL, DAYSTAMP, SPEAK, KNOW, MONITOR, WM_SLOTS, THINK, CONCLUDE; WM_SLOTS = a.wm; THINK = a.think; CONCLUDE = a.conclude; REL = a.rel; DAYSTAMP = a.daystamp; SPEAK = a.speak; KNOW = a.know; MONITOR = a.monitor
+    if CONCLUDE and not THINK: ap.error("--conclude reasons over its own thoughts: it needs --think")
     if THINK and not SPEAK: ap.error("--think forms inner sentences with the speech network: it needs --speak")
     if MONITOR and not SPEAK: ap.error("--monitor reads back what VEGA says: it needs --speak")
     if DAYSTAMP and not LIFE: ap.error("--daystamp needs LIFE=floor or LIFE=store (bAbI stories have no days)")
     if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
     ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
-    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + ("think_" if a.think else "") + os.environ.get("EV_TAG", "")
+    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + ("think_" if a.think else "") + ("conclude_" if a.conclude else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -569,6 +608,13 @@ def main():
                         for r_, sq in enumerate(seqs): tids[r_, :len(sq)] = torch.tensor(sq)
                         qe0, lm0 = net.heard_all; net.heard = (qe0[tx], lm0[tx]); tl.append(net.speak_loss(tctx[tx], tids))
                     if tl: loss = loss + sum(tl) / len(tl)
+                if CONCLUDE:                                                                      # Stage 106c: the conclusion it should draw
+                    cx = [i for i, it in enumerate(items) if "ans" in it]                        # world and passage stories have no answer words
+                    if cx:
+                        seqs = [M.enc(list(items[i].get("say") or conclusion(items[i]["q"], items[i]["ans"]))) for i in cx]; L_ = max(map(len, seqs))
+                        cids = torch.zeros(len(cx), L_, dtype=torch.long)
+                        for r_, sq in enumerate(seqs): cids[r_, :len(sq)] = torch.tensor(sq)
+                        net.heard = (net.conc_heard[0][cx], net.conc_heard[1][cx]); loss = loss + net.speak_loss(net.conc_ctx[cx], cids)
                 if KNOW:                                                                          # was anything ever said about this?
                     kx = [i for i, it in enumerate(items) if it.get("kind")]
                     if kx: loss = loss + torch.nn.functional.binary_cross_entropy_with_logits(net.know_logit[kx], torch.tensor([0.0 if items[i]["ans"] == ("unknown",) else 1.0 for i in kx]))
@@ -620,15 +666,18 @@ def main():
             for t in T:
                 its = [it for it in tasks[t]["test"][:NT][:320] if it.get("supp")]
                 if not its: continue
-                right = [[] for _ in range(HOPS - 1)]; ex = []
+                right = [[] for _ in range(HOPS)]; ex = []; cright = []
                 with torch.no_grad():
                     for k0 in range(0, len(its), 32):
                         ch = its[k0:k0 + 32]; net(*batch(ch))
+                        if CONCLUDE: cright += [w == list(it.get("say") or conclusion(it["q"], it["ans"])) for w, it in zip(net.conc_said, ch)]
                         for k_, said in enumerate(net.think_said):
                             for i, it in enumerate(ch):
                                 if len(it["supp"]) > k_: right[k_].append(said[i] == list(it["sents"][it["supp"][k_]]))
-                        if not ex: ex = [dict(q=" ".join(it["q"]), thoughts=[" ".join(net.think_said[k_][i]) for k_ in range(len(net.think_said))], answer=" ".join(it["ans"])) for i, it in enumerate(ch[:3])]
+                        if not ex: ex = [dict(q=" ".join(it["q"]), thoughts=[" ".join(net.think_said[k_][i]) for k_ in range(len(net.think_said))],
+                                              conclusion=" ".join(net.conc_said[i]) if CONCLUDE else None, answer=" ".join(it["ans"])) for i, it in enumerate(ch[:3])]
                 out["thoughts"][tasks[t]["name"]] = [round(float(np.mean(x)), 3) if x else None for x in right]; out["thought_examples"][tasks[t]["name"]] = ex
+                if CONCLUDE: out.setdefault("conclusions", {})[tasks[t]["name"]] = round(float(np.mean(cright)), 3)
             net.train(); print("inner steps true (per step):", out["thoughts"], flush=True)
         if SPEAK:                                                                             # Stage 105: what VEGA says, and whether it understands it
             out["speech"], out["speech_examples"] = {}, {}
@@ -655,7 +704,7 @@ def main():
                 out["speech_examples"][tasks[t]["name"]] = [dict(q=" ".join(it["q"]), said=" ".join(w), want=" ".join(it["say"])) for w, it in list(zip(said, its))[:4]]
             print("speech:", out["speech"], flush=True); print("examples:", out["speech_examples"], flush=True)
         out["passed_95"] = int(sum(v >= 0.95 for v in out["tasks"].values())); out["mean_error"] = round(100 * (1 - np.mean(list(out["tasks"].values()))), 2)
-        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel, daystamp=a.daystamp, speak=a.speak, know=a.know, monitor=a.monitor, wm=a.wm, think=a.think)
+        out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel, daystamp=a.daystamp, speak=a.speak, know=a.know, monitor=a.monitor, wm=a.wm, think=a.think, conclude=a.conclude)
         if a.val:
             out["val"] = {tasks[t]["name"]: round(accuracy(tasks[t]["val"][:NT]), 4) for t in T}
             out["val_mean_error"] = round(100 * (1 - np.mean(list(out["val"].values()))), 2)
