@@ -1,22 +1,33 @@
 built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
 fast life reading vs full re-read, largest difference: 1.3530254364013672e-05
-{'questions': 16000, 'minutes': 21.6, 'loss': 19.821}
-{'questions': 32000, 'minutes': 40.8, 'loss': 1.965}
-{'questions': 48000, 'minutes': 60.0, 'loss': 1.653}
-{'questions': 64000, 'minutes': 79.5, 'loss': 16.004}
-task weights [0.2, 0.2, 0.2, 0.2, 0.2] errors [0.3, 0.73, 0.0, 0.0, 0.0]
-{'questions': 80000, 'minutes': 99.7, 'loss': 1.662}
-{'questions': 96000, 'minutes': 120.9, 'loss': 15.853}
-{'questions': 112000, 'minutes': 141.2, 'loss': 13.411}
-{'questions': 128000, 'minutes': 162.8, 'loss': 13.361}
-task weights [0.24, 0.433, 0.109, 0.109, 0.109] errors [0.19, 0.73, 0.0, 0.0, 0.0]
-{'questions': 144000, 'minutes': 183.7, 'loss': 1.829}
-{'questions': 160000, 'minutes': 204.4, 'loss': 0.519}
-{'questions': 176000, 'minutes': 225.5, 'loss': 13.847}
-{'questions': 192000, 'minutes': 247.2, 'loss': 12.875}
-task weights [0.202, 0.469, 0.11, 0.11, 0.11] errors [0.33, 0.58, 0.0, 0.0, 0.02]
-{'questions': 208000, 'minutes': 268.8, 'loss': 12.113}
-{'questions': 224000, 'minutes': 290.4, 'loss': 1.661}
-{'questions': 240000, 'minutes': 311.3, 'loss': 9.534}
-{'questions': 256000, 'minutes': 332.7, 'loss': 1.205}
-task weights [0.27, 0.393, 0.11, 0.11, 0.117] errors [0.14, 0.8, 0.0, 0.0, 0.0]
+resumed at step 15897
+{'questions': 256000, 'minutes': 335.4, 'loss': 1.227}
+task weights [0.2, 0.2, 0.2, 0.2, 0.2] errors [0.16, 0.77, 0.0, 0.0, 0.0]
+{'questions': 272000, 'minutes': 354.0, 'loss': 9.189}
+{'questions': 288000, 'minutes': 373.6, 'loss': 10.531}
+{'questions': 304000, 'minutes': 393.2, 'loss': 0.262}
+{'questions': 320000, 'minutes': 413.3, 'loss': 1.238}
+task weights [0.186, 0.484, 0.11, 0.11, 0.11] errors [0.19, 0.77, 0.0, 0.0, 0.0]
+{'questions': 336000, 'minutes': 433.8, 'loss': 8.346}
+{'questions': 352000, 'minutes': 454.7, 'loss': 8.554}
+{'questions': 368000, 'minutes': 474.7, 'loss': 10.12}
+{'questions': 384000, 'minutes': 495.6, 'loss': 0.001}
+task weights [0.199, 0.473, 0.109, 0.109, 0.109] errors [0.09, 0.73, 0.0, 0.0, 0.03]
+{'questions': 400000, 'minutes': 516.2, 'loss': 0.049}
+{'questions': 416000, 'minutes': 536.9, 'loss': 0.001}
+{'questions': 432000, 'minutes': 557.1, 'loss': 0.327}
+{'questions': 448000, 'minutes': 578.2, 'loss': 8.928}
+task weights [0.159, 0.493, 0.11, 0.11, 0.127] errors [0.16, 0.73, 0.0, 0.0, 0.0]
+{'questions': 464000, 'minutes': 599.3, 'loss': 0.01}
+{'questions': 480000, 'minutes': 620.4, 'loss': 7.868}
+life1_now 0.7376 [0.642]
+life2_long_ago 0.381 [0.29]
+life3_told_once 1.0 [1.0]
+life4_changed 0.999 [0.969]
+life5_never 1.0 None
+by delay (days): {'0': {'n': 1363, 'acc': 0.8899}, '1': {'n': 697, 'acc': 0.7977}, '2-3': {'n': 821, 'acc': 0.6955}, '4-7': {'n': 965, 'acc': 0.6642}, '8-14': {'n': 1004, 'acc': 0.6763}, '15-29': {'n': 878, 'acc': 0.762}}
+inner steps true (per step): {'life1_now': [0.6, None, None], 'life2_long_ago': [0.253, None, None], 'life3_told_once': [1.0, None, None], 'life4_changed': [0.972, None, None]}
+speech: {'life1_now': {'exact': 0.7337, 'answer_in_sentence': 0.7337, 'self_read': 0.7337, 'check_right': 1.0, 'consistent': 1.0}, 'life2_long_ago': {'exact': 0.3696, 'answer_in_sentence': 0.3696, 'self_read': 0.3723, 'check_right': 1.0, 'consistent': 1.0}, 'life3_told_once': {'exact': 1.0, 'answer_in_sentence': 1.0, 'self_read': 1.0, 'check_right': 1.0, 'consistent': 1.0}, 'life4_changed': {'exact': 0.999, 'answer_in_sentence': 0.999, 'self_read': 0.999, 'check_right': 1.0, 'consistent': 1.0}, 'life5_never': {'exact': 1.0, 'answer_in_sentence': 0.0, 'self_read': 1.0, 'check_right': 1.0, 'consistent': 1.0}}
+examples: {'life1_now': [{'q': 'where is the bell now', 'said': 'the bell is in the office now', 'want': 'the bell is in the office now'}, {'q': 'where is the bell now', 'said': 'the bell is in the office now', 'want': 'the bell is in the office now'}, {'q': 'where is the bell now', 'said': 'the bell is in the office now', 'want': 'the bell is in the office now'}, {'q': 'where is the cup now', 'said': 'the cup is in the bedroom now', 'want': 'the cup is in the bedroom now'}], 'life2_long_ago': [{'q': 'where was the coat yesterday', 'said': 'the coat was in the office yesterday', 'want': 'the coat was in the office yesterday'}, {'q': 'where was the bell yesterday', 'said': 'the bell was in the office yesterday', 'want': 'the bell was in the office yesterday'}, {'q': 'where was the coat three days ago', 'said': 'the coat was in the office three days ago', 'want': 'the coat was in the office three days ago'}, {'q': 'where was the doll three days ago', 'said': 'the doll was in the office three days ago', 'want': 'the doll was in the office three days ago'}], 'life3_told_once': [{'q': 'what is james s dog called', 'said': 'james s dog is called rex', 'want': 'james s dog is called rex'}, {'q': 'what is james s dog called', 'said': 'james s dog is called rex', 'want': 'james s dog is called rex'}, {'q': 'what is james s dog called', 'said': 'james s dog is called rex', 'want': 'james s dog is called rex'}, {'q': 'what is james s dog called', 'said': 'james s dog is called rex', 'want': 'james s dog is called rex'}], 'life4_changed': [{'q': 'where does alice live', 'said': 'alice lives in the hall', 'want': 'alice lives in the hall'}, {'q': 'where does alice live', 'said': 'alice lives in the hall', 'want': 'alice lives in the hall'}, {'q': 'where does alice live', 'said': 'alice lives in the hall', 'want': 'alice lives in the hall'}, {'q': 'where does alice live', 'said': 'alice lives in the hall', 'want': 'alice lives in the hall'}], 'life5_never': [{'q': 'what is paul s dog called', 'said': 'i do not know', 'want': 'i do not know'}, {'q': 'what is george s horse called', 'said': 'i do not know', 'want': 'i do not know'}, {'q': 'what is henry s cat called', 'said': 'i do not know', 'want': 'i do not know'}, {'q': 'what is james s cat called', 'said': 'i do not know', 'want': 'i do not know'}]}
+{'passages': {'1': 0.3563, '2': 0.2992, '3': 0.3567, '4': 0.33, '5': 0.2867, '6': 0.31, '7+': 0.2933}, 'passages_reader': {'1': 0.4215, '2': 0.4139, '3': 0.36, '4': 0.38, '5': 0.28, '6': 0.32, '7+': 0.3133}, 'passages_both': {'1': 0.4789, '2': 0.4467, '3': 0.43, '4': 0.4367, '5': 0.3867, '6': 0.38, '7+': 0.3533}, 'passages_most_frequent': {'1': 0.1762, '2': 0.2869, '3': 0.2967, '4': 0.2833, '5': 0.2367, '6': 0.3233, '7+': 0.2733}}
+{"seed": 0, "questions": 480000, "tasks": {"life1_now": 0.7376, "life2_long_ago": 0.381, "life3_told_once": 1.0, "life4_changed": 0.999, "life5_never": 1.0}, "step_hits": {"life1_now": [0.642], "life2_long_ago": [0.29], "life3_told_once": [1.0], "life4_changed": [0.969]}, "config": {"reader": "stage 73", "sup": 1, "roles": true, "sem": false, "space": false, "space_sup": false, "entities": false, "reward": false, "hindsight": false, "passages": true, "one_answer_list": 21, "hops": 3, "tag": "events_sup1_roles_val_cos_mix_prio_lifestore_speak_know_monitor_wm4_think_conclude_s106c_", "n_params": 2536362}, "life_by_delay": {"0": {"n": 1363, "acc": 0.8899}, "1": {"n": 697, "acc": 0.7977}, "2-3": {"n": 821, "acc": 0.6955}, "4-7": {"n": 965, "acc": 0.6642}, "8-14": {"n": 1004, "acc": 0.6763}, "15-29": {"n": 878, "acc": 0.762}}, "thoughts": {"life1_now": [0.6, null, null], "life2_long_ago": [0.253, null, null], "life3_told_once": [1.0, null, null], "life4_changed": [0.972, null, null]}, "thought_examples": {"life1_now": [{"q": "where is the bell now", "thoughts": ["the bell was in the office", "the bell was in the office now", "the bell is in the office now"], "conclusion": "the bell is in the office now", "answer": "office"}, {"q": "where is the bell now", "thoughts": ["the bell was in the office", "the bell was in the office now", "the bell is in the office now"], "conclusion": "the bell is in the office now", "answer": "office"}, {"q": "where is the bell now", "thoughts": ["mary took the bell", "the bell was in the office", "the bell was in the office"], "conclusion": "the bell is in the office now", "answer": "office"}], "life2_long_ago": [{"q": "where was the coat yesterday", "thoughts": ["mary took the coat", "the coat was in the school", "the coat was in the office"], "conclusion": "the coat was in the office yesterday", "answer": "office"}, {"q": "where was the bell yesterday", "thoughts": ["mary took the bell", "the bell was in the school", "the bell was in the office yesterday"], "conclusion": "the bell was in the office yesterday", "answer": "office"}, {"q": "where was the coat three days ago", "thoughts": ["mary took the coat", "the coat was in the barn three days ago", "the coat was in the office three days ago"], "conclusion": "the coat was in the office three days ago", "answer": "office"}], "life3_told_once": [{"q": "what is james s dog called", "thoughts": ["james has a dog called rex", "james has a dog called rex", "james has a dog called rex"], "conclusion": "james s dog is called rex", "answer": "rex"}, {"q": "what is james s dog called", "thoughts": ["james has a dog called rex", "james has a dog called rex", "james has a dog called rex"], "conclusion": "james s dog is called rex", "answer": "rex"}, {"q": "what is james s dog called", "thoughts": ["james has a dog called rex", "james has a dog called rex", "james has a dog called rex"], "conclusion": "james s dog is called rex", "answer": "rex"}], "life4_changed": [{"q": "where does
