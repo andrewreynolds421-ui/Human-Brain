@@ -1,0 +1,304 @@
+{
+ "seed": 0,
+ "questions": 480000,
+ "training": [
+  {
+   "questions": 16000,
+   "minutes": 10.1,
+   "loss": 2.168
+  },
+  {
+   "questions": 32000,
+   "minutes": 18.2,
+   "loss": 2.086
+  },
+  {
+   "questions": 48000,
+   "minutes": 26.6,
+   "loss": 1.665
+  },
+  {
+   "questions": 64000,
+   "minutes": 34.8,
+   "loss": 2.178
+  },
+  {
+   "questions": 80000,
+   "minutes": 43.0,
+   "loss": 1.765
+  },
+  {
+   "questions": 96000,
+   "minutes": 51.8,
+   "loss": 3.178
+  },
+  {
+   "questions": 112000,
+   "minutes": 59.9,
+   "loss": 2.099
+  },
+  {
+   "questions": 128000,
+   "minutes": 68.9,
+   "loss": 2.324
+  },
+  {
+   "questions": 144000,
+   "minutes": 77.2,
+   "loss": 1.776
+  },
+  {
+   "questions": 160000,
+   "minutes": 85.3,
+   "loss": 0.719
+  },
+  {
+   "questions": 176000,
+   "minutes": 93.9,
+   "loss": 3.951
+  },
+  {
+   "questions": 192000,
+   "minutes": 102.5,
+   "loss": 3.827
+  },
+  {
+   "questions": 208000,
+   "minutes": 110.9,
+   "loss": 3.411
+  },
+  {
+   "questions": 224000,
+   "minutes": 119.4,
+   "loss": 1.031
+  },
+  {
+   "questions": 240000,
+   "minutes": 127.6,
+   "loss": 2.181
+  },
+  {
+   "questions": 256000,
+   "minutes": 135.9,
+   "loss": 1.22
+  },
+  {
+   "questions": 272000,
+   "minutes": 144.7,
+   "loss": 2.262
+  },
+  {
+   "questions": 288000,
+   "minutes": 153.0,
+   "loss": 3.132
+  },
+  {
+   "questions": 304000,
+   "minutes": 161.3,
+   "loss": 0.241
+  },
+  {
+   "questions": 320000,
+   "minutes": 169.4,
+   "loss": 1.276
+  },
+  {
+   "questions": 336000,
+   "minutes": 177.4,
+   "loss": 1.958
+  },
+  {
+   "questions": 352000,
+   "minutes": 185.3,
+   "loss": 2.753
+  },
+  {
+   "questions": 368000,
+   "minutes": 193.2,
+   "loss": 3.937
+  },
+  {
+   "questions": 384000,
+   "minutes": 201.4,
+   "loss": 0.003
+  },
+  {
+   "questions": 400000,
+   "minutes": 209.6,
+   "loss": 0.04
+  },
+  {
+   "questions": 416000,
+   "minutes": 217.7,
+   "loss": 0.007
+  },
+  {
+   "questions": 432000,
+   "minutes": 225.3,
+   "loss": 0.428
+  },
+  {
+   "questions": 448000,
+   "minutes": 233.4,
+   "loss": 2.9
+  },
+  {
+   "questions": 464000,
+   "minutes": 241.4,
+   "loss": 0.354
+  },
+  {
+   "questions": 480000,
+   "minutes": 249.5,
+   "loss": 2.077
+  }
+ ],
+ "tasks": {
+  "life1_now": 0.8219,
+  "life2_long_ago": 0.4113,
+  "life3_told_once": 1.0,
+  "life4_changed": 1.0,
+  "life5_never": 0.9989
+ },
+ "step_hits": {
+  "life1_now": [
+   0.615
+  ],
+  "life2_long_ago": [
+   0.29
+  ],
+  "life3_told_once": [
+   1.0
+  ],
+  "life4_changed": [
+   0.957
+  ]
+ },
+ "config": {
+  "reader": "stage 73",
+  "sup": 1,
+  "roles": true,
+  "sem": false,
+  "space": false,
+  "space_sup": false,
+  "entities": false,
+  "reward": false,
+  "hindsight": false,
+  "passages": true,
+  "one_answer_list": 21,
+  "hops": 3,
+  "tag": "events_sup1_roles_val_cos_mix_prio_lifestore_day_seq_s107_",
+  "n_params": 1429083
+ },
+ "life_by_delay": {
+  "0": {
+   "n": 1363,
+   "acc": 0.9105
+  },
+  "1": {
+   "n": 697,
+   "acc": 0.8407
+  },
+  "2-3": {
+   "n": 821,
+   "acc": 0.7954
+  },
+  "4-7": {
+   "n": 965,
+   "acc": 0.7181
+  },
+  "8-14": {
+   "n": 1004,
+   "acc": 0.6902
+  },
+  "15-29": {
+   "n": 878,
+   "acc": 0.762
+  }
+ },
+ "passed_95": 3,
+ "mean_error": 15.36,
+ "recipe": {
+  "wd": 0.0,
+  "sched": "cos",
+  "drop": 0.0,
+  "mix": true,
+  "prio": true,
+  "fade": 0.0,
+  "aug": 0.0,
+  "val": true,
+  "rel": 0,
+  "daystamp": true,
+  "speak": false,
+  "know": false,
+  "monitor": false,
+  "wm": 0,
+  "think": false,
+  "conclude": false,
+  "seq": true
+ },
+ "val": {
+  "life1_now": 0.8139,
+  "life2_long_ago": 0.4175,
+  "life3_told_once": 1.0,
+  "life4_changed": 1.0,
+  "life5_never": 1.0
+ },
+ "val_mean_error": 15.37,
+ "train_sample": {
+  "life1_now": 0.8567,
+  "life2_long_ago": 0.4867,
+  "life3_told_once": 1.0,
+  "life4_changed": 1.0,
+  "life5_never": 1.0
+ },
+ "task_weights": {
+  "life1_now": 0.1747,
+  "life2_long_ago": 0.4906,
+  "life3_told_once": 0.1116,
+  "life4_changed": 0.1116,
+  "life5_never": 0.1116
+ },
+ "world": {
+  "same": 0.997,
+  "held_names": 0.934,
+  "held_objects_places": 0.936,
+  "long": 0.988
+ },
+ "passages": {
+  "1": 0.387,
+  "2": 0.3566,
+  "3": 0.3367,
+  "4": 0.3367,
+  "5": 0.2967,
+  "6": 0.3233,
+  "7+": 0.3067
+ },
+ "passages_reader": {
+  "1": 0.4215,
+  "2": 0.4139,
+  "3": 0.36,
+  "4": 0.38,
+  "5": 0.28,
+  "6": 0.32,
+  "7+": 0.3133
+ },
+ "passages_both": {
+  "1": 0.5134,
+  "2": 0.4672,
+  "3": 0.46,
+  "4": 0.4367,
+  "5": 0.3533,
+  "6": 0.4267,
+  "7+": 0.3633
+ },
+ "passages_most_frequent": {
+  "1": 0.1762,
+  "2": 0.2869,
+  "3": 0.2967,
+  "4": 0.2833,
+  "5": 0.2367,
+  "6": 0.3233,
+  "7+": 0.2733
+ }
+}
