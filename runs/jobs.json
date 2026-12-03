@@ -1,22 +1,74 @@
 [
  {
-  "name": "s106c_babi_s1",
+  "name": "s107_babi_s0",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak --think --conclude --wm 4",
-  "seed": 1,
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq",
+  "seed": 0,
   "questions": 1600000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s106c_",
-  "batch": "106c-2026-12-02",
-  "round": 4
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s107_",
+  "batch": "107-2026-12-03"
  },
  {
-  "name": "s106c_babi_s3",
+  "name": "s107_babi_s1",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --speak --think --conclude --wm 4",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq",
+  "seed": 1,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s107_",
+  "batch": "107-2026-12-03"
+ },
+ {
+  "name": "s107_babi_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq",
+  "seed": 2,
+  "questions": 1600000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s107_",
+  "batch": "107-2026-12-03"
+ },
+ {
+  "name": "s107_babi_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq",
   "seed": 3,
   "questions": 1600000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s106c_",
-  "batch": "106c-2026-12-02",
-  "round": 4
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s107_",
+  "batch": "107-2026-12-03"
+ },
+ {
+  "name": "s107_life_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp",
+  "seed": 0,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s107_",
+  "batch": "107-2026-12-03"
+ },
+ {
+  "name": "s107_life_s1",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp",
+  "seed": 1,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s107_",
+  "batch": "107-2026-12-03"
+ },
+ {
+  "name": "s107_life_s2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp",
+  "seed": 2,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s107_",
+  "batch": "107-2026-12-03"
+ },
+ {
+  "name": "s107_life_s3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp",
+  "seed": 3,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s107_",
+  "batch": "107-2026-12-03"
  }
 ]
