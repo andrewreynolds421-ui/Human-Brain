@@ -300,6 +300,7 @@ def build(M, seed):
             if ROLES: hrole = s.hproj(hs); lmask = torch.log(mask + 1e-9)
             objs = []; kf = []
             for k in range(HOPS):
+                st_prev = st; skip_k = s.skip is not None and k == HOPS - 1                         # Stage 108: answer after two thoughts, think a third only if needed
                 Sq = torch.cat([qe] + [f[:, None] for f in found], 1); Sm = torch.cat([lm] + [torch.zeros(B, 1)] * len(found), 1)
                 cue = (torch.softmax((Sq * s.cue_q(st)[:, None]).sum(-1) / Ed ** 0.5 + Sm, -1)[..., None] * Sq).sum(1)
                 wm = torch.einsum("btn,bn->bt", keys, s.code(cue))                                   # how well each stored word matches the cue
@@ -319,10 +320,12 @@ def build(M, seed):
                     tsc = tsc + 10 * (sf * s.seq_w(st)[:, None]).sum(-1)
                 sc = (tsc + s.beta * sm + (ssum * s.qs(st)[:, None]).sum(-1) / D ** 0.5 + 10 * tw[:, :1] * tpos
                       + 10 * tw[:, 1:2] * torch.sigmoid(20 * (tau[:, None] - tpos)) + 10 * tw[:, 2:3] * torch.sigmoid(20 * (tpos - tau[:, None])) + lsm)
+                if s.inhibit is not None: sc = sc - 10 * s.inhibit                                   # Stage 108: memories it was told led to a wrong answer
                 a = torch.softmax(sc, -1)                                                            # pattern completion over events
                 if REWARD:                                                                           # commit to ONE event: explore while learning, the strongest when tested
                     jk = torch.multinomial(a, 1)[:, 0] if s.training else a.argmax(-1); lsel = torch.log_softmax(sc, -1)
                     pol = pol + lsel.gather(1, jk[:, None])[:, 0]; ent = ent - (a * lsel.clamp(min=-30)).sum(-1); a = torch.nn.functional.one_hot(jk, S).float()
+                if skip_k: msk = s.skip[:, None].float(); a = msk * atts[-1] + (1 - msk) * a      # skipped: no new recall, the last one stands
                 ww = to_words(a) * imp * (1 - wm.clamp(0, 1))                  # the rest of the event (not the cue word itself)
                 r = (ww[..., None] * es).sum(1) / (ww.sum(1, keepdim=True) + 1e-3)
                 tau = (a * tpos).sum(-1); taui = (a * ipos).sum(-1); counts.append((torch.sigmoid(s.beta * sm - 5) * smask).sum(-1, keepdim=True))
@@ -350,6 +353,7 @@ def build(M, seed):
                     with torch.no_grad(): said = s.speak(tctx, max_len=10)
                     s.think_said.append(said)
                     st = st + s.think_in(s.read_thought(said))
+                if skip_k: st = msk * st_prev + (1 - msk) * st                                       # ... and no new thought
                 found += extra
                 found.append(r + s.reent(torch.cat([r, st], -1))); rs.append(r); scs.append(torch.log_softmax(sc, -1)); atts.append(a)
                 if KNOW:                                                                             # how strongly anything matched, how sharply
@@ -399,7 +403,8 @@ def build(M, seed):
                 lg = lg + s.conc_gain * s.temp * torch.einsum("be,bce->bc", zc / (zc.norm(dim=-1, keepdim=True) + 1e-6), ce / (ce.norm(dim=-1, keepdim=True) + 1e-6))
                 s.heard = (qe, lm)
             return lg, scs
-    return EventMemory()
+    net = EventMemory(); net.inhibit = None; net.skip = None
+    return net
 
 
 def main():
@@ -410,7 +415,7 @@ def main():
     ap.add_argument("--aug", type=float, default=0.0); ap.add_argument("--val", action="store_true")
     ap.add_argument("--rel", type=int, default=0, choices=[0, 1, 2, 3])
     ap.add_argument("--daystamp", action="store_true"); ap.add_argument("--speak", action="store_true")
-    ap.add_argument("--wm", type=int, default=0); ap.add_argument("--think", action="store_true"); ap.add_argument("--conclude", action="store_true"); ap.add_argument("--seq", action="store_true"); ap.add_argument("--know", action="store_true"); ap.add_argument("--monitor", action="store_true"); a = ap.parse_args()
+    ap.add_argument("--wm", type=int, default=0); ap.add_argument("--think", action="store_true"); ap.add_argument("--conclude", action="store_true"); ap.add_argument("--seq", action="store_true"); ap.add_argument("--know", action="store_true"); ap.add_argument("--monitor", action="store_true"); ap.add_argument("--ponder", action="store_true"); a = ap.parse_args()
     global ROLES, SEM, SPACE, SPACE_SUP, ENTITIES, REWARD, HINDSIGHT, REL, DAYSTAMP, SPEAK, KNOW, MONITOR, WM_SLOTS, THINK, CONCLUDE, SEQ; SEQ = a.seq; WM_SLOTS = a.wm; THINK = a.think; CONCLUDE = a.conclude; REL = a.rel; DAYSTAMP = a.daystamp; SPEAK = a.speak; KNOW = a.know; MONITOR = a.monitor
     if CONCLUDE and not THINK: ap.error("--conclude reasons over its own thoughts: it needs --think")
     if THINK and not SPEAK: ap.error("--think forms inner sentences with the speech network: it needs --speak")
@@ -418,7 +423,7 @@ def main():
     if DAYSTAMP and not LIFE: ap.error("--daystamp needs LIFE=floor or LIFE=store (bAbI stories have no days)")
     if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
     ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
-    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + ("think_" if a.think else "") + ("conclude_" if a.conclude else "") + ("seq_" if a.seq else "") + os.environ.get("EV_TAG", "")
+    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + ("think_" if a.think else "") + ("conclude_" if a.conclude else "") + ("seq_" if a.seq else "") + ("ponder_" if a.ponder else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -585,6 +590,8 @@ def main():
         if os.path.exists(ck):
             z = torch.load(ck, weights_only=False); net.load_state_dict(z["net"]); opt.load_state_dict(z["opt"]); start = z["step"]; log = z["log"]; rng.bit_generator.state = z["rng"]; used = z.get("used", 0.0)
             print("resumed at step", start, flush=True)
+        if start == 0 and os.environ.get("INIT_PT") and not os.path.exists(path):
+            net.load_state_dict(torch.load(os.environ["INIT_PT"])); print("warm start from", os.environ["INIT_PT"], flush=True)
         if not os.path.exists(path):
             for step in range(start, QUESTIONS // BS):
                 if time.time() - last > 600:
@@ -600,7 +607,8 @@ def main():
                     lr = LR0 * (frac / 0.02 if frac < 0.02 else 0.05 + 0.95 * 0.5 * (1 + np.cos(np.pi * (frac - 0.02) / 0.98)))
                     for g in opt.param_groups: g["lr"] = lr
                 if a.prio and step % PRIO_EVERY == 0 and step > 0: print("task weights", np.round(tw, 3).tolist(), "errors", np.round(reprioritise(), 2).tolist(), flush=True)
-                lg, scs = net(*batch(items)); loss = torch.nn.functional.cross_entropy(lg, torch.tensor([i["y"] for i in items]))
+                if a.ponder: net.skip = torch.from_numpy(rng.random(len(items)) < 0.5)               # half the time: answer after two thoughts
+                lg, scs = net(*batch(items)); net.skip = None; loss = torch.nn.functional.cross_entropy(lg, torch.tensor([i["y"] for i in items]))
                 sw = SUP_W * (1 - (1 - a.fade) * min(1.0, frac / 0.8) if a.fade else 1.0)          # Stage 99: step teaching fades to --fade of its weight by 80 % of training
                 if a.sup: loss = loss + sw * sup_loss(scs, items)
                 if HINDSIGHT: loss = loss + hind_loss(scs, items)
@@ -649,6 +657,53 @@ def main():
             torch.save(net.state_dict(), path)
             if os.path.exists(ck): os.remove(ck)
         else: net.load_state_dict(torch.load(path))
+        if os.environ.get("PONDER_EVAL"):                                                      # Stage 108: two thoughts, check, a third only if unsure
+            net.eval(); res = {}; thr = [0.5, 0.7, 0.8, 0.9, 0.95, 0.99]
+            with torch.no_grad():
+                for t in T:
+                    its = tasks[t]["test"][:NT]; P2, Y2, Y3, Y = [], [], [], []
+                    for k0 in range(0, len(its), 32):
+                        ch = its[k0:k0 + 32]; bt = batch(ch)
+                        net.skip = torch.ones(len(ch), dtype=torch.bool); lg2, _ = net(*bt); net.skip = None; lg3, _ = net(*bt)
+                        pr = torch.softmax(lg2, -1); P2.append(pr.max(1).values.numpy()); Y2.append(pr.argmax(1).numpy()); Y3.append(lg3.argmax(1).numpy()); Y.append(np.array([i["y"] for i in ch]))
+                    P2, Y2, Y3, Y = map(np.concatenate, (P2, Y2, Y3, Y))
+                    r = dict(two=round(float((Y2 == Y).mean()), 4), three=round(float((Y3 == Y).mean()), 4),
+                             perfect_check=round(float(np.where(Y2 == Y, True, Y3 == Y).mean()), 4),
+                             check_says_wrong_when_wrong=round(float((P2[Y2 != Y] < 0.9).mean()), 4) if (Y2 != Y).any() else None)
+                    for th in thr: ok = P2 >= th; r[f"check{th}"] = dict(acc=round(float(np.where(ok, Y2 == Y, Y3 == Y).mean()), 4), stopped_at_two=round(float(ok.mean()), 4))
+                    res[tasks[t]["name"]] = r; print(tasks[t]["name"], r, flush=True)
+            os.makedirs(OUT, exist_ok=True); json.dump(res, open(os.path.join(OUT, "ponder_" + os.path.basename(path).replace(".pt", ".json")), "w"), indent=1)
+            return res
+        if os.environ.get("TRYAGAIN"):                                                         # Stage 108: told "wrong", VEGA tries again
+            net.eval(); res, exs = {}, {}
+            with torch.no_grad():
+                for t in T:
+                    its = tasks[t]["test"][:NT]; aset = {i["cands"][i["y"]] for i in tasks[t]["test"]}; n_w, s_ans, s_mem, s_both, chance = 0, 0, 0, 0, []
+                    for k0 in range(0, len(its), 32):
+                        ch = its[k0:k0 + 32]; y = np.array([i["y"] for i in ch]); bt = batch(ch)
+                        net.inhibit = None; lg1, scs = net(*bt); p1 = lg1.argmax(1).numpy()
+                        th1 = [list(x) for x in getattr(net, "think_said", [])]
+                        lga = lg1.clone(); lga[torch.arange(len(ch)), torch.tensor(p1)] = -1e9; pa = lga.argmax(1).numpy()   # just avoid the same answer
+                        inh = torch.zeros(len(ch), scs[0].shape[1])
+                        for sc_ in scs: inh[torch.arange(len(ch)), sc_.argmax(1)] = 1.0                                       # the memories it leaned on
+                        net.inhibit = inh; lg2, _ = net(*bt); pm = lg2.argmax(1).numpy()                                  # look again, elsewhere in memory
+                        th2 = [list(x) for x in getattr(net, "think_said", [])]
+                        lgb = lg2.clone(); lgb[torch.arange(len(ch)), torch.tensor(p1)] = -1e9; pb = lgb.argmax(1).numpy()
+                        net.inhibit = None
+                        wrong = p1 != y; n_w += int(wrong.sum())
+                        s_ans += int((wrong & (pa == y)).sum()); s_mem += int((wrong & (pm == y)).sum()); s_both += int((wrong & (pb == y)).sum())
+                        chance += [1 / max(1, len(aset) - 1) for i, w_ in zip(ch, wrong) if w_]                   # chance among the answers this task ever uses
+                        for i in np.nonzero(wrong)[0][:2]:
+                            if len(exs.get(tasks[t]["name"], [])) < 2 and th1:
+                                exs.setdefault(tasks[t]["name"], []).append(dict(q=" ".join(ch[i]["q"]), first=[" ".join(x[i]) for x in th1], answer1=ch[i]["cands"][p1[i]],
+                                                                                 second=[" ".join(x[i]) for x in th2], answer2=ch[i]["cands"][pb[i]], right=ch[i]["cands"][y[i]]))
+                    res[tasks[t]["name"]] = dict(first_try=round(1 - n_w / len(its), 4), wrong=n_w,
+                                                 retry_other_answer=round(s_ans / max(1, n_w), 4), retry_look_again=round(s_mem / max(1, n_w), 4),
+                                                 retry_both=round(s_both / max(1, n_w), 4), chance=round(float(np.mean(chance)) if chance else 0, 4))
+                    print(tasks[t]["name"], res[tasks[t]["name"]], flush=True)
+            os.makedirs(OUT, exist_ok=True)
+            json.dump(dict(model=os.path.basename(path), tryagain=res, examples=exs), open(os.path.join(OUT, "tryagain_" + os.path.basename(path).replace(".pt", ".json")), "w"), indent=1)
+            return res
         if os.environ.get("PROBE_SPACE") and SPACE:                                          # what the map made of each sentence
             net.eval()
             err = []

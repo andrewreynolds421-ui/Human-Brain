@@ -1,74 +1,42 @@
 [
  {
-  "name": "s107_babi_s0",
+  "name": "s108_ponder_s0",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder",
   "seed": 0,
-  "questions": 1600000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s107_",
-  "batch": "107-2026-12-03"
+  "questions": 320000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s108_ PONDER_EVAL=1 INIT_PT=$GITHUB_WORKSPACE/runs/s107_babi_s0/events_sup1_roles_val_cos_mix_prio_seq_s107_s0.pt",
+  "batch": "108-2026-12-05",
+  "round": 1
  },
  {
-  "name": "s107_babi_s1",
+  "name": "s108_ponder_s1",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder",
   "seed": 1,
-  "questions": 1600000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s107_",
-  "batch": "107-2026-12-03"
+  "questions": 320000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s108_ PONDER_EVAL=1 INIT_PT=$GITHUB_WORKSPACE/runs/s107_babi_s1/events_sup1_roles_val_cos_mix_prio_seq_s107_s1.pt",
+  "batch": "108-2026-12-05",
+  "round": 1
  },
  {
-  "name": "s107_babi_s2",
+  "name": "s108_ponder_s2",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder",
   "seed": 2,
-  "questions": 1600000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s107_",
-  "batch": "107-2026-12-03"
+  "questions": 320000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s108_ PONDER_EVAL=1 INIT_PT=$GITHUB_WORKSPACE/runs/s107_babi_s2/events_sup1_roles_val_cos_mix_prio_seq_s107_s2.pt",
+  "batch": "108-2026-12-05",
+  "round": 1
  },
  {
-  "name": "s107_babi_s3",
+  "name": "s108_ponder_s3",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder",
   "seed": 3,
-  "questions": 1600000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s107_",
-  "batch": "107-2026-12-03"
- },
- {
-  "name": "s107_life_s0",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp",
-  "seed": 0,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s107_",
-  "batch": "107-2026-12-03"
- },
- {
-  "name": "s107_life_s1",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp",
-  "seed": 1,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s107_",
-  "batch": "107-2026-12-03"
- },
- {
-  "name": "s107_life_s2",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp",
-  "seed": 2,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s107_",
-  "batch": "107-2026-12-03"
- },
- {
-  "name": "s107_life_s3",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp",
-  "seed": 3,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store EV_TAG=s107_",
-  "batch": "107-2026-12-03"
+  "questions": 320000,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s108_ PONDER_EVAL=1 INIT_PT=$GITHUB_WORKSPACE/runs/s107_babi_s3/events_sup1_roles_val_cos_mix_prio_seq_s107_s3.pt",
+  "batch": "108-2026-12-05",
+  "round": 1
  }
 ]
