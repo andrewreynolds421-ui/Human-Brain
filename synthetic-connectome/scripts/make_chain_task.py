@@ -27,7 +27,20 @@ def write(path, n, rng, depths):
             for i, l in enumerate(lines): f.write(f"{i + 1} {l}\n")
             f.write(f"{len(lines) + 1} {q}\t{a}\t{' '.join(map(str, supp))}\n")
 
-if __name__ == "__main__":
+def write_by_depth(path, n, rng, depths):
+    """Stage 110: n stories at every depth, in depth order (the long-chain test of 11 Dec 2026: seed 1211, 300 per depth)."""
+    with open(path, "w") as f:
+        for d in depths:
+            for _ in range(n):
+                lines, q, a, supp = story(rng, d)
+                for i, l in enumerate(lines): f.write(f"{i + 1} {l}\n")
+                f.write(f"{len(lines) + 1} {q}\t{a}\t{' '.join(map(str, supp))}\n")
+
+if __name__ == "__main__" and "--long" in sys.argv:                                     # Stage 110: same training stories (1-5 recalls), test 1-10 recalls
+    out = sys.argv[1]; os.makedirs(os.path.join(out, "en-10k"), exist_ok=True); os.makedirs(os.path.join(out, "en"), exist_ok=True)
+    write(os.path.join(out, "en-10k", "qa21_nested-containers_train.txt"), 10000, np.random.default_rng(21), [0, 1, 2, 3, 4])
+    write_by_depth(os.path.join(out, "en", "qa21_nested-containers_test.txt"), 300, np.random.default_rng(1211), range(10))
+elif __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(os.path.join(out, "en-10k"), exist_ok=True); os.makedirs(os.path.join(out, "en"), exist_ok=True)
     write(os.path.join(out, "en-10k", "qa21_nested-containers_train.txt"), 10000, np.random.default_rng(21), [0, 1, 2, 3, 4])
     write(os.path.join(out, "en", "qa21_nested-containers_test.txt"), 1200, np.random.default_rng(2121), [0, 1, 2, 3, 4, 5])   # depth 5 = 6 recalls: never seen in training

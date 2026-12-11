@@ -36,6 +36,20 @@ import grammar_memory as GM, output_order as OO, world as W, hippocampus as HP, 
 OUT = os.environ.get("EV_OUT", os.path.join(ROOT, "results", "events"))
 DATA = os.environ.get("EV_DATA", "/home/claude/models/events")
 HOPS, N_DG, ACTIVE, D_KEY, BS, MAX_SENT = int(os.environ.get("HOPS", 3)), 512, 0.05, 64, 16, 50   # Stage 109: HOPS = most thoughts it may take
+# Stage 110: thinking past the length it was trained on (phase 1 of the reasoning plan). All off by default: earlier stages reproduce.
+PONDER_RANGE = os.environ.get("PONDER_RANGE", "")      # "2,8": with --ponder every lesson draws its own thought limit from this range
+                                                       # (a varying limit, as PonderNet; Stage 109 used all HOPS half the time, else 2 .. HOPS-1)
+PONDER_COST = float(os.environ.get("PONDER_COST", 0))  # > 0: after every thought VEGA decides whether to stop, trained as PonderNet (Banino et al.
+                                                       # 2021): its answer after each thought is scored, weighted by the chance it stopped there,
+                                                       # and the stopping chances are pulled toward a geometric prior that stops at this rate per
+                                                       # thought - the small cost for every extra thought
+PONDER_BETA = float(os.environ.get("PONDER_BETA", 0.01))   # weight of that pull (PonderNet's beta)
+STAY = bool(os.environ.get("STAY"))                    # thoughts left after the last supporting fact are taught to stay on it (a settled chain)
+RECENT_CUE = bool(os.environ.get("RECENT_CUE"))        # the next cue is drawn with a learned preference for what was found most recently -
+                                                       # the same preference at every step, so step 7 looks like step 3 (starts at zero;
+                                                       # a 32k-question trial on 11 Dec gained nothing from it, so the Stage 110 runs leave it off)
+THINK_MAX = int(os.environ.get("THINK_MAX", HOPS))     # tests: thoughts allowed, may exceed HOPS; the readout then sees the first HOPS-1 thoughts and
+                                                       # the latest one, as training fills the slots after the last thought with the latest recall
 QUESTIONS = int(os.environ.get("QUESTIONS", 160_000))
 SUP_W = 1.0                                                              # weight of the step teaching (ASSUMED)
 REWARD = False       # Stage 96: dopamine - each recall is a CHOICE of one event (sampled); a critic predicts success; choices that did
@@ -221,6 +235,10 @@ def build(M, seed):
                 s.rel_q = nn.Linear(H, 64); s.rel_g = nn.Sequential(nn.Linear(2 * (3 if REL == 3 else NR) * E + 64, 256), nn.ReLU(), nn.Linear(256, 256), nn.ReLU(), nn.Linear(256, D_REL))
                 s.rel_f = nn.Sequential(nn.Linear(D_REL, D_REL), nn.ReLU(), nn.Linear(D_REL, D_REL))
                 if REL == 3: s.rel_u = nn.Parameter(torch.randn(3, D) * 0.1)                          # three role slots, read from the reader's context
+            if RECENT_CUE: s.rec_bias = nn.Parameter(torch.zeros(4))                                 # Stage 110 (created last): found 0, 1, 2, 3+ thoughts ago
+            if PONDER_COST:                                                                        # Stage 110: stop or think on, from the working memory and question
+                s.halt = nn.Linear(P + H, 1)
+                with torch.no_grad(): s.halt.weight.zero_(); s.halt.bias.fill_(float(np.log(PONDER_COST / (1 - PONDER_COST))))   # starts at the prior's rate
 
         def relate(s, objs, q):
             """Relational step: g(o_i, o_j, q) for every ordered pair of recalled facts, summed, then f."""
@@ -303,11 +321,12 @@ def build(M, seed):
             if THINK: s.heard = (qe, lm); s.think_ctx, s.think_said = [], []
             st = torch.tanh(s.pfc0(q)); hg = st; slots = torch.zeros(B, max(1, WM_SLOTS), D_SLOT); s.wm_gates = []; tau = torch.ones(B); found, rs, scs, atts, counts, rr = [], [], [], [], [], []; pol = torch.zeros(B); ent = torch.zeros(B)
             if ROLES: hrole = s.hproj(hs); lmask = torch.log(mask + 1e-9)
-            objs = []; kf = []
-            for k in range(HOPS):
+            objs = []; kf = []; f_at = []; sts = []; halts = []
+            for k in range(max(HOPS, s.n_loop or HOPS)):                                             # Stage 110: a test may let it think past HOPS
                 st_prev = st; nt = s.n_think if s.n_think is not None else (None if s.skip is None else HOPS - s.skip.long())   # Stage 108/109: how many thoughts each item may take
                 skip_k = nt is not None and k > 0 and bool((k >= nt).any())
                 Sq = torch.cat([qe] + [f[:, None] for f in found], 1); Sm = torch.cat([lm] + [torch.zeros(B, 1)] * len(found), 1)
+                if RECENT_CUE and found: Sm = Sm + torch.cat([torch.zeros(B, lm.shape[1])] + [s.rec_bias[min(k - 1 - j, 3)].expand(B, 1) for j in f_at], 1)
                 cue = (torch.softmax((Sq * s.cue_q(st)[:, None]).sum(-1) / Ed ** 0.5 + Sm, -1)[..., None] * Sq).sum(1)
                 wm = torch.einsum("btn,bn->bt", keys, s.code(cue))                                   # how well each stored word matches the cue
                 sm = per_event(wm * kstr)                                       # ... summed per event: any word recalls it
@@ -362,8 +381,17 @@ def build(M, seed):
                 if skip_k: st = msk * st_prev + (1 - msk) * st                                       # ... and no new thought
                 found += extra
                 found.append(r + s.reent(torch.cat([r, st], -1))); rs.append(r); scs.append(torch.log_softmax(sc, -1)); atts.append(a)
+                f_at += [k] * (len(extra) + 1); sts.append(st)
+                if PONDER_COST: halts.append(torch.sigmoid(s.halt(torch.cat([st, q], -1)))[:, 0])       # Stage 110: the chance it stops after this thought
                 if KNOW:                                                                             # how strongly anything matched, how sharply
                     kf += [sc.max(-1).values, torch.logsumexp(sc, -1), -(a * torch.log(a + 1e-9)).sum(-1)]
+            pick = lambda n, j: list(range(HOPS - 1)) + [j] if j + 1 >= HOPS else list(range(j + 1)) + [j] * (HOPS - j - 1)   # Stage 110: the thoughts the readout's
+            s.all_atts, scs_all, J_all = list(atts), list(scs), len(rs)                          # HOPS slots see after thought j (later slots: the latest one)
+            rs_all, rr_all, atts_all, counts_all = rs, rr, atts, counts
+            if len(rs) > HOPS:                                                                   # thought past HOPS (tests only): first HOPS-1 thoughts + the latest
+                assert not KNOW, "KNOW reads exactly HOPS thoughts"
+                ix = pick(None, len(rs) - 1); rs, atts, scs, counts = [[x[i] for i in ix] for x in (rs, atts, scs, counts)]
+                rr = [rr[i] for i in ix] if rr else rr; objs = [objs[i] for i in ix] if objs else objs
             spf = [s.relate(objs, q)] if REL else []
             if SPACE:
                 wr = torch.softmax(torch.einsum("btd,rd->brt", s.sp_h(hs), s.sp_u)[:, :, None, :] + torch.log(Mh + 1e-9)[:, None], -1)   # (B, 2, S, T)
@@ -397,6 +425,14 @@ def build(M, seed):
             wmc = torch.sigmoid(s.beta * torch.einsum("btn,bcn->bct", keys, s.code(ce)) - 5) * kstr[:, None]     # recognition: each candidate as a cue
             g = s.recw(q); lg = lg + g[:, :1] * wmc.sum(-1)
             for k in range(HOPS): lg = lg + g[:, k + 1:k + 2] * torch.einsum("bct,bt->bc", wmc, to_words(atts[k]))
+            if PONDER_COST and (s.training or s.want_steps):                                     # Stage 110: the answer it would give after each thought
+                assert not (ENTITIES or CONCLUDE), "the per-thought answer reads recalls only"
+                s.halts = torch.stack(halts, 1); s.step_lg = []; ce_n = ce / (ce.norm(dim=-1, keepdim=True) + 1e-6); wsum = g[:, :1] * wmc.sum(-1)
+                recog = [torch.einsum("bct,bt->bc", wmc, to_words(x)) for x in atts_all]
+                for j in range(J_all):
+                    ix = pick(None, j); o_j = [rs_all[i] for i in ix] + ([rr_all[i] for i in ix] if rr_all else [])
+                    z_j = sum(w[:, k:k + 1] * o_j[k] for k in range(len(o_j))) + w[:, len(o_j):] * s.dec(torch.cat([sts[j], q] + o_j + [counts_all[i] for i in ix] + [rs_all[0].norm(dim=-1, keepdim=True)] + spf, -1))
+                    s.step_lg.append(s.temp * torch.einsum("be,bce->bc", z_j / (z_j.norm(dim=-1, keepdim=True) + 1e-6), ce_n) + wsum + sum(g[:, k + 1:k + 2] * recog[i] for k, i in enumerate(ix)))
             if CONCLUDE:                                                                         # Stage 106c: conclude from its own thoughts
                 T_ = s.vocab_table(); tw_ = [[w for k_ in range(len(s.think_said)) for w in s.think_said[k_][i]] for i in range(B)]
                 Lt = max(1, max(len(w) for w in tw_)); te = torch.zeros(B, Lt, T_.shape[1]); tm = torch.zeros(B, Lt)
@@ -417,8 +453,8 @@ def build(M, seed):
                     f += [scs[k].max(-1).values[:, None] for k in range(HOPS)]                       # how cleanly each recall landed
                     fq = q.detach()
                 s.check_logit = s.chk(torch.cat(f + [torch.tanh(s.chk_q(fq))], -1))[:, 0]
-            return lg, scs
-    net = EventMemory(); net.inhibit = None; net.skip = None; net.n_think = None
+            return lg, scs_all
+    net = EventMemory(); net.inhibit = None; net.skip = None; net.n_think = None; net.n_loop = None; net.want_steps = False
     return net
 
 
@@ -520,7 +556,7 @@ def main():
                 out = out + (age,)
             return out
 
-        def sup_loss(scs, items):
+        def sup_loss(scs, items, nt=None):
             tot, n = 0.0, 0
             for i, it in enumerate(items):
                 sp = it.get("supp")
@@ -528,6 +564,7 @@ def main():
                 for k in range(HOPS):
                     if len(sp) <= HOPS:
                         if k < len(sp): tot = tot - scs[k][i, sp[k]]; n += 1                        # step k lands on supporting sentence k
+                        elif STAY and k < (HOPS if nt is None else int(nt[i])): tot = tot - scs[k][i, sp[-1]]; n += 1   # Stage 110: then stays on the last one
                     else: tot = tot - torch.logsumexp(scs[k][i, sp], 0); n += 1                     # many supports: any of them
             return tot / max(n, 1)
 
@@ -555,6 +592,7 @@ def main():
             tasks, allc = S100.load(LIFE)
         else: tasks, allc = load_all()
         T = sorted(tasks); rng = np.random.default_rng(890 + a.seed)
+        if os.environ.get("ONLY_TASKS"): T = [int(x) for x in os.environ["ONLY_TASKS"].split(",")]   # Stage 110: train / test these tasks only (quick checks)
         if LIFE == "store":                                                                   # the fast reading must match reading it all again
             chk = [tasks[t]["test"][k] for t in T for k in (0, 7)]
             with torch.no_grad():
@@ -624,11 +662,21 @@ def main():
                     for g in opt.param_groups: g["lr"] = lr
                 if a.prio and step % PRIO_EVERY == 0 and step > 0: print("task weights", np.round(tw, 3).tolist(), "errors", np.round(reprioritise(), 2).tolist(), flush=True)
                 if a.ponder and HOPS == 3: net.skip = torch.from_numpy(rng.random(len(items)) < 0.5)   # half the time: answer after two thoughts
+                elif a.ponder and PONDER_RANGE:                                                  # Stage 110: every lesson its own thought limit, lo .. hi
+                    lo, hi = [int(x) for x in PONDER_RANGE.split(",")]; net.n_think = torch.from_numpy(rng.integers(lo, min(hi, HOPS) + 1, len(items))); net.skip = net.n_think < HOPS
                 elif a.ponder:                                                                   # Stage 109: half the time all thoughts, else 2 .. HOPS-1
                     net.n_think = torch.from_numpy(np.where(rng.random(len(items)) < 0.5, HOPS, rng.integers(2, HOPS, len(items)))); net.skip = net.n_think < HOPS
-                lg, scs = net(*batch(items)); skipped = net.skip; net.skip = None; net.n_think = None; loss = torch.nn.functional.cross_entropy(lg, torch.tensor([i["y"] for i in items]))
+                lg, scs = net(*batch(items)); skipped = net.skip; limit = net.n_think; net.skip = None; net.n_think = None; loss = torch.nn.functional.cross_entropy(lg, torch.tensor([i["y"] for i in items]))
+                if PONDER_COST:                                                                  # Stage 110: PonderNet - the answer after each thought, weighted by the chance of stopping there
+                    yt_ = torch.tensor([i["y"] for i in items]); J = len(net.step_lg); lim = limit if limit is not None else torch.full((len(items),), HOPS, dtype=torch.long)
+                    jj = torch.arange(J)[None]; valid = (jj < lim[:, None]).float(); lam = torch.where(jj == lim[:, None] - 1, torch.ones(()), net.halts)   # must stop at the limit
+                    go_on = torch.cumprod(torch.cat([torch.ones(len(items), 1), 1 - lam[:, :-1]], 1), 1); p_stop = lam * go_on * valid
+                    ce_j = torch.stack([torch.nn.functional.cross_entropy(l_, yt_, reduction="none") for l_ in net.step_lg], 1)
+                    prior = PONDER_COST * (1 - PONDER_COST) ** jj.float() * valid; prior = prior / prior.sum(1, keepdim=True)
+                    kl = (p_stop * (torch.log(p_stop + 1e-9) - torch.log(prior + 1e-9))).sum(1)
+                    loss = loss + (p_stop * ce_j).sum(1).mean() + PONDER_BETA * kl.mean()
                 sw = SUP_W * (1 - (1 - a.fade) * min(1.0, frac / 0.8) if a.fade else 1.0)          # Stage 99: step teaching fades to --fade of its weight by 80 % of training
-                if a.sup: loss = loss + sw * sup_loss(scs, items)
+                if a.sup: loss = loss + sw * sup_loss(scs, items, limit)
                 if CHECK and skipped is not None and bool(skipped.any()):                          # Stage 108b: learn whether the two-thought answer was right
                     yt = torch.tensor([i["y"] for i in items]); ok2 = (lg.argmax(1) == yt).float()
                     loss = loss + 0.5 * torch.nn.functional.binary_cross_entropy_with_logits(net.check_logit[skipped], ok2[skipped])
@@ -678,29 +726,40 @@ def main():
             torch.save(net.state_dict(), path)
             if os.path.exists(ck): os.remove(ck)
         else: net.load_state_dict(torch.load(path))
-        if os.environ.get("THINK_EVAL"):                                                       # Stage 109: think until sure, up to HOPS thoughts
-            net.eval(); res = {}; ths = [0.9, 0.99]
+        if os.environ.get("THINK_EVAL"):                                                       # Stage 109: think until sure, up to HOPS thoughts (Stage 110: up to THINK_MAX)
+            net.eval(); res = {}; ths = [0.9, 0.99]; NM = max(HOPS, THINK_MAX)
             with torch.no_grad():
                 for t in T:
-                    its = tasks[t]["test"][:NT]; L = {n: [] for n in range(1, HOPS + 1)}; Y = []
+                    its = tasks[t]["test"][:NT]; L = {n: [] for n in range(1, NM + 1)}; Y = []; HIT = []; HS = []
                     for k0 in range(0, len(its), 32):
                         ch = its[k0:k0 + 32]; bt = batch(ch); Y.append(np.array([i["y"] for i in ch]))
-                        for n in range(1, HOPS + 1):
-                            net.n_think = torch.full((len(ch),), n, dtype=torch.long) if n < HOPS else None; lg_, _ = net(*bt); L[n].append(torch.softmax(lg_, -1).numpy())
-                        net.n_think = None
+                        for n in range(1, NM + 1):
+                            net.n_loop = n if n > HOPS else None; net.n_think = torch.full((len(ch),), n, dtype=torch.long) if n < HOPS else None
+                            net.want_steps = n == NM; lg_, _ = net(*bt); L[n].append(torch.softmax(lg_, -1).numpy())
+                            if n == NM:                                                         # did thought k land on link k? where would it stop?
+                                for i, x in enumerate(ch):
+                                    sp = x.get("supp") or []; HIT.append([int(net.all_atts[j][i].argmax()) == sp[j] for j in range(min(len(sp), NM))])
+                                if PONDER_COST:
+                                    stopped = 1 - torch.cumprod(1 - net.halts, 1); hj = (stopped >= 0.5).float().argmax(1); hj = torch.where((stopped >= 0.5).any(1), hj, torch.full_like(hj, NM - 1))
+                                    sl = torch.stack(net.step_lg, 1)[torch.arange(len(ch)), hj]; HS.append(np.stack([sl.argmax(1).numpy(), hj.numpy() + 1], 1))
+                        net.n_think = None; net.n_loop = None; net.want_steps = False
                     Y = np.concatenate(Y); P = {n: np.concatenate(L[n]) for n in L}; pred = {n: P[n].argmax(1) for n in P}; conf = {n: P[n].max(1) for n in P}
                     dep = np.array([len(i["supp"]) if i.get("supp") else 0 for i in its])
                     def adaptive(th, start=2):
-                        out = pred[HOPS].copy(); used = np.full(len(Y), HOPS); done = np.zeros(len(Y), bool)
-                        for n in range(start, HOPS + 1):
-                            ok = ~done & ((conf[n] >= th) | (n == HOPS)); out[ok] = pred[n][ok]; used[ok] = n; done |= ok
+                        out = pred[NM].copy(); used = np.full(len(Y), NM); done = np.zeros(len(Y), bool)
+                        for n in range(start, NM + 1):
+                            ok = ~done & ((conf[n] >= th) | (n == NM)); out[ok] = pred[n][ok]; used[ok] = n; done |= ok
                         return out, used
                     r = {f"after_{n}": round(float((pred[n] == Y).mean()), 4) for n in pred}
                     for th in ths:
                         o, u = adaptive(th); r[f"sure{th}"] = dict(acc=round(float((o == Y).mean()), 4), mean_thoughts=round(float(u.mean()), 2))
+                    if HS: HS = np.concatenate(HS); r["halt"] = dict(acc=round(float((HS[:, 0] == Y).mean()), 4), mean_thoughts=round(float(HS[:, 1].mean()), 2))   # Stage 110: its own stop
                     if t == 21:                                                                 # by the number of recalls the question needs
                         o, u = adaptive(0.99); r["by_recalls"] = {int(d): dict(n=int((dep == d).sum()), **{f"after_{n}": round(float((pred[n][dep == d] == Y[dep == d]).mean()), 3) for n in pred},
-                                                                     sure=round(float((o[dep == d] == Y[dep == d]).mean()), 3), thoughts=round(float(u[dep == d].mean()), 2)) for d in sorted(set(dep))}
+                                                                     sure=round(float((o[dep == d] == Y[dep == d]).mean()), 3), thoughts=round(float(u[dep == d].mean()), 2),
+                                                                     **(dict(halt=round(float((HS[dep == d, 0] == Y[dep == d]).mean()), 3), halt_thoughts=round(float(HS[dep == d, 1].mean()), 2)) if len(HS) else {}),
+                                                                     links_all_right=round(float(np.mean([all(h) for h, dd in zip(HIT, dep) if dd == d])), 3),
+                                                                     link_right=[round(float(np.mean([h[j] for h, dd in zip(HIT, dep) if dd == d])), 3) for j in range(min(int(d), NM))]) for d in sorted(set(dep))}
                     res[tasks[t]["name"]] = r; print(tasks[t]["name"], r, flush=True)
             os.makedirs(OUT, exist_ok=True); json.dump(res, open(os.path.join(OUT, "think_" + os.path.basename(path).replace(".pt", ".json")), "w"), indent=1)
             return res
