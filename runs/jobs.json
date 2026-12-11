@@ -1,82 +1,42 @@
 [
  {
-  "name": "s110_babi_s0",
+  "name": "s111_trial_s0",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --check",
   "seed": 0,
-  "questions": 2400000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s110_ HOPS=5 THINK_EVAL=1 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain INIT_PT=$GITHUB_WORKSPACE/runs/s109_h5_s0/events_sup1_roles_val_cos_mix_prio_seq_ponder_chain_h5_s109_s0.pt",
-  "batch": "110-2026-12-11",
-  "round": 1
+  "questions": 800000,
+  "batch": "111-2026-12-11",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s111_ HOPS=5 TRIAL=10 CHECK_TH=0.9 THINK_EVAL=1 THINK_MAX=12 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain_t8 INIT_PT=$GITHUB_WORKSPACE/runs/s109_h5_s0/events_sup1_roles_val_cos_mix_prio_seq_ponder_chain_h5_s109_s0.pt"
  },
  {
-  "name": "s110_babi_s1",
+  "name": "s111_trial_s1",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --check",
   "seed": 1,
-  "questions": 2400000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s110_ HOPS=5 THINK_EVAL=1 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain INIT_PT=$GITHUB_WORKSPACE/runs/s109_h5_s1/events_sup1_roles_val_cos_mix_prio_seq_ponder_chain_h5_s109_s1.pt",
-  "batch": "110-2026-12-11",
-  "round": 1
+  "questions": 800000,
+  "batch": "111-2026-12-11",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s111_ HOPS=5 TRIAL=10 CHECK_TH=0.9 THINK_EVAL=1 THINK_MAX=12 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain_t8 INIT_PT=$GITHUB_WORKSPACE/runs/s109_h5_s1/events_sup1_roles_val_cos_mix_prio_seq_ponder_chain_h5_s109_s1.pt"
  },
  {
-  "name": "s110_babi_s2",
+  "name": "s111_trial_s2",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --check",
   "seed": 2,
-  "questions": 2400000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s110_ HOPS=5 THINK_EVAL=1 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain INIT_PT=$GITHUB_WORKSPACE/runs/s109_h5_s2/events_sup1_roles_val_cos_mix_prio_seq_ponder_chain_h5_s109_s2.pt",
-  "batch": "110-2026-12-11",
-  "round": 1
+  "questions": 800000,
+  "batch": "111-2026-12-11",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s111_ HOPS=5 TRIAL=10 CHECK_TH=0.9 THINK_EVAL=1 THINK_MAX=12 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain_t8 INIT_PT=$GITHUB_WORKSPACE/runs/s109_h5_s2/events_sup1_roles_val_cos_mix_prio_seq_ponder_chain_h5_s109_s2.pt"
  },
  {
-  "name": "s110_babi_s3",
+  "name": "s111_trial_s3",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --check",
   "seed": 3,
-  "questions": 2400000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s110_ HOPS=5 THINK_EVAL=1 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain INIT_PT=$GITHUB_WORKSPACE/runs/s109_h5_s3/events_sup1_roles_val_cos_mix_prio_seq_ponder_chain_h5_s109_s3.pt",
-  "batch": "110-2026-12-11",
-  "round": 1
- },
- {
-  "name": "s110_life_s0",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --daystamp",
-  "seed": 0,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s110_ HOPS=5 THINK_EVAL=1 LIFE=store INIT_PT=$GITHUB_WORKSPACE/runs/s107_life_s0/events_sup1_roles_val_cos_mix_prio_lifestore_day_seq_s107_s0.pt",
-  "batch": "110-2026-12-11",
-  "round": 1
- },
- {
-  "name": "s110_life_s1",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --daystamp",
-  "seed": 1,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s110_ HOPS=5 THINK_EVAL=1 LIFE=store INIT_PT=$GITHUB_WORKSPACE/runs/s107_life_s1/events_sup1_roles_val_cos_mix_prio_lifestore_day_seq_s107_s1.pt",
-  "batch": "110-2026-12-11",
-  "round": 1
- },
- {
-  "name": "s110_life_s2",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --daystamp",
-  "seed": 2,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s110_ HOPS=5 THINK_EVAL=1 LIFE=store INIT_PT=$GITHUB_WORKSPACE/runs/s107_life_s2/events_sup1_roles_val_cos_mix_prio_lifestore_day_seq_s107_s2.pt",
-  "batch": "110-2026-12-11",
-  "round": 1
- },
- {
-  "name": "s110_life_s3",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --daystamp",
-  "seed": 3,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz EV_TAG=s110_ HOPS=5 THINK_EVAL=1 LIFE=store INIT_PT=$GITHUB_WORKSPACE/runs/s107_life_s3/events_sup1_roles_val_cos_mix_prio_lifestore_day_seq_s107_s3.pt",
-  "batch": "110-2026-12-11",
-  "round": 1
+  "questions": 800000,
+  "batch": "111-2026-12-11",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz EV_TAG=s111_ HOPS=5 TRIAL=10 CHECK_TH=0.9 THINK_EVAL=1 THINK_MAX=12 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain_t8 INIT_PT=$GITHUB_WORKSPACE/runs/s109_h5_s3/events_sup1_roles_val_cos_mix_prio_seq_ponder_chain_h5_s109_s3.pt"
  }
 ]
