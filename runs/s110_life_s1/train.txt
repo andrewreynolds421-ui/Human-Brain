@@ -1,0 +1,33 @@
+built {'page_nouns_det': 0.9425, 'page_nouns_refl_number': 0.9925, 'page_nouns_refl_gender': 0.9575, 'page_nouns_refl_across': 0.9475, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.98, 'page_nouns_gap_wh': 0.9975, 'page_nouns_gap_that': 0.9975, 'page_nouns_aux_agree_relative': 0.985, 'page_nouns_verb_agree_relative': 0.8175, 'page_nouns_who_gap': 0.9675, 'page_nouns_name_reflexive': 0.95, 'page_nouns_question_ever': 0.09, 'held_out_nouns_det': 0.7675, 'held_out_nouns_refl_number': 0.935, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8625, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.5375, 'held_out_nouns_gap_wh': 0.9125, 'held_out_nouns_gap_that': 0.9625, 'held_out_nouns_aux_agree_relative': 0.5925, 'held_out_nouns_verb_agree_relative': 0.6775, 'held_out_nouns_who_gap': 0.425, 'held_out_nouns_name_reflexive': 0.95, 'held_out_nouns_question_ever': 0.09}
+fast life reading vs full re-read, largest difference: 1.449882984161377e-05
+not carried over (size changed): ['mix.weight', 'mix.bias', 'dec.0.weight', 'recw.weight', 'recw.bias']
+_IncompatibleKeys(missing_keys=['sp_scale', 'mix.weight', 'mix.bias', 'dec.0.weight', 'recw.weight', 'recw.bias', 'know_q.weight', 'know_q.bias', 'know.0.weight', 'know.0.bias', 'know.2.weight', 'know.2.bias', 'sp_init.weight', 'sp_init.bias', 'sp_c.weight', 'sp_c.bias', 'sp_cell.weight_ih', 'sp_cell.weight_hh', 'sp_cell.bias_ih', 'sp_cell.bias_hh', 'sp_out.weight', 'sp_out.bias', 'sp_att.weight', 'sp_att.bias'], unexpected_keys=[])
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/s107_life_s1/events_sup1_roles_val_cos_mix_prio_lifestore_day_seq_s107_s1.pt
+{'questions': 16000, 'minutes': 15.0, 'loss': 8.157}
+{'questions': 32000, 'minutes': 28.4, 'loss': 1.33}
+{'questions': 48000, 'minutes': 42.0, 'loss': 0.735}
+{'questions': 64000, 'minutes': 56.0, 'loss': 9.335}
+task weights [0.2, 0.2, 0.2, 0.2, 0.2] errors [0.75, 0.72, 0.38, 0.05, 0.14]
+{'questions': 80000, 'minutes': 69.8, 'loss': 8.613}
+{'questions': 96000, 'minutes': 84.0, 'loss': 0.452}
+{'questions': 112000, 'minutes': 98.5, 'loss': 8.497}
+{'questions': 128000, 'minutes': 113.0, 'loss': 6.541}
+task weights [0.281, 0.273, 0.193, 0.116, 0.138] errors [0.28, 0.69, 0.05, 0.03, 0.17]
+{'questions': 144000, 'minutes': 127.5, 'loss': 1.131}
+{'questions': 160000, 'minutes': 142.0, 'loss': 1.384}
+{'questions': 176000, 'minutes': 156.0, 'loss': 7.429}
+{'questions': 192000, 'minutes': 170.6, 'loss': 7.55}
+task weights [0.214, 0.368, 0.125, 0.119, 0.173] errors [0.69, 0.75, 0.23, 0.02, 0.0]
+{'questions': 208000, 'minutes': 185.0, 'loss': 7.252}
+{'questions': 224000, 'minutes': 198.6, 'loss': 7.583}
+{'questions': 240000, 'minutes': 212.7, 'loss': 7.315}
+{'questions': 256000, 'minutes': 226.4, 'loss': 0.7}
+task weights [0.298, 0.315, 0.171, 0.11, 0.106] errors [0.22, 0.73, 0.03, 0.02, 0.0]
+{'questions': 272000, 'minutes': 240.8, 'loss': 6.504}
+{'questions': 288000, 'minutes': 254.6, 'loss': 6.879}
+{'questions': 304000, 'minutes': 268.8, 'loss': 5.297}
+{'questions': 320000, 'minutes': 283.1, 'loss': 0.051}
+task weights [0.209, 0.443, 0.123, 0.116, 0.109] errors [0.12, 0.69, 0.03, 0.0, 0.0]
+{'questions': 336000, 'minutes': 296.3, 'loss': 5.164}
+{'questions': 352000, 'minutes': 310.5, 'loss': 0.546}
+{'questions': 368000, 'minutes': 325.0, 'loss': 4.304}
