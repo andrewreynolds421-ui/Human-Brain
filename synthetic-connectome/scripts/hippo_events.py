@@ -508,7 +508,7 @@ def main():
         M.m.eval()
         for p in M.m.parameters(): p.requires_grad_(False)
         net = build(M, a.seed); cache = {}; net.training_dropout = bool(a.drop)
-        LR0 = 5e-4
+        LR0 = float(os.environ.get("LR0", 5e-4))                                            # Stage 112: a gentler rate for fine-tuning trained networks
         if a.wd:                                                                              # decay weight matrices only: biases and single-number settings (attention sharpness) are left alone
             dec = [p for p in net.parameters() if p.requires_grad and p.dim() >= 2]; keep = [p for p in net.parameters() if p.requires_grad and p.dim() < 2]
             opt = torch.optim.AdamW([dict(params=dec, weight_decay=a.wd), dict(params=keep, weight_decay=0.0)], lr=LR0)
@@ -671,6 +671,13 @@ def main():
             sd0 = fix_keys(torch.load(os.environ["INIT_PT"])); own = net.state_dict(); bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape]
             print("not carried over (size changed):", bad); print(net.load_state_dict({k: v for k, v in sd0.items() if k not in bad}, strict=False)); print("warm start from", os.environ["INIT_PT"], flush=True)
         if not os.path.exists(path):
+            TEACH = None
+            if os.environ.get("TEACHER"):                                                      # Stage 112: learn from another network's answers (network 0's left/right)
+                TEACH = build(M, a.seed); TEACH.load_state_dict(fix_keys(torch.load(os.environ["TEACHER"]))); TEACH.eval()
+                for p_ in TEACH.parameters(): p_.requires_grad_(False)
+                D_IDS = {id(it) for t_ in [int(x) for x in os.environ.get("DISTILL_TASKS", "17").split(",")] if t_ in tasks for it in tasks[t_]["train"]}
+                D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1))
+                print("teacher:", os.environ["TEACHER"], "stories it teaches:", len(D_IDS), flush=True)
             for step in range(start, QUESTIONS // BS):
                 if time.time() - last > 600:
                     torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), step=step, log=log, rng=rng.bit_generator.state, used=used + time.time() - t0), ck + ".tmp"); os.replace(ck + ".tmp", ck); last = time.time()
@@ -692,6 +699,12 @@ def main():
                     net.n_think = torch.from_numpy(np.where(rng.random(len(items)) < 0.5, HOPS, rng.integers(2, HOPS, len(items)))); net.skip = net.n_think < HOPS
                 if TRIAL: net.n_loop = min(TRIAL, max([HOPS] + [len(i.get("supp") or []) + 2 for i in items]))   # Stage 111: room for the longest chain and a retry
                 lg, scs = net(*batch(items)); net.n_loop = None; skipped = net.skip; limit = net.n_think; net.skip = None; net.n_think = None; loss = torch.nn.functional.cross_entropy(lg, torch.tensor([i["y"] for i in items]))
+                if TEACH is not None:                                                            # Stage 112: match the teacher's answer, softened (Hinton et al. 2015), on its task's stories
+                    dix = [j for j, it in enumerate(items) if id(it) in D_IDS and (skipped is None or not bool(skipped[j]))]
+                    if dix:
+                        with torch.no_grad(): lt, _ = TEACH(*batch([items[j] for j in dix]))
+                        kd = torch.nn.functional.kl_div(torch.log_softmax(lg[dix] / D_T, -1), torch.softmax(lt / D_T, -1), reduction="batchmean")
+                        loss = loss + D_W * D_T * D_T * kd * len(dix) / len(items)
                 if PONDER_COST:                                                                  # Stage 110: PonderNet - the answer after each thought, weighted by the chance of stopping there
                     yt_ = torch.tensor([i["y"] for i in items]); J = len(net.step_lg); lim = limit if limit is not None else torch.full((len(items),), HOPS, dtype=torch.long)
                     jj = torch.arange(J)[None]; valid = (jj < lim[:, None]).float(); lam = torch.where(jj == lim[:, None] - 1, torch.ones(()), net.halts)   # must stop at the limit
