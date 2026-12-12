@@ -691,8 +691,14 @@ def main():
             sd0 = fix_keys(torch.load(os.environ["INIT_PT"])); own = net.state_dict(); bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape]
             print("not carried over (size changed):", bad); print(net.load_state_dict({k: v for k, v in sd0.items() if k not in bad}, strict=False)); print("warm start from", os.environ["INIT_PT"], flush=True)
         if not os.path.exists(path):
-            TEACH = None
-            if os.environ.get("TEACHER"):                                                      # Stage 112: learn from another network's answers (network 0's left/right)
+            TEACH = None; TFILE = None
+            if os.environ.get("TEACH_FILE"):                                                   # Stage 112b: the teacher's saved answers (made with its own reader)
+                z_ = np.load(os.environ["TEACH_FILE"]); assert list(z_["cands"]) == [" ".join(c) for c in allc], "teacher and student answer lists differ"
+                TFILE = {}
+                for t_ in [f_ for f_ in z_.files if f_ != "cands"]:
+                    arr_ = z_[t_]; TFILE.update({id(it): arr_[k] for k, it in enumerate(tasks[int(t_)]["train"])})       # read each array once
+                D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1)); print("teacher answers for", len(TFILE), "stories", flush=True)
+            if os.environ.get("TEACHER"):                                                      # Stage 112: learn from another network live - ONLY valid if it was trained with the same seed (same reader); else use TEACH_FILE (112b)
                 TEACH = build(M, a.seed); TEACH.load_state_dict(fix_keys(torch.load(os.environ["TEACHER"]))); TEACH.eval()
                 for p_ in TEACH.parameters(): p_.requires_grad_(False)
                 D_IDS = {id(it) for t_ in [int(x) for x in os.environ.get("DISTILL_TASKS", "17").split(",")] if t_ in tasks for it in tasks[t_]["train"]}
@@ -719,6 +725,12 @@ def main():
                     net.n_think = torch.from_numpy(np.where(rng.random(len(items)) < 0.5, HOPS, rng.integers(2, HOPS, len(items)))); net.skip = net.n_think < HOPS
                 if TRIAL: net.n_loop = min(TRIAL, max([HOPS] + [len(i.get("supp") or []) + 2 for i in items]))   # Stage 111: room for the longest chain and a retry
                 lg, scs = net(*batch(items)); net.n_loop = None; skipped = net.skip; limit = net.n_think; net.skip = None; net.n_think = None; loss = torch.nn.functional.cross_entropy(lg, torch.tensor([i["y"] for i in items]))
+                if TFILE is not None:                                                            # Stage 112b: same, from the saved answers
+                    dix = [j for j, it in enumerate(items) if id(it) in TFILE and (skipped is None or not bool(skipped[j]))]
+                    if dix:
+                        lt = torch.tensor(np.stack([TFILE[id(items[j])] for j in dix]))
+                        kd = torch.nn.functional.kl_div(torch.log_softmax(lg[dix] / D_T, -1), torch.softmax(lt / D_T, -1), reduction="batchmean")
+                        loss = loss + D_W * D_T * D_T * kd * len(dix) / len(items)
                 if TEACH is not None:                                                            # Stage 112: match the teacher's answer, softened (Hinton et al. 2015), on its task's stories
                     dix = [j for j, it in enumerate(items) if id(it) in D_IDS and (skipped is None or not bool(skipped[j]))]
                     if dix:
@@ -790,6 +802,14 @@ def main():
             torch.save(net.state_dict(), path)
             if os.path.exists(ck): os.remove(ck)
         else: net.load_state_dict(fix_keys(torch.load(path)))
+        if os.environ.get("DUMP_TEACH"):                                                       # Stage 112b: save this network's answers on the training stories of some tasks
+            net.eval(); dump = {}                                                                # (each seed's VEGA reads with its own reader, so a teacher must answer with its own)
+            with torch.no_grad():
+                for t_ in [int(x) for x in os.environ.get("DISTILL_TASKS", "17").split(",")]:
+                    its = tasks[t_]["train"]; L_ = []
+                    for k0 in range(0, len(its), 32): lg_, _ = net(*batch(its[k0:k0 + 32])); L_.append(lg_.numpy().astype(np.float32))
+                    dump[str(t_)] = np.concatenate(L_); y_ = np.array([i["y"] for i in its]); print("teacher answers, task", t_, len(its), "stories, right:", float((dump[str(t_)].argmax(1) == y_).mean()), flush=True)
+            np.savez_compressed(os.environ["DUMP_TEACH"], cands=np.array([" ".join(c) for c in allc]), **dump); raise SystemExit
         if os.environ.get("THINK_EVAL"):                                                       # Stage 109: think until sure, up to HOPS thoughts (Stage 110: up to THINK_MAX)
             net.eval(); res = {}; ths = [0.9, 0.99]; NM = max(HOPS, THINK_MAX)
             ET = [int(x) for x in os.environ["EVAL_TASKS"].split(",")] if os.environ.get("EVAL_TASKS") else T   # Stage 111: quick checks test these tasks only
