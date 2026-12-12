@@ -617,6 +617,26 @@ def main():
         else: tasks, allc = load_all()
         T = sorted(tasks); rng = np.random.default_rng(890 + a.seed)
         if os.environ.get("ONLY_TASKS"): T = [int(x) for x in os.environ["ONLY_TASKS"].split(",")]   # Stage 110: train / test these tasks only (quick checks)
+        if os.environ.get("HAYSTACK"):                                                          # Stage 112 test: BABILong-style - each test story hidden among unrelated book sentences
+            HN = int(os.environ["HAYSTACK"]); hr = np.random.default_rng(1212)
+            STOP = set("the a an and is was to of in on at that this with for as by from be are were had has have not no".split())   # pronouns stay out: they could join a story
+            bw = {w for t_ in tasks for it in tasks[t_]["train"][:3000] for s_ in it["sents"] + [it["q"]] for w in s_}   # every word the bAbI stories use
+            src = json.load(gzip.open(os.environ.get("PASSAGES", "data/passages.json.gz"), "rt"))["train"]; noise = []
+            for g_ in src:
+                for it in src[g_]:
+                    e0 = 0
+                    for e in it["ends"]:
+                        s_ = it["story"][e0:e + 1]; e0 = e + 1
+                        if 3 <= len(s_) <= 14 and not ((set(s_) - STOP) & bw): noise.append(s_)   # shares no word with any bAbI story but "the", "is", ...
+            for t_ in tasks:
+                for it in tasks[t_]["test"]:
+                    n0 = len(it["sents"]); k = HN - n0
+                    if k <= 0: continue
+                    slots = np.sort(hr.choice(n0 + k, n0, replace=False)); new = [None] * (n0 + k)      # the story's own sentences keep their order
+                    for j_, sl in enumerate(slots): new[sl] = it["sents"][j_]
+                    fill = iter(hr.integers(len(noise), size=k)); it["sents"] = [x if x is not None else noise[next(fill)] for x in new]
+                    if it.get("supp") is not None: it["supp"] = [int(slots[x]) for x in it["supp"]]
+            print("haystack:", HN, "sentences per story; filler sentences to draw from:", len(noise), "e.g.", [" ".join(x) for x in noise[:3]], flush=True)
         if LIFE == "store":                                                                   # the fast reading must match reading it all again
             chk = [tasks[t]["test"][k] for t in T for k in (0, 7)]
             with torch.no_grad():
