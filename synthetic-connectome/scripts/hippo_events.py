@@ -815,6 +815,46 @@ def main():
             torch.save(net.state_dict(), path)
             if os.path.exists(ck): os.remove(ck)
         else: net.load_state_dict(fix_keys(torch.load(path)))
+        if os.environ.get("VEGA_CHAT"):                                                        # Stage 114: talk to VEGA - tell it things, ask about them (its own networks only)
+            import re, sys as _sys
+            KNOWN = set(M.itos); mem, mday, day = [], [], [0]
+            PLACES_, PEOPLE_ = set(), set()
+            try:
+                import life as LF; PLACES_, PEOPLE_ = set(LF.PLACES), set(LF.PEOPLE)
+            except Exception: pass
+            def words(t): return re.sub(r"[^a-z0-9 ]", " ", t.lower().replace("'s", " s").replace("’s", " s")).split()
+            def shape(q):                                                                       # the question forms VEGA learned (Stage 100)
+                if q[:2] == ["where", "is"] and len(q) == 4: q = q + ["now"]                    # "where is the cup" = "where is the cup now"
+                ok = (q[:2] == ["where", "is"] and q[-1] == "now") or q[:2] == ["where", "was"] or (q[:2] == ["what", "is"] and q[-1] == "called") or q[:2] == ["where", "does"]
+                return q, ok
+            def reply(line):
+                t = line.strip()
+                if not t: return ""
+                if t.lower() in ("/day", "next day", "a new day", "the next day"): day[0] += 1; return f"(day {day[0]} begins)"
+                if t.lower() in ("/forget", "/reset"): mem.clear(); mday.clear(); day[0] = 0; return "(memory cleared)"
+                if t.lower() == "/memory": return "\n".join(f"  day {d}: {' '.join(w)}" for w, d in zip(mem, mday)) or "(nothing yet)"
+                is_q = t.endswith("?") or words(t)[:1] in (["where"], ["what"], ["who"], ["when"], ["how"], ["why"], ["is"], ["does"], ["did"])
+                if not is_q:
+                    new = [words(x) for x in re.split(r"[.!;]", t) if words(x)]
+                    for w in new: mem.append(w); mday.append(day[0])
+                    unk = sorted({x for w in new for x in w if x not in KNOWN})
+                    return "(stored" + (f"; words VEGA has never read: {', '.join(unk)}" if unk else "") + ")"
+                q, ok = shape(words(t))
+                if not ok: return "(VEGA has not learned to answer that kind of question yet; it knows: where is the X now, where was the X N days ago, what is P s pet called, where does P live)"
+                it = dict(sents=[list(w) for w in mem] or [["nothing"]], q=q, cands=allc, y=0, supp=None, age=np.asarray([day[0] - d for d in mday] or [0], np.int8))
+                net.eval()
+                with torch.no_grad():
+                    lg_, _ = net(*batch([it], fast=False)); said = net.speak(net.ctx)[0] if SPEAK else None
+                    kp = float(torch.sigmoid(net.know_logit)[0]) if KNOW else None
+                ans = " ".join(allc[int(lg_.argmax(1)[0])])
+                return (" ".join(said) if said else ans) + f"    [answer word: {ans}" + (f"; sure it was told: {kp:.0%}" if kp is not None else "") + "]"
+            src = open(os.environ["CHAT_SCRIPT"]) if os.environ.get("CHAT_SCRIPT") else _sys.stdin
+            print("VEGA is listening (its own networks; no borrowed language model). /day = next day, /memory, /forget.", flush=True)
+            for line in src:
+                if os.environ.get("CHAT_SCRIPT"): print("you :", line.rstrip(), flush=True)
+                r = reply(line)
+                if r: print("vega:", r, flush=True)
+            raise SystemExit
         if os.environ.get("DUMP_TEACH"):                                                       # Stage 112b: save this network's answers on the training stories of some tasks
             net.eval(); dump = {}                                                                # (each seed's VEGA reads with its own reader, so a teacher must answer with its own)
             with torch.no_grad():
