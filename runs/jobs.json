@@ -1,82 +1,88 @@
 [
  {
-  "name": "s115_tomi_asis_s0",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
   "seed": 0,
-  "questions": 600000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi EV_TAG=s115a_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
-  "batch": "115-2026-12-13",
-  "round": 1
+  "questions": 64000,
+  "batch": "116-bench-2026-12-13",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain EV_NTEST=200 LR0=2e-4 EV_TAG=t116_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "name": "t116_one_0"
  },
  {
-  "name": "s115_tomi_asis_s1",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 1,
-  "questions": 600000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi EV_TAG=s115a_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s1/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s1.pt",
-  "batch": "115-2026-12-13",
-  "round": 1
- },
- {
-  "name": "s115_tomi_asis_s2",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 2,
-  "questions": 600000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi EV_TAG=s115a_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s2/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s2.pt",
-  "batch": "115-2026-12-13",
-  "round": 1
- },
- {
-  "name": "s115_tomi_asis_s3",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 3,
-  "questions": 600000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi EV_TAG=s115a_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s3/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s3.pt",
-  "batch": "115-2026-12-13",
-  "round": 1
- },
- {
-  "name": "s115_tomi_names_s0",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
   "seed": 0,
-  "questions": 600000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names EV_TAG=s115n_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
-  "batch": "115-2026-12-13",
-  "round": 1
+  "questions": 64000,
+  "batch": "116-bench-2026-12-13",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain EV_NTEST=200 LR0=2e-4 EV_TAG=t116_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "name": "t116_one_1"
  },
  {
-  "name": "s115_tomi_names_s1",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 1,
-  "questions": 600000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names EV_TAG=s115n_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s1/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s1.pt",
-  "batch": "115-2026-12-13",
-  "round": 1
+  "seed": 0,
+  "questions": 64000,
+  "batch": "116-bench-2026-12-13",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain EV_NTEST=200 LR0=2e-4 EV_TAG=t116_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "name": "t116_two_0",
+  "machine": "two"
  },
  {
-  "name": "s115_tomi_names_s2",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 2,
-  "questions": 600000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names EV_TAG=s115n_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s2/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s2.pt",
-  "batch": "115-2026-12-13",
-  "round": 1
+  "seed": 0,
+  "questions": 64000,
+  "batch": "116-bench-2026-12-13",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain EV_NTEST=200 LR0=2e-4 EV_TAG=t116_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "name": "t116_two_1",
+  "machine": "two"
  },
  {
-  "name": "s115_tomi_names_s3",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 3,
-  "questions": 600000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names EV_TAG=s115n_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s3/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s3.pt",
-  "batch": "115-2026-12-13",
-  "round": 1
+  "seed": 0,
+  "questions": 64000,
+  "batch": "116-bench-2026-12-13",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain EV_NTEST=200 LR0=2e-4 EV_TAG=t116_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "name": "t116_four_0",
+  "machine": "four"
+ },
+ {
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 64000,
+  "batch": "116-bench-2026-12-13",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain EV_NTEST=200 LR0=2e-4 EV_TAG=t116_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "name": "t116_four_1",
+  "machine": "four"
+ },
+ {
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 64000,
+  "batch": "116-bench-2026-12-13",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain EV_NTEST=200 LR0=2e-4 EV_TAG=t116_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "name": "t116_four_2",
+  "machine": "four"
+ },
+ {
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 64000,
+  "batch": "116-bench-2026-12-13",
+  "round": 1,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain EV_NTEST=200 LR0=2e-4 EV_TAG=t116_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "name": "t116_four_3",
+  "machine": "four"
  }
 ]
