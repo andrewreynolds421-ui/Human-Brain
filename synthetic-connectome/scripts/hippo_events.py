@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(
 import grammar_memory as GM, output_order as OO, world as W, hippocampus as HP, hippo_babi as HB   # noqa: E402
 OUT = os.environ.get("EV_OUT", os.path.join(ROOT, "results", "events"))
 DATA = os.environ.get("EV_DATA", "/home/claude/models/events")
-HOPS, N_DG, ACTIVE, D_KEY, BS, MAX_SENT = int(os.environ.get("HOPS", 3)), 512, 0.05, 64, 16, 50   # Stage 109: HOPS = most thoughts it may take
+HOPS, N_DG, ACTIVE, D_KEY, BS, MAX_SENT = int(os.environ.get("HOPS", 3)), 512, 0.05, 64, int(os.environ.get("BS", 16)), 50   # Stage 109: HOPS = most thoughts it may take
 # Stage 110: thinking past the length it was trained on (phase 1 of the reasoning plan). All off by default: earlier stages reproduce.
 PONDER_RANGE = os.environ.get("PONDER_RANGE", "")      # "2,8": with --ponder every lesson draws its own thought limit from this range
                                                        # (a varying limit, as PonderNet; Stage 109 used all HOPS half the time, else 2 .. HOPS-1)
@@ -323,7 +323,7 @@ def build(M, seed):
 
         def forward(s, hs, es, mask, q, qe, qmask, sid, ends, smask, ce, age=None):
             B, T, _ = hs.shape; S = ends.shape[1]; Ed = es.shape[-1]
-            if LIFE and not s.training_dropout:                                                   # Stage 100: a word's key depends only on the word, so code each distinct word once
+            if (LIFE or not os.environ.get("SLOW_READ")) and not s.training_dropout:            # Stage 100 (Stage 116: bAbI too): a word's key depends only on the word, so code each distinct word once
                 u, inv = torch.unique(es.reshape(-1, Ed), dim=0, return_inverse=True); keys = s.code(u)[inv].reshape(B, T, -1)
             else: keys = s.code(es)
             kstr = torch.sigmoid(s.ksal(hs))[..., 0] * mask; imp = torch.sigmoid(s.sal(es))[..., 0] * mask
@@ -513,6 +513,21 @@ def main():
             M = RA.BigM(torch, os.environ["BIG_READER"]); print("reading network:", M.name, "width", M.H, flush=True)
         if os.environ.get("STORY_READER"): M.m.load_state_dict(torch.load(os.environ["STORY_READER"]), strict=False); print("reading network:", os.environ["STORY_READER"], flush=True)   # Stage 91
         M.m.eval()
+        if not os.environ.get("SLOW_READ") and hasattr(M.m, "cell") and hasattr(M.m, "null"):   # Stage 116: the same reading in one fused GRU call
+            m_ = M.m; _orig = m_.forward                                                        # (no picture: attention always lands on the null slot,
+            gru = torch.nn.GRU(m_.cell.input_size, m_.cell.hidden_size, batch_first=True)      #  so the step-by-step loop is a plain GRU)
+            with torch.no_grad():
+                gru.weight_ih_l0.copy_(m_.cell.weight_ih); gru.weight_hh_l0.copy_(m_.cell.weight_hh); gru.bias_ih_l0.copy_(m_.cell.bias_ih); gru.bias_hh_l0.copy_(m_.cell.bias_hh)
+            for p_ in gru.parameters(): p_.requires_grad_(False)
+
+            def fused(x, objs, omask):
+                if bool(omask.any()) or m_.training: return _orig(x, objs, omask)
+                B, T = x.shape; e = m_.e(x); nl = m_.null.reshape(1, 1, -1)
+                r = nl.expand(B, T, -1).clone(); r[:, 0] = 0                                   # before the first word the slot is empty
+                h, _ = gru(torch.cat([e, r], -1))
+                atts = torch.zeros(B, T, objs.shape[1] + 1); atts[..., 0] = 1
+                return torch.cat([h, nl.expand(B, T, -1)], -1), atts
+            m_.forward = fused
         for p in M.m.parameters(): p.requires_grad_(False)
         net = build(M, a.seed); cache = {}; net.training_dropout = bool(a.drop)
         LR0 = float(os.environ.get("LR0", 5e-4))                                            # Stage 112: a gentler rate for fine-tuning trained networks
