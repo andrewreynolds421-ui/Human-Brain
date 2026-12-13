@@ -35,6 +35,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(
 import grammar_memory as GM, output_order as OO, world as W, hippocampus as HP, hippo_babi as HB   # noqa: E402
 OUT = os.environ.get("EV_OUT", os.path.join(ROOT, "results", "events"))
 DATA = os.environ.get("EV_DATA", "/home/claude/models/events")
+FAST116 = not os.environ.get("SLOW_READ")   # Stage 116: same results, less work (SLOW_READ=1: the old paths)
+_WID = [None]                                # Stage 116: the word ids behind the next batch's es (set by batch(), used once by forward)
 HOPS, N_DG, ACTIVE, D_KEY, BS, MAX_SENT = int(os.environ.get("HOPS", 3)), 512, 0.05, 64, int(os.environ.get("BS", 16)), 50   # Stage 109: HOPS = most thoughts it may take
 # Stage 110: thinking past the length it was trained on (phase 1 of the reasoning plan). All off by default: earlier stages reproduce.
 PONDER_RANGE = os.environ.get("PONDER_RANGE", "")      # "2,8": with --ponder every lesson draws its own thought limit from this range
@@ -323,8 +325,16 @@ def build(M, seed):
 
         def forward(s, hs, es, mask, q, qe, qmask, sid, ends, smask, ce, age=None):
             B, T, _ = hs.shape; S = ends.shape[1]; Ed = es.shape[-1]
+            wid = _WID[0]; _WID[0] = None; KU = None
             if (LIFE or not os.environ.get("SLOW_READ")) and not s.training_dropout:            # Stage 100 (Stage 116: bAbI too): a word's key depends only on the word, so code each distinct word once
-                u, inv = torch.unique(es.reshape(-1, Ed), dim=0, return_inverse=True); keys = s.code(u)[inv].reshape(B, T, -1)
+                if FAST116 and wid is not None and tuple(wid.shape) == (B, T):                    # Stage 116: distinct words found by their ids, not by sorting their vectors
+                    uid, inv = torch.unique(wid.reshape(-1), return_inverse=True)
+                    first = torch.full((uid.shape[0],), B * T, dtype=torch.long).scatter_reduce(0, inv, torch.arange(B * T), reduce="amin")
+                    u = es.reshape(-1, Ed)[first]
+                else: u, inv = torch.unique(es.reshape(-1, Ed), dim=0, return_inverse=True)
+                KU = s.code(u)
+                if FAST116: keys = None; inv2 = inv.reshape(B, T)                                 # Stage 116: match cues against the distinct words, then spread to positions
+                else: keys = KU[inv].reshape(B, T, -1)
             else: keys = s.code(es)
             kstr = torch.sigmoid(s.ksal(hs))[..., 0] * mask; imp = torch.sigmoid(s.sal(es))[..., 0] * mask
             if LIFE and not (SPACE or ENTITIES):                                                 # Stage 100: long lives - word<->event by index, not a dense (S x T) matrix
@@ -348,7 +358,8 @@ def build(M, seed):
                 Sq = torch.cat([qe] + [f[:, None] for f in found], 1); Sm = torch.cat([lm] + [torch.zeros(B, 1)] * len(found), 1)
                 if RECENT_CUE and found: Sm = Sm + torch.cat([torch.zeros(B, lm.shape[1])] + [s.rec_bias[min(k - 1 - j, 3)].expand(B, 1) for j in f_at], 1)
                 cue = (torch.softmax((Sq * s.cue_q(st)[:, None]).sum(-1) / Ed ** 0.5 + Sm, -1)[..., None] * Sq).sum(1)
-                wm = torch.einsum("btn,bn->bt", keys, s.code(cue))                                   # how well each stored word matches the cue
+                if keys is None: wm = (KU @ s.code(cue).T).T.gather(1, inv2)                            # (same numbers, without a words x 512 tensor per hop)
+                else: wm = torch.einsum("btn,bn->bt", keys, s.code(cue))                             # how well each stored word matches the cue
                 sm = per_event(wm * kstr)                                       # ... summed per event: any word recalls it
                 tw = s.tw(st)
                 if DAYSTAMP and age is not None:                                                     # Stage 100b: recall by age in days
@@ -363,7 +374,8 @@ def build(M, seed):
                                       torch.sigmoid(4 * (dlt - 0.5)) * torch.exp(-torch.relu(dlt - 1) / 3),
                                       torch.sigmoid(4 * (-dlt - 0.5)) * torch.exp(-torch.relu(-dlt - 1) / 3)], -1)
                     tsc = tsc + 10 * (sf * s.seq_w(st)[:, None]).sum(-1)
-                sc = (tsc + s.beta * sm + (ssum * s.qs(st)[:, None]).sum(-1) / D ** 0.5 + 10 * tw[:, :1] * tpos
+                gist = torch.bmm(ssum, s.qs(st)[:, :, None])[..., 0] if FAST116 else (ssum * s.qs(st)[:, None]).sum(-1)
+                sc = (tsc + s.beta * sm + gist / D ** 0.5 + 10 * tw[:, :1] * tpos
                       + 10 * tw[:, 1:2] * torch.sigmoid(20 * (tau[:, None] - tpos)) + 10 * tw[:, 2:3] * torch.sigmoid(20 * (tpos - tau[:, None])) + lsm)
                 if s.inhibit is not None: sc = sc - 10 * s.inhibit                                   # Stage 108: memories it was told led to a wrong answer
                 a = torch.softmax(sc, -1)                                                            # pattern completion over events
@@ -372,20 +384,21 @@ def build(M, seed):
                     pol = pol + lsel.gather(1, jk[:, None])[:, 0]; ent = ent - (a * lsel.clamp(min=-30)).sum(-1); a = torch.nn.functional.one_hot(jk, S).float()
                 if skip_k: msk = (k >= nt).float()[:, None]; a = msk * atts[-1] + (1 - msk) * a      # skipped: no new recall, the last one stands
                 ww = to_words(a) * imp * (1 - wm.clamp(0, 1))                  # the rest of the event (not the cue word itself)
-                r = (ww[..., None] * es).sum(1) / (ww.sum(1, keepdim=True) + 1e-3)
+                r = (torch.bmm(ww[:, None], es)[:, 0] if FAST116 else (ww[..., None] * es).sum(1)) / (ww.sum(1, keepdim=True) + 1e-3)
                 tau = (a * tpos).sum(-1); taui = (a * ipos).sum(-1); counts.append((torch.sigmoid(s.beta * sm - 5) * smask).sum(-1, keepdim=True))
                 extra = []
                 if ROLES:                                                                            # which word of the recalled event: the one in the role asked for
-                    wsc = (hrole * s.rq(torch.cat([st, cue], -1))[:, None]).sum(-1) / D ** 0.5
+                    rqv = s.rq(torch.cat([st, cue], -1))
+                    wsc = (torch.bmm(hrole, rqv[:, :, None])[..., 0] if FAST116 else (hrole * rqv[:, None]).sum(-1)) / D ** 0.5
                     w2 = torch.softmax(torch.log(to_words(a) + 1e-9) + wsc + lmask, -1)
-                    r2 = (w2[..., None] * es).sum(1); extra = [r2]; rr.append(r2)
+                    r2 = torch.bmm(w2[:, None], es)[:, 0] if FAST116 else (w2[..., None] * es).sum(1); extra = [r2]; rr.append(r2)
                 if REL == 3:                                                                         # a structured fact: one word per role slot
                     memb = torch.log(to_words(a) + 1e-9) + lmask
                     wsl = torch.softmax(memb[:, None] + torch.einsum("btd,kd->bkt", hrole, s.rel_u) / D ** 0.5, -1)
                     objs.append(torch.einsum("bkt,bte->bke", wsl, es).reshape(B, -1))
                 elif REL: objs.append(torch.cat([r] + extra, -1))
                 relin = [s.relate(objs, q)] if REL == 2 else []
-                inp = torch.cat([r, cue] + extra + [(a[..., None] * ssum).sum(1)] + relin, -1)
+                inp = torch.cat([r, cue] + extra + [torch.bmm(a[:, None], ssum)[:, 0] if FAST116 else (a[..., None] * ssum).sum(1)] + relin, -1)
                 if WM_SLOTS:                                                                         # Stage 106a: control state + gated slots
                     hg = s.pfc(inp, hg); cand = torch.tanh(s.wm_in(inp))
                     g = torch.softmax(s.wm_gate(torch.cat([hg, cand], -1)), -1); s.wm_gates.append(g)  # which slot (last = keep it out)
@@ -442,7 +455,11 @@ def build(M, seed):
             s.heard_all = (qe, lm)
             if KNOW: s.know_logit = s.know(torch.cat([torch.stack(kf, -1) / 10, torch.tanh(s.know_q(q))], -1))[:, 0]                                            # what the speech network starts from
             lg = s.temp * torch.einsum("be,bce->bc", z / (z.norm(dim=-1, keepdim=True) + 1e-6), ce / (ce.norm(dim=-1, keepdim=True) + 1e-6))
-            wmc = torch.sigmoid(s.beta * torch.einsum("btn,bcn->bct", keys, s.code(ce)) - 5) * kstr[:, None]     # recognition: each candidate as a cue
+            if keys is None:                                                                     # Stage 116: recognition at the distinct words, then spread to positions
+                CC = s.code(ce); Cn = CC.shape[1]; KC = (KU @ CC.reshape(-1, CC.shape[-1]).T).reshape(-1, B, Cn)
+                wraw = KC.permute(1, 2, 0).gather(2, inv2[:, None, :].expand(-1, Cn, -1))
+            else: wraw = torch.einsum("btn,bcn->bct", keys, s.code(ce))
+            wmc = torch.sigmoid(s.beta * wraw - 5) * kstr[:, None]                                # recognition: each candidate as a cue
             g = s.recw(q); lg = lg + g[:, :1] * wmc.sum(-1)
             for k in range(HOPS): lg = lg + g[:, k + 1:k + 2] * torch.einsum("bct,bt->bc", wmc, to_words(atts[k]))
             if (PONDER_COST or TRIAL) and (s.training or s.want_steps):                          # Stage 110: the answer it would give after each thought
@@ -553,30 +570,31 @@ def main():
             """The reader's outputs for (whole life so far + question) without re-reading the life: the reader is a
             causal GRU, so its outputs on the story are the same whatever comes after; only the question is read on."""
             m = M.m; L = max(spos[i] + ql[i] for i in range(len(items))) + 2
-            o = torch.zeros(len(items), L, m.cell.hidden_size + m.null.shape[-1]); e = torch.zeros(len(items), L, m.e.base.embedding_dim)
+            o = torch.zeros(len(items), L, m.cell.hidden_size + m.null.shape[-1]); e = torch.zeros(len(items), L, m.e.base.embedding_dim); ids = torch.zeros(len(items), L, dtype=torch.long)
             with torch.no_grad():
                 for i, it in enumerate(items):
                     lid = it["lref"]
                     if lid not in life_read:
                         ws = [w for sn in it["life"] for w in sn]
                         x1, ob, omk = M.batch([dict(words=ws)]); x1 = x1[:, :-1]                     # BOS + the whole life (no end mark)
-                        oo, _ = m(x1, ob, omk); life_read[lid] = (oo[0], m.e(x1)[0])
-                    of, ef = life_read[lid]; P = spos[i]
-                    o[i, :P + 1] = of[:P + 1]; e[i, :P + 1] = ef[:P + 1]
-                    qx = torch.tensor([M.enc(it["q"])[1:-1]]); qe1 = m.e(qx)[0]
+                        oo, _ = m(x1, ob, omk); life_read[lid] = (oo[0], m.e(x1)[0], x1[0])
+                    of, ef, xf = life_read[lid]; P = spos[i]
+                    o[i, :P + 1] = of[:P + 1]; e[i, :P + 1] = ef[:P + 1]; ids[i, :P + 1] = xf[:P + 1]
+                    qx = torch.tensor([M.enc(it["q"])[1:-1]]); qe1 = m.e(qx)[0]; ids[i, P + 1:P + 1 + ql[i]] = qx[0]
                     h = of[P, :m.cell.hidden_size][None]; r = m.null.reshape(1, -1)              # no picture: attention always on the null slot
                     for j in range(ql[i]):
                         h = m.cell(torch.cat([qe1[j:j + 1], r], 1), h); o[i, P + 1 + j] = torch.cat([h, r], 1)[0]
                     e[i, P + 1:P + 1 + ql[i]] = qe1
-            return o, e
+            return o, e, ids
 
         def batch(items, fast=True):
             flat = [[w for s in it["sents"] for w in s] for it in items]; spos = [len(f) for f in flat]; ql = [len(it["q"]) for it in items]
             if fast and all("lref" in it for it in items) and not SEM and not os.environ.get("BIG_READER") and not os.environ.get("STORY_READER"):
-                o, e = read_fast(items, spos, ql)
+                o, e, ids = read_fast(items, spos, ql)
             else:
                 x, objs, om = M.batch([dict(words=f + it["q"], ends=[int(v) - 1 for v in np.cumsum([len(sn) for sn in it["sents"]])]) for f, it in zip(flat, items)])
                 with torch.no_grad(): o, _ = M.m(x, objs, om); e = M.m.e(x)
+                ids = x
             if SEM:
                 sv = torch.zeros(e.shape[0], e.shape[1], D_SEM)
                 for i, (f, it) in enumerate(zip(flat, items)): ws = f + it["q"]; sv[i, 1:1 + len(ws)] = sem(ws)[:e.shape[1] - 1]
@@ -594,6 +612,11 @@ def main():
             if a.drop and net.training:                                                       # Stage 99: dropout (DMN+, robust DNC)
                 D = torch.nn.functional.dropout; hs, es, q, qe = D(hs, a.drop), D(es, a.drop), D(q, a.drop), D(qe, a.drop)
             out = (hs * mask[..., None], es * mask[..., None], mask, q, qe, qmask, sid, ends, smask, ce)
+            if FAST116 and not SEM:                                                           # Stage 116: the ids behind es (0 where masked), for forward's distinct words
+                wid = ids[:, 1:T + 1]
+                if wid.shape[1] < T: wid = torch.nn.functional.pad(wid, (0, T - wid.shape[1]))
+                _WID[0] = wid * mask.long()
+            else: _WID[0] = None
             if DAYSTAMP:
                 age = torch.zeros(B, S)
                 for i, it in enumerate(items):                                                    # world and passage stories have no days: all ages 0, a constant that recall ignores
@@ -891,7 +914,7 @@ def main():
             net.eval(); dump = {}                                                                # (each seed's VEGA reads with its own reader, so a teacher must answer with its own)
             with torch.no_grad():
                 for t_ in [int(x) for x in os.environ.get("DISTILL_TASKS", "17").split(",")]:
-                    its = tasks[t_]["train"]; L_ = []
+                    its = tasks[t_]["train"][:int(os.environ.get("DUMP_N", 10 ** 9))]; L_ = []
                     for k0 in range(0, len(its), 32): lg_, _ = net(*batch(its[k0:k0 + 32])); L_.append(lg_.numpy().astype(np.float32))
                     dump[str(t_)] = np.concatenate(L_); y_ = np.array([i["y"] for i in its]); print("teacher answers, task", t_, len(its), "stories, right:", float((dump[str(t_)].argmax(1) == y_).mean()), flush=True)
             np.savez_compressed(os.environ["DUMP_TEACH"], cands=np.array([" ".join(c) for c in allc]), **dump); raise SystemExit
