@@ -617,26 +617,34 @@ def main():
         else: tasks, allc = load_all()
         T = sorted(tasks); rng = np.random.default_rng(890 + a.seed)
         if os.environ.get("ONLY_TASKS"): T = [int(x) for x in os.environ["ONLY_TASKS"].split(",")]   # Stage 110: train / test these tasks only (quick checks)
-        if os.environ.get("HAYSTACK"):                                                          # Stage 112 test: BABILong-style - each test story hidden among unrelated book sentences
-            HN = int(os.environ["HAYSTACK"]); hr = np.random.default_rng(1212)
+        def noise_pool(part):                                                                   # Stage 112/113: unrelated children's-book sentences, split in two by a hash
+            import zlib                                                                         # (part 0 for training with clutter, part 1 for the haystack test)
             STOP = set("the a an and is was to of in on at that this with for as by from be are were had has have not no".split())   # pronouns stay out: they could join a story
             bw = {w for t_ in tasks for it in tasks[t_]["train"][:3000] for s_ in it["sents"] + [it["q"]] for w in s_}   # every word the bAbI stories use
-            src = json.load(gzip.open(os.environ.get("PASSAGES", "data/passages.json.gz"), "rt"))["train"]; noise = []
+            src = json.load(gzip.open(os.environ.get("PASSAGES", "data/passages.json.gz"), "rt"))["train"]; out = []
             for g_ in src:
                 for it in src[g_]:
                     e0 = 0
                     for e in it["ends"]:
                         s_ = it["story"][e0:e + 1]; e0 = e + 1
-                        if 3 <= len(s_) <= 14 and not ((set(s_) - STOP) & bw): noise.append(s_)   # shares no word with any bAbI story but "the", "is", ...
-            for t_ in tasks:
-                for it in tasks[t_]["test"]:
-                    n0 = len(it["sents"]); k = HN - n0
-                    if k <= 0: continue
-                    slots = np.sort(hr.choice(n0 + k, n0, replace=False)); new = [None] * (n0 + k)      # the story's own sentences keep their order
-                    for j_, sl in enumerate(slots): new[sl] = it["sents"][j_]
-                    fill = iter(hr.integers(len(noise), size=k)); it["sents"] = [x if x is not None else noise[next(fill)] for x in new]
-                    if it.get("supp") is not None: it["supp"] = [int(slots[x]) for x in it["supp"]]
+                        if 3 <= len(s_) <= 14 and not ((set(s_) - STOP) & bw) and zlib.crc32(" ".join(s_).encode()) % 2 == part: out.append(s_)
+            return out
+
+        def pad_story(it, HN, r_, pool):                                                        # hide a story among HN - len(story) filler sentences; its own sentences keep their order
+            n0 = len(it["sents"]); k = HN - n0
+            if k <= 0: return it
+            slots = np.sort(r_.choice(n0 + k, n0, replace=False)); new = [None] * (n0 + k)
+            for j_, sl in enumerate(slots): new[sl] = it["sents"][j_]
+            fill = iter(r_.integers(len(pool), size=k)); out = dict(it, sents=[x if x is not None else pool[next(fill)] for x in new])
+            if it.get("supp") is not None: out["supp"] = [int(slots[x]) for x in it["supp"]]
+            return out
+
+        if os.environ.get("HAYSTACK"):                                                          # Stage 112 test: BABILong-style - each test story hidden among unrelated book sentences
+            HN = int(os.environ["HAYSTACK"]); hr = np.random.default_rng(1212); noise = noise_pool(1)
+            for t_ in tasks: tasks[t_]["test"] = [pad_story(it, HN, hr, noise) for it in tasks[t_]["test"]]
             print("haystack:", HN, "sentences per story; filler sentences to draw from:", len(noise), "e.g.", [" ".join(x) for x in noise[:3]], flush=True)
+        HAY_TRAIN = int(os.environ.get("HAY_TRAIN", 0)); HAY_POOL = noise_pool(0) if HAY_TRAIN else None; hay_now = [0]   # Stage 113: practise with clutter
+        if HAY_TRAIN: print("training with clutter up to", HAY_TRAIN, "sentences; filler to draw from:", len(HAY_POOL), flush=True)
         if LIFE == "store":                                                                   # the fast reading must match reading it all again
             chk = [tasks[t]["test"][k] for t in T for k in (0, 7)]
             with torch.no_grad():
@@ -669,10 +677,14 @@ def main():
             if a.mix:                                                                         # interleaved: every question from its own task
                 ts = rng.choice(len(T), n, p=tw); out = []
                 for k in ts:
-                    tr = tasks[T[k]]["train"]; out.append(augment(tr[int(rng.integers(len(tr)))], T[k]))
+                    tr = tasks[T[k]]["train"]; out.append(clutter(augment(tr[int(rng.integers(len(tr)))], T[k])))
                 return out
             k = int(rng.choice(len(T), p=tw)) if a.prio else int(rng.integers(len(T))); tr = tasks[T[k]]["train"]   # uniform draw kept bit-identical to earlier stages
-            return [augment(tr[i], T[k]) for i in rng.choice(len(tr), n, replace=False)]
+            return [clutter(augment(tr[i], T[k])) for i in rng.choice(len(tr), n, replace=False)]
+
+        def clutter(it):                                                                      # Stage 113: 3 in 4 stories hidden among filler, up to the current length
+            if not HAY_TRAIN or hay_now[0] <= len(it["sents"]) or rng.random() < 0.25: return it
+            return pad_story(it, int(rng.integers(len(it["sents"]) + 1, hay_now[0] + 1)), rng, HAY_POOL)
 
         def reprioritise():                                                                   # spaced repetition by error: practise what is still wrong
             nonlocal tw
@@ -705,6 +717,7 @@ def main():
                 D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1))
                 print("teacher:", os.environ["TEACHER"], "stories it teaches:", len(D_IDS), flush=True)
             for step in range(start, QUESTIONS // BS):
+                hay_now[0] = int(HAY_TRAIN * min(1.0, step / max(1, QUESTIONS // BS) / float(os.environ.get("HAY_RAMP", 0.5))))   # Stage 113: clutter grows over the first half
                 if time.time() - last > 600:
                     torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), step=step, log=log, rng=rng.bit_generator.state, used=used + time.time() - t0), ck + ".tmp"); os.replace(ck + ".tmp", ck); last = time.time()
                 u = rng.random()
@@ -1018,6 +1031,14 @@ def main():
                     out.setdefault("passages_both_context", {})[bd] = round(float(np.mean((hz + lc - lc.max(1, keepdims=True)).argmax(1) == y)), 4)
                 out["passages_most_frequent"][bd] = round(float(np.mean([max(range(len(it["cands"])), key=lambda j: (f.count(it["cands"][j][0]), -j)) == it["y"] for it, f in zip(its, flat)])), 4)
             print({k: out[k] for k in out if k.startswith("passages")}, flush=True)
+        if os.environ.get("HAY_EVAL"):                                                          # Stage 113: the haystack test, built the same way for every network
+            pool1 = noise_pool(1); out["haystack"] = {}; NH = int(os.environ.get("HAY_NTEST", 300))
+            for HN in [int(x) for x in os.environ["HAY_EVAL"].split(",")]:
+                hr = np.random.default_rng(1212); out["haystack"][str(HN)] = {}
+                for t_ in T:
+                    its = [pad_story(it, HN, hr, pool1) for it in tasks[t_]["test"][:NH]]
+                    out["haystack"][str(HN)][tasks[t_]["name"]] = round(accuracy(its), 4)
+                print("haystack", HN, "mean", round(float(np.mean(list(out["haystack"][str(HN)].values()))), 4), out["haystack"][str(HN)], flush=True)
         json.dump(out, open(os.path.join(OUT, f"{tag}s{a.seed}.json"), "w"), indent=1); print(json.dumps({k: v for k, v in out.items() if k != "training"})[:3000], flush=True)
         raise SystemExit
 

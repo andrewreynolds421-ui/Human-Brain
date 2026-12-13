@@ -1,32 +1,52 @@
 [
  {
-  "name": "s112b_learn_s1",
+  "name": "t113_net0_base",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 1,
-  "questions": 400000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 THINK_EVAL=1 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain EV_TAG=s112b_ TEACH_FILE=$GITHUB_WORKSPACE/runs/teach/teacher17_net0.npz INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s1/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s1.pt",
-  "batch": "112b-2026-12-12",
+  "seed": 0,
+  "questions": 0,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain HAY_EVAL=50,100,200,400 HAY_NTEST=300 EV_TAG=t113b_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "batch": "113-2026-12-13",
   "round": 1
  },
  {
-  "name": "s112b_learn_s2",
+  "name": "t113_alone0_base",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 2,
-  "questions": 400000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 THINK_EVAL=1 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain EV_TAG=s112b_ TEACH_FILE=$GITHUB_WORKSPACE/runs/teach/teacher17_net0.npz INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s2/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s2.pt",
-  "batch": "112b-2026-12-12",
+  "seed": 0,
+  "questions": 0,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain HAY_EVAL=50,100,200,400 HAY_NTEST=300 EV_TAG=t113a_ INIT_PT=$GITHUB_WORKSPACE/runs/s112_alone_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s112a_s0.pt",
+  "batch": "113-2026-12-13",
   "round": 1
  },
  {
-  "name": "s112b_learn_s3",
+  "name": "s113_hay100_s0",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 3,
+  "seed": 0,
   "questions": 400000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 THINK_EVAL=1 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain EV_TAG=s112b_ TEACH_FILE=$GITHUB_WORKSPACE/runs/teach/teacher17_net0.npz INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s3/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s3.pt",
-  "batch": "112b-2026-12-12",
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain HAY_EVAL=50,100,200,400 HAY_NTEST=300 EV_TAG=s113h100_ THINK_EVAL=1 LR0=2e-4 HAY_TRAIN=100 INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "batch": "113-2026-12-13",
+  "round": 1
+ },
+ {
+  "name": "s113_hay200_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 400000,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain HAY_EVAL=50,100,200,400 HAY_NTEST=300 EV_TAG=s113h200_ THINK_EVAL=1 LR0=2e-4 HAY_TRAIN=200 INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "batch": "113-2026-12-13",
+  "round": 1
+ },
+ {
+  "name": "s113_hay400_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 400000,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain HAY_EVAL=50,100,200,400 HAY_NTEST=300 EV_TAG=s113h400_ THINK_EVAL=1 LR0=2e-4 HAY_TRAIN=400 INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "batch": "113-2026-12-13",
   "round": 1
  }
 ]
