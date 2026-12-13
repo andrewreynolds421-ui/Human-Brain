@@ -815,6 +815,14 @@ def main():
             torch.save(net.state_dict(), path)
             if os.path.exists(ck): os.remove(ck)
         else: net.load_state_dict(fix_keys(torch.load(path)))
+        if os.environ.get("EXPORT_MEM"):                                                       # Stage 114: write a life network out for RASPUTIN (numpy, no PyTorch)
+            xd = os.environ["EXPORT_MEM"]; os.makedirs(xd, exist_ok=True)
+            np.savez_compressed(os.path.join(xd, "memory.npz"), **{k: v.detach().numpy().astype(np.float32) for k, v in net.state_dict().items()})
+            np.savez_compressed(os.path.join(xd, "reader_small.npz"), **{k: v.detach().numpy().astype(np.float32) for k, v in M.m.state_dict().items()})
+            open(os.path.join(xd, "structure.txt"), "w").write(repr(M.m) + "\n\n" + repr(net) + "\n\nreader class: " + type(M).__module__ + "." + type(M).__name__)
+            json.dump(dict(itos=list(M.itos), answers=[" ".join(c) for c in allc], hops=HOPS, flags=dict(roles=ROLES, seq=SEQ, daystamp=DAYSTAMP, speak=SPEAK, know=KNOW, life=LIFE)),
+                      open(os.path.join(xd, "memory.json"), "w"))
+            print("exported to", xd, flush=True)
         if os.environ.get("VEGA_CHAT"):                                                        # Stage 114: talk to VEGA - tell it things, ask about them (its own networks only)
             import re, sys as _sys
             KNOWN = set(M.itos); mem, mday, day = [], [], [0]
@@ -847,13 +855,15 @@ def main():
                     lg_, _ = net(*batch([it], fast=False)); said = net.speak(net.ctx)[0] if SPEAK else None
                     kp = float(torch.sigmoid(net.know_logit)[0]) if KNOW else None
                 ans = " ".join(allc[int(lg_.argmax(1)[0])])
+                if os.environ.get("PARITY_OUT"): parity.append(dict(sents=it["sents"], q=q, age=[int(x) for x in it["age"]], lg=[float(x) for x in lg_[0]], know=kp, said=said))
                 return (" ".join(said) if said else ans) + f"    [answer word: {ans}" + (f"; sure it was told: {kp:.0%}" if kp is not None else "") + "]"
-            src = open(os.environ["CHAT_SCRIPT"]) if os.environ.get("CHAT_SCRIPT") else _sys.stdin
+            parity = []; src = open(os.environ["CHAT_SCRIPT"]) if os.environ.get("CHAT_SCRIPT") else _sys.stdin
             print("VEGA is listening (its own networks; no borrowed language model). /day = next day, /memory, /forget.", flush=True)
             for line in src:
                 if os.environ.get("CHAT_SCRIPT"): print("you :", line.rstrip(), flush=True)
                 r = reply(line)
                 if r: print("vega:", r, flush=True)
+            if os.environ.get("PARITY_OUT"): json.dump(parity, open(os.environ["PARITY_OUT"], "w"))
             raise SystemExit
         if os.environ.get("DUMP_TEACH"):                                                       # Stage 112b: save this network's answers on the training stories of some tasks
             net.eval(); dump = {}                                                                # (each seed's VEGA reads with its own reader, so a teacher must answer with its own)
