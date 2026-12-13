@@ -162,6 +162,13 @@ def load_all():
     if os.environ.get("CHAIN_DIR"):                                                       # Stage 109: nested containers, 1-5 recalls in training, 6 in test
         cd = os.environ["CHAIN_DIR"]; tasks[21] = dict(name="qa21_nested-containers", train=load_task(os.path.join(cd, "en-10k", "qa21_nested-containers_train.txt")),
                                                         test=load_task(os.path.join(cd, "en", "qa21_nested-containers_test.txt")))
+    if os.environ.get("TOMI_DIR"):                                                        # Stage 115: ToMi (Le et al. 2019) - who believes what (Sally-Anne), balanced
+        td = os.environ["TOMI_DIR"]; tr = load_task(os.path.join(td, "en-10k", "qa22_tomi_train.txt")); te = load_task(os.path.join(td, "en", "qa22_tomi_test.txt"))
+        kinds = [l.strip().split(",")[-2:] for l in open(os.path.join(td, "en", "qa22_tomi_test.trace")) if l.strip()]
+        assert len(kinds) == len(te), (len(kinds), len(te))
+        for it in tr + te: it["supp"] = None                                              # ToMi's third column is not a supporting fact: no recall step is taught
+        for it, (qk, sk) in zip(te, kinds): it["tomi"] = (qk, sk)
+        tasks[22] = dict(name="qa22_tomi", train=tr, test=te)
     allc = sorted({it["ans"] for t in tasks for it in tasks[t]["train"]})              # ONE answer list for all tasks (AUDIT 64)
     for t in tasks:
         for it in tasks[t]["train"] + tasks[t]["test"]: it["cands"] = allc; it["y"] = allc.index(it["ans"]) if it["ans"] in allc else -1
@@ -1081,6 +1088,15 @@ def main():
                     out.setdefault("passages_both_context", {})[bd] = round(float(np.mean((hz + lc - lc.max(1, keepdims=True)).argmax(1) == y)), 4)
                 out["passages_most_frequent"][bd] = round(float(np.mean([max(range(len(it["cands"])), key=lambda j: (f.count(it["cands"][j][0]), -j)) == it["y"] for it, f in zip(its, flat)])), 4)
             print({k: out[k] for k in out if k.startswith("passages")}, flush=True)
+        if 22 in tasks and any("tomi" in it for it in tasks[22]["test"]):                     # Stage 115: ToMi by question type, story type, and belief
+            grp = {}
+            for it in tasks[22]["test"]:
+                qk, sk = it["tomi"]
+                fb = qk.endswith("_tom") and not qk.endswith("no_tom")
+                g = qk if qk in ("reality", "memory") else ("first order" if qk.startswith("first") else "second order") + (", false belief" if fb else ", true belief")
+                for key in (qk, "story: " + sk, "group: " + g): grp.setdefault(key, []).append(it)
+            out["tomi"] = {k: dict(n=len(v), acc=round(accuracy(v), 4)) for k, v in sorted(grp.items())}
+            print("tomi", {k: v["acc"] for k, v in out["tomi"].items() if k.startswith("group")}, flush=True)
         if os.environ.get("HAY_EVAL"):                                                          # Stage 113: the haystack test, built the same way for every network
             pool1 = noise_pool(1); out["haystack"] = {}; NH = int(os.environ.get("HAY_NTEST", 300))
             for HN in [int(x) for x in os.environ["HAY_EVAL"].split(",")]:
