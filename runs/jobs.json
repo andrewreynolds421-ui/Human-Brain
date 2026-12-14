@@ -1,92 +1,12 @@
 [
  {
-  "name": "t117_babi_core",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "name": "r118_wiki_coverage",
+  "script": "wiki_coverage.py",
+  "flags": "",
   "seed": 0,
-  "questions": 96000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 THINK_EVAL=1 DEEP_PFC=2 DEEP_DEC=2 DEEP_REENT=1 INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt EV_TAG=t117_babi_core_",
-  "batch": "117-2026-12-14",
-  "round": 1
- },
- {
-  "name": "t117_babi_mem",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 96000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 THINK_EVAL=1 DEEP_KEY=1 DEEP_CUE=1 DEEP_TIME=1 INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt EV_TAG=t117_babi_mem_",
-  "batch": "117-2026-12-14",
-  "round": 1
- },
- {
-  "name": "t117_babi_all",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 96000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 THINK_EVAL=1 DEEP_PFC=2 DEEP_DEC=2 DEEP_REENT=1 DEEP_KEY=1 DEEP_CUE=1 DEEP_TIME=1 INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt EV_TAG=t117_babi_all_",
-  "batch": "117-2026-12-14",
-  "round": 1
- },
- {
-  "name": "t117_life_time",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
-  "seed": 0,
-  "questions": 120000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store HOPS=5 LR0=2e-4 DEEP_TIME=2 INIT_PT=$GITHUB_WORKSPACE/runs/s110_life_s0/events_sup1_roles_val_cos_mix_prio_lifestore_day_speak_know_monitor_seq_ponder_h5_s110_s0.pt EV_TAG=t117_life_time_",
-  "batch": "117-2026-12-14",
-  "round": 1
- },
- {
-  "name": "t117_life_mem",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
-  "seed": 0,
-  "questions": 120000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store HOPS=5 LR0=2e-4 DEEP_KEY=1 DEEP_CUE=1 DEEP_TIME=2 INIT_PT=$GITHUB_WORKSPACE/runs/s110_life_s0/events_sup1_roles_val_cos_mix_prio_lifestore_day_speak_know_monitor_seq_ponder_h5_s110_s0.pt EV_TAG=t117_life_mem_",
-  "batch": "117-2026-12-14",
-  "round": 1
- },
- {
-  "name": "t117_life_all",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
-  "seed": 0,
-  "questions": 120000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store HOPS=5 LR0=2e-4 DEEP_KEY=1 DEEP_CUE=1 DEEP_TIME=2 DEEP_PFC=2 DEEP_DEC=2 DEEP_REENT=1 INIT_PT=$GITHUB_WORKSPACE/runs/s110_life_s0/events_sup1_roles_val_cos_mix_prio_lifestore_day_speak_know_monitor_seq_ponder_h5_s110_s0.pt EV_TAG=t117_life_all_",
-  "batch": "117-2026-12-14",
-  "round": 1
- },
- {
-  "name": "m117_heal07",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 64000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names HAY_TRAIN=100 HAY_RAMP=0.01 HAY_EVAL=50,100,200,400 HAY_NTEST=300 INIT_PT=$GITHUB_WORKSPACE/runs/m117_merge/sum07.pt EV_TAG=m117_heal07_",
-  "batch": "117-2026-12-14",
-  "round": 1
- },
- {
-  "name": "m117_heal10",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 64000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names HAY_TRAIN=100 HAY_RAMP=0.01 HAY_EVAL=50,100,200,400 HAY_NTEST=300 INIT_PT=$GITHUB_WORKSPACE/runs/m117_merge/sum10.pt EV_TAG=m117_heal10_",
-  "batch": "117-2026-12-14",
-  "round": 1
- },
- {
-  "name": "m117_mixbase",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 64000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names HAY_TRAIN=100 HAY_RAMP=0.01 HAY_EVAL=50,100,200,400 HAY_NTEST=300 INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt EV_TAG=m117_mixbase_",
-  "batch": "117-2026-12-14",
+  "questions": 0,
+  "env": "VOCAB=$GITHUB_WORKSPACE/synthetic-connectome/data/reader_vocab_s0.txt",
+  "batch": "118-2026-12-14",
   "round": 1
  }
 ]
