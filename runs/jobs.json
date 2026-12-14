@@ -1,21 +1,11 @@
 [
  {
-  "name": "u118_teach_life",
+  "name": "u118_unified_s0",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor --space-sup --wm 4",
   "seed": 0,
-  "questions": 0,
-  "env": "LIFE=store HOPS=5 EV_TAG=u118t_ DISTILL_TASKS=1,2,3,4,5 DUMP_TEACH=$GITHUB_WORKSPACE/runs/teach/teacher_life_net0.npz INIT_PT=$GITHUB_WORKSPACE/runs/s110_life_s0/events_sup1_roles_val_cos_mix_prio_lifestore_day_speak_know_monitor_seq_ponder_h5_s110_s0.pt",
-  "batch": "118-2026-12-14",
-  "round": 1
- },
- {
-  "name": "d118_daysup_120k",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
-  "seed": 0,
-  "questions": 120000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store HOPS=5 LR0=2e-4 DAY_SUP=1 DAY_EVAL=1 EV_TAG=d118_daysup_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_life_s0/events_sup1_roles_val_cos_mix_prio_lifestore_day_speak_know_monitor_seq_ponder_h5_s110_s0.pt",
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 LIFE_MIX=store LIFE_SHARE=0.5 DAY_SUP=1 PRIO_EVERY=1000 HAY_TRAIN=400 HAY_RAMP=0.01 TEACH_FILE=$GITHUB_WORKSPACE/runs/teach/teacher_life_net0.npz TEACH_OFFSET=30 THINK_EVAL=1 HAY_EVAL=50,100,200,400 HAY_NTEST=300 EV_TAG=u118_ INIT_PT=$GITHUB_WORKSPACE/runs/s113_hay400_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s113h400_s0.pt",
   "batch": "118-2026-12-14",
   "round": 1
  }
