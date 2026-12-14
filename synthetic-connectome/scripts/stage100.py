@@ -46,7 +46,8 @@ def items_of(L, mode):
         supp = [where[tuple(s)] - lo for s in q["supp"]]
         if any(p < 0 for p in supp): supp = None          # a supporting sentence is outside what VEGA can see
         it = dict(sents=seen, q=[str(w) for w in q["q"]], ans=tuple(str(w) for w in q["ans"]), supp=supp,
-                  kind=q["kind"], delay=q["delay"], day=q["day"], age=q["day"] - np.asarray(sday[lo:upto], np.int8))   # days ago, per sentence
+                  kind=q["kind"], delay=q["delay"], day=q["day"], age=q["day"] - np.asarray(sday[lo:upto], np.int8),   # days ago, per sentence
+                  days_back=q.get("days_back"))                   # Stage 118: the age a long_ago question asks for (else None)
         it["say"] = say(it["q"], it["ans"], it["kind"])
         if mode == "store": it.update(lref=L["seed"], life=sents)   # the whole life, so the reader can read it once (hippo_events read_fast)
         out.append(it)

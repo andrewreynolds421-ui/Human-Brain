@@ -131,6 +131,11 @@ SEQ = False          # Stage 107: time-ordered recall - each recall can ask for 
                      # the one *just* before / after it, counted in events (CA3's chaining of one moment to the next), not as a
                      # fraction of the whole story (too blurry in a 600-sentence life)
 LIFE = os.environ.get("LIFE", "")   # Stage 100: train and test on VEGA's life - "floor" (working window only) or "store" (every episode kept)
+# Stage 118: one network for bAbI and VEGA's life (both off by default: earlier stages reproduce exactly)
+LIFE_MIX = os.environ.get("LIFE_MIX", "")             # "store"/"floor": the life kinds join bAbI as tasks 31-35, one answer list; each batch is all
+                                                      # life or all bAbI (life batches read words <-> events by index, the map included)
+DAY_SUP = float(os.environ.get("DAY_SUP", 0))         # > 0: the day head is taught the age a question asks for ("three days ago" -> 3), this weight
+LIFE_SHARE = float(os.environ.get("LIFE_SHARE", 0))   # > 0: with LIFE_MIX, this share of task batches is life (else: the life tasks' summed --prio weights)
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
 # Stage 117: optional extra depth on the memory side (all 0 = off: earlier stages reproduce exactly). Every new layer is residual, x + g f(x),
 # with its gain g at zero, so a warm-started network answers exactly as before until training moves it.
@@ -182,10 +187,18 @@ def load_all():
         for it in tr + te: it["supp"] = None                                              # ToMi's third column is not a supporting fact: no recall step is taught
         for it, (qk, sk) in zip(te, kinds): it["tomi"] = (qk, sk)
         tasks[22] = dict(name="qa22_tomi", train=tr, test=te)
+    if LIFE_MIX:                                                                          # Stage 118: VEGA's life kinds (scripts/stage100.py) as tasks 31-35
+        import stage100 as S100
+        tasks.update({30 + k: t for k, t in S100.load(LIFE_MIX)[0].items()})
     allc = sorted({it["ans"] for t in tasks for it in tasks[t]["train"]})              # ONE answer list for all tasks (AUDIT 64)
     for t in tasks:
         for it in tasks[t]["train"] + tasks[t]["test"]: it["cands"] = allc; it["y"] = allc.index(it["ans"]) if it["ans"] in allc else -1
     return tasks, allc
+
+
+def item_ids(its):                                                                       # Stage 118: a fingerprint of each question and what it sees, so a
+    import zlib                                                                          # teacher's saved answers are checked to line up with the student's stories
+    return np.array([zlib.crc32(repr((it.get("lref"), it.get("day"), len(it["sents"]), list(it["q"]), tuple(it["ans"]))).encode()) for it in its], np.int64)
 
 
 def split(words, ends):
@@ -344,9 +357,17 @@ def build(M, seed):
             a = s.pp(k); d = torch.relu(k @ s.dg); kth = d.topk(int(ACTIVE * N_DG), dim=-1).values[..., -1:]
             d = d * (d >= kth); a = a + d / (d.norm(dim=-1, keepdim=True) + 1e-6); return a / (a.norm(dim=-1, keepdim=True) + 1e-6)
 
-        def forward(s, hs, es, mask, q, qe, qmask, sid, ends, smask, ce, age=None):
+        def role_pool(s, hs, es, sidc, valid, S):
+            """Stage 118: the map's two role words of every event (a softmax over each event's own words), by index - the same
+            numbers as the (B, 2, S, T) softmax of the dense path, without it (life batches: thousands of words, hundreds of events)"""
+            lw = torch.einsum("btd,rd->brt", s.sp_h(hs), s.sp_u); B, R, T = lw.shape; ix = sidc[:, None].expand(-1, R, -1); v = valid[:, None]
+            with torch.no_grad(): mx = torch.full((B, R, S), -1e30).scatter_reduce(2, ix, lw.masked_fill(v == 0, -1e30), "amax")   # for exp's sake only
+            ex = torch.exp(lw - mx.gather(2, ix)) * v; wt = ex / torch.zeros(B, R, S).scatter_add(2, ix, ex).gather(2, ix).clamp(min=1e-30)
+            return torch.zeros(B, R, S, es.shape[-1]).scatter_add(2, ix[..., None].expand(-1, -1, -1, es.shape[-1]), wt[..., None] * es[:, None])
+
+        def forward(s, hs, es, mask, q, qe, qmask, sid, ends, smask, ce, age=None, lifeb=False):
             B, T, _ = hs.shape; S = ends.shape[1]; Ed = es.shape[-1]
-            wid = _WID[0]; _WID[0] = None; KU = None
+            wid = _WID[0]; _WID[0] = None; KU = None; s.day_ta = []
             if (LIFE or not os.environ.get("SLOW_READ")) and not s.training_dropout:            # Stage 100 (Stage 116: bAbI too): a word's key depends only on the word, so code each distinct word once
                 if FAST116 and wid is not None and tuple(wid.shape) == (B, T):                    # Stage 116: distinct words found by their ids, not by sorting their vectors
                     uid, inv = torch.unique(wid.reshape(-1), return_inverse=True)
@@ -358,7 +379,7 @@ def build(M, seed):
                 else: keys = KU[inv].reshape(B, T, -1)
             else: keys = s.code(es)
             kstr = torch.sigmoid(s.ksal(hs))[..., 0] * mask; imp = torch.sigmoid(s.sal(es))[..., 0] * mask
-            if LIFE and not (SPACE or ENTITIES):                                                 # Stage 100: long lives - word<->event by index, not a dense (S x T) matrix
+            if (LIFE and not (SPACE or ENTITIES)) or lifeb:                                     # Stage 100: long lives - word<->event by index, not a dense (S x T) matrix
                 sidc = sid.clamp(min=0); valid = (sid >= 0).float(); Mh = None
                 per_event = lambda v: torch.zeros(B, S).scatter_add(1, sidc, v * valid)          # = einsum("bst,bt->bs", Mh, v)
                 to_words = lambda a: a.gather(1, sidc) * valid                                   # = einsum("bs,bst->bt", a, Mh)
@@ -387,7 +408,7 @@ def build(M, seed):
                 for b in s._modules.get("deep_time") or (): tst = b(tst, q)
                 tw = s.tw(tst)
                 if DAYSTAMP and age is not None:                                                     # Stage 100b: recall by age in days
-                    ta = 30 * torch.sigmoid(s.day_t(tst))                                            # the age asked for ("two days ago" -> 2)
+                    ta = 30 * torch.sigmoid(s.day_t(tst)); s.day_ta.append(ta[:, 0])                # the age asked for ("two days ago" -> 2)
                     dfe = torch.stack([age / 30, torch.sigmoid(4 * (age - ta + 0.5)),                 # how old; at least that old;
                                        torch.exp(-(age - ta) ** 2), torch.sigmoid(4 * (ta + 0.5 - age))], -1)   # exactly that old; no older
                     tsc = 10 * (dfe * s.day_w(tst)[:, None]).sum(-1)
@@ -451,8 +472,11 @@ def build(M, seed):
                 rr = [rr[i] for i in ix] if rr else rr; objs = [objs[i] for i in ix] if objs else objs
             spf = [s.relate(objs, q)] if REL else []
             if SPACE:
-                wr = torch.softmax(torch.einsum("btd,rd->brt", s.sp_h(hs), s.sp_u)[:, :, None, :] + torch.log(Mh + 1e-9)[:, None], -1)   # (B, 2, S, T)
-                kc = s.code(torch.einsum("brst,bte->brse", wr, es)); d = s.sp_d(send); g = torch.sigmoid(s.sp_g(send)) * smask[..., None]
+                if Mh is None: kc = s.code(s.role_pool(hs, es, sidc, valid, S))                     # Stage 118: a life batch, by index
+                else:
+                    wr = torch.softmax(torch.einsum("btd,rd->brt", s.sp_h(hs), s.sp_u)[:, :, None, :] + torch.log(Mh + 1e-9)[:, None], -1)   # (B, 2, S, T)
+                    kc = s.code(torch.einsum("brst,bte->brse", wr, es))
+                d = s.sp_d(send); g = torch.sigmoid(s.sp_g(send)) * smask[..., None]
                 Pm = torch.zeros(B, N_DG, 2)                                                         # the map: a position for every dentate code
                 for _ in range(8):                                                                   # settle: every relation pulls its two things into place
                     err = g * (torch.einsum("bsn,bnk->bsk", kc[:, 0], Pm) - torch.einsum("bsn,bnk->bsk", kc[:, 1], Pm) - d)
@@ -558,10 +582,11 @@ def main():
     if CONCLUDE and not THINK: ap.error("--conclude reasons over its own thoughts: it needs --think")
     if THINK and not SPEAK: ap.error("--think forms inner sentences with the speech network: it needs --speak")
     if MONITOR and not SPEAK: ap.error("--monitor reads back what VEGA says: it needs --speak")
-    if DAYSTAMP and not LIFE: ap.error("--daystamp needs LIFE=floor or LIFE=store (bAbI stories have no days)")
+    if DAYSTAMP and not (LIFE or LIFE_MIX): ap.error("--daystamp needs LIFE=floor or LIFE=store (bAbI stories have no days)")   # (with LIFE_MIX a bAbI story is all "today")
+    if LIFE_MIX and (LIFE or a.entities): ap.error("LIFE_MIX joins life to bAbI: not with LIFE, and not with --entities (its cells read the dense word x event matrix)")
     if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
     ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
-    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + ("think_" if a.think else "") + ("conclude_" if a.conclude else "") + ("seq_" if a.seq else "") + ("ponder_" if a.ponder else "") + ("chain_" if os.environ.get("CHAIN_DIR") else "") + (f"h{HOPS}_" if HOPS != 3 else "") + os.environ.get("EV_TAG", "")
+    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + (f"lifemix{LIFE_MIX}_" if LIFE_MIX else "") + ("daysup_" if DAY_SUP else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + ("think_" if a.think else "") + ("conclude_" if a.conclude else "") + ("seq_" if a.seq else "") + ("ponder_" if a.ponder else "") + ("chain_" if os.environ.get("CHAIN_DIR") else "") + (f"h{HOPS}_" if HOPS != 3 else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -664,6 +689,7 @@ def main():
                 for i, it in enumerate(items):                                                    # world and passage stories have no days: all ages 0, a constant that recall ignores
                     if "age" in it: age[i, :len(it["age"])] = torch.from_numpy(np.asarray(it["age"], np.float32))
                 out = out + (age,)
+            if LIFE_MIX: out = out + ((None,) if not DAYSTAMP else ()) + (all("age" in it for it in items),)   # Stage 118: a life batch (its stories carry days)
             return out
 
         def sup_loss(scs, items, nt=None):
@@ -707,7 +733,7 @@ def main():
         def noise_pool(part):                                                                   # Stage 112/113: unrelated children's-book sentences, split in two by a hash
             import zlib                                                                         # (part 0 for training with clutter, part 1 for the haystack test)
             STOP = set("the a an and is was to of in on at that this with for as by from be are were had has have not no".split())   # pronouns stay out: they could join a story
-            bw = {w for t_ in tasks for it in tasks[t_]["train"][:3000] for s_ in it["sents"] + [it["q"]] for w in s_}   # every word the bAbI stories use
+            bw = {w for t_ in tasks if t_ < 31 for it in tasks[t_]["train"][:3000] for s_ in it["sents"] + [it["q"]] for w in s_}   # every word the bAbI stories use (31+: life)
             src = json.load(gzip.open(os.environ.get("PASSAGES", "data/passages.json.gz"), "rt"))["train"]; out = []
             for g_ in src:
                 for it in src[g_]:
@@ -730,17 +756,22 @@ def main():
             import dialog as DLG; tasks, allc = DLG.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)
         if os.environ.get("HAYSTACK"):                                                          # Stage 112 test: BABILong-style - each test story hidden among unrelated book sentences
             HN = int(os.environ["HAYSTACK"]); hr = np.random.default_rng(1212); noise = noise_pool(1)
-            for t_ in tasks: tasks[t_]["test"] = [pad_story(it, HN, hr, noise) for it in tasks[t_]["test"]]
+            for t_ in [t for t in tasks if t < 31]: tasks[t_]["test"] = [pad_story(it, HN, hr, noise) for it in tasks[t_]["test"]]   # (Stage 118: not the lives)
             print("haystack:", HN, "sentences per story; filler sentences to draw from:", len(noise), "e.g.", [" ".join(x) for x in noise[:3]], flush=True)
         HAY_TRAIN = int(os.environ.get("HAY_TRAIN", 0)); HAY_POOL = noise_pool(0) if HAY_TRAIN else None; hay_now = [0]   # Stage 113: practise with clutter
         if HAY_TRAIN: print("training with clutter up to", HAY_TRAIN, "sentences; filler to draw from:", len(HAY_POOL), flush=True)
-        if LIFE == "store":                                                                   # the fast reading must match reading it all again
-            chk = [tasks[t]["test"][k] for t in T for k in (0, 7)]
+        TL = [t for t in T if t > 30 and LIFE_MIX]                                            # Stage 118: the life tasks of a joint run
+        if LIFE == "store" or (LIFE_MIX == "store" and TL):                                   # the fast reading must match reading it all again
+            chk = [tasks[t]["test"][k] for t in (TL or T) for k in (0, 7)]
             with torch.no_grad():
                 f1 = batch(chk); f0 = batch(chk, fast=False)
             diff = max(float((u - v).abs().max()) for u, v in zip(f1, f0) if hasattr(u, "shape") and u.shape == v.shape)
             print("fast life reading vs full re-read, largest difference:", diff, flush=True)
             assert diff < 1e-4, diff
+        if TL:                                                                                # Stage 118: recall by index (the map too) must match the dense path
+            net.eval()
+            with torch.no_grad(): fb = batch([tasks[TL[0]]["test"][0], tasks[TL[-1]]["test"][-1]]); l1, _ = net(*fb); l0, _ = net(*fb[:-1], False)
+            net.train(); dm = float((l1 - l0).abs().max()); print("life batch read by index vs dense (map included), largest logit difference:", dm, flush=True); assert dm < 1e-3, dm
         if a.val:                                                                             # Stage 99: last 10 % of each task's training stories held out
             for t in T:
                 tr = tasks[t]["train"]; k = len(tr) // 10; tasks[t]["val"] = tr[-k:]; tasks[t]["train"] = tr[:-k]
@@ -764,7 +795,11 @@ def main():
 
         def task_items(n):
             if a.mix:                                                                         # interleaved: every question from its own task
-                ts = rng.choice(len(T), n, p=tw); out = []
+                if TL:                                                                        # Stage 118: all life or all bAbI, each task still drawn at its weight
+                    lf = np.array([t > 30 for t in T]); pk = lf if rng.random() < (LIFE_SHARE if LIFE_SHARE and 0 < lf.sum() < len(T) else tw[lf].sum()) else ~lf
+                    ts = rng.choice(np.nonzero(pk)[0], n, p=tw[pk] / tw[pk].sum())
+                else: ts = rng.choice(len(T), n, p=tw)
+                out = []
                 for k in ts:
                     tr = tasks[T[k]]["train"]; out.append(clutter(augment(tr[int(rng.integers(len(tr)))], T[k])))
                 return out
@@ -772,7 +807,7 @@ def main():
             return [clutter(augment(tr[i], T[k])) for i in rng.choice(len(tr), n, replace=False)]
 
         def clutter(it):                                                                      # Stage 113: 3 in 4 stories hidden among filler, up to the current length
-            if not HAY_TRAIN or hay_now[0] <= len(it["sents"]) or rng.random() < 0.25: return it
+            if (LIFE_MIX and "age" in it) or not HAY_TRAIN or hay_now[0] <= len(it["sents"]) or rng.random() < 0.25: return it   # (Stage 118: lives as they are)
             return pad_story(it, int(rng.integers(len(it["sents"]) + 1, hay_now[0] + 1)), rng, HAY_POOL)
 
         def reprioritise():                                                                   # spaced repetition by error: practise what is still wrong
@@ -794,10 +829,14 @@ def main():
         if not os.path.exists(path):
             TEACH = None; TFILE = None
             if os.environ.get("TEACH_FILE"):                                                   # Stage 112b: the teacher's saved answers (made with its own reader)
-                z_ = np.load(os.environ["TEACH_FILE"]); assert list(z_["cands"]) == [" ".join(c) for c in allc], "teacher and student answer lists differ"
-                TFILE = {}
-                for t_ in [f_ for f_ in z_.files if f_ != "cands"]:
-                    arr_ = z_[t_]; TFILE.update({id(it): arr_[k] for k, it in enumerate(tasks[int(t_)]["train"])})       # read each array once
+                z_ = np.load(os.environ["TEACH_FILE"]); tc_ = [" ".join(c) for c in allc]; TFILE = {}; off_ = int(os.environ.get("TEACH_OFFSET", 0))   # Stage 118: its task t is my t + off
+                same_ = list(z_["cands"]) == tc_; assert same_ or LIFE_MIX, "teacher and student answer lists differ"
+                if not same_: ok_ = np.array([c in tc_ for c in z_["cands"]]); ci_ = np.array([tc_.index(c) for c in z_["cands"][ok_]]); print("teacher's answers placed in this list:", int(ok_.sum()), "of", len(ok_), flush=True)
+                for t_ in [f_ for f_ in z_.files if f_ != "cands" and not f_.startswith("id_")]:
+                    arr_ = z_[t_]; its_ = tasks[int(t_) + off_]["train"][:len(arr_)]
+                    if "id_" + t_ in z_.files: assert np.array_equal(z_["id_" + t_], item_ids(its_)), f"teacher's task {t_} stories are not this run's task {int(t_) + off_}"
+                    if not same_: full_ = np.full((len(arr_), len(tc_)), -1e4, np.float32); full_[:, ci_] = arr_[:, ok_]; arr_ = full_   # Stage 118: other answers: never
+                    TFILE.update({id(it): arr_[k] for k, it in enumerate(its_)})                  # read each array once
                 D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1)); print("teacher answers for", len(TFILE), "stories", flush=True)
             if os.environ.get("TEACHER"):                                                      # Stage 112: learn from another network live - ONLY valid if it was trained with the same seed (same reader); else use TEACH_FILE (112b)
                 TEACH = build(M, a.seed); r_ = TEACH.load_state_dict(fix_keys(torch.load(os.environ["TEACHER"])), strict=False); TEACH.eval(); TEACH.training_dropout = False
@@ -856,6 +895,9 @@ def main():
                     loss = loss + TRIAL_W * ((ce_j * tried).sum(1) / tried.sum(1)).mean() + TRIAL_W * torch.nn.functional.binary_cross_entropy_with_logits(net.checks, right)
                 sw = SUP_W * (1 - (1 - a.fade) * min(1.0, frac / 0.8) if a.fade else 1.0)          # Stage 99: step teaching fades to --fade of its weight by 80 % of training
                 if a.sup: loss = loss + sw * sup_loss(scs, items, limit)
+                if DAY_SUP and DAYSTAMP:                                                          # Stage 118: every thought's day head is told the age asked for (in days, Huber)
+                    dx = [j for j, it in enumerate(items) if it.get("days_back") is not None]
+                    if dx: ta_ = torch.stack(net.day_ta, 1)[dx]; loss = loss + DAY_SUP * torch.nn.functional.smooth_l1_loss(ta_, torch.tensor([float(items[j]["days_back"]) for j in dx])[:, None].expand_as(ta_))
                 if CHECK and skipped is not None and bool(skipped.any()):                          # Stage 108b: learn whether the two-thought answer was right
                     yt = torch.tensor([i["y"] for i in items]); ok2 = (lg.argmax(1) == yt).float()
                     loss = loss + 0.5 * torch.nn.functional.binary_cross_entropy_with_logits(net.check_logit[skipped], ok2[skipped])
@@ -910,7 +952,7 @@ def main():
             np.savez_compressed(os.path.join(xd, "memory.npz"), **{k: v.detach().numpy().astype(np.float32) for k, v in net.state_dict().items()})
             np.savez_compressed(os.path.join(xd, "reader_small.npz"), **{k: v.detach().numpy().astype(np.float32) for k, v in M.m.state_dict().items()})
             open(os.path.join(xd, "structure.txt"), "w").write(repr(M.m) + "\n\n" + repr(net) + "\n\nreader class: " + type(M).__module__ + "." + type(M).__name__)
-            json.dump(dict(itos=list(M.itos), answers=[" ".join(c) for c in allc], hops=HOPS, flags=dict(roles=ROLES, seq=SEQ, daystamp=DAYSTAMP, speak=SPEAK, know=KNOW, life=LIFE)),
+            json.dump(dict(itos=list(M.itos), answers=[" ".join(c) for c in allc], hops=HOPS, flags=dict(roles=ROLES, seq=SEQ, daystamp=DAYSTAMP, speak=SPEAK, know=KNOW, life=LIFE, **(dict(life_mix=LIFE_MIX, space=SPACE, wm=WM_SLOTS) if LIFE_MIX else {}))),
                       open(os.path.join(xd, "memory.json"), "w"))
             print("exported to", xd, flush=True)
         if os.environ.get("VEGA_CHAT"):                                                        # Stage 114: talk to VEGA - tell it things, ask about them (its own networks only)
@@ -961,7 +1003,7 @@ def main():
                 for t_ in [int(x) for x in os.environ.get("DISTILL_TASKS", "17").split(",")]:
                     its = tasks[t_]["train"][:int(os.environ.get("DUMP_N", 10 ** 9))]; L_ = []
                     for k0 in range(0, len(its), 32): lg_, _ = net(*batch(its[k0:k0 + 32])); L_.append(lg_.numpy().astype(np.float32))
-                    dump[str(t_)] = np.concatenate(L_); y_ = np.array([i["y"] for i in its]); print("teacher answers, task", t_, len(its), "stories, right:", float((dump[str(t_)].argmax(1) == y_).mean()), flush=True)
+                    dump[str(t_)] = np.concatenate(L_); dump["id_" + str(t_)] = item_ids(its); y_ = np.array([i["y"] for i in its]); print("teacher answers, task", t_, len(its), "stories, right:", float((dump[str(t_)].argmax(1) == y_).mean()), flush=True)   # (Stage 118: + id_: which stories)
             np.savez_compressed(os.environ["DUMP_TEACH"], cands=np.array([" ".join(c) for c in allc]), **dump); raise SystemExit
         if os.environ.get("THINK_EVAL"):                                                       # Stage 109: think until sure, up to HOPS thoughts (Stage 110: up to THINK_MAX)
             net.eval(); res = {}; ths = [0.9, 0.99]; NM = max(HOPS, THINK_MAX)
@@ -1087,15 +1129,24 @@ def main():
                     for sn, g, d in zip(it["sents"], net.space["gate"][0].tolist(), net.space["d"][0].tolist()): print(f"    gate {g:.2f} d ({d[0]:+.2f}, {d[1]:+.2f})  {' '.join(sn)}")
             raise SystemExit
         out = dict(seed=a.seed, questions=QUESTIONS, training=log, tasks={}, step_hits={},
-                   config=dict(reader=os.path.basename(os.environ.get("BIG_READER", "") or os.environ.get("STORY_READER", "")) or "stage 73", sup=a.sup, roles=ROLES, sem=SEM, space=SPACE, space_sup=SPACE_SUP, entities=ENTITIES, reward=REWARD, hindsight=HINDSIGHT, passages=bool(PASS), one_answer_list=len(allc), hops=HOPS, tag=tag, n_params=sum(p.numel() for p in net.parameters())))
+                   config=dict(reader=os.path.basename(os.environ.get("BIG_READER", "") or os.environ.get("STORY_READER", "")) or "stage 73", sup=a.sup, roles=ROLES, sem=SEM, space=SPACE, space_sup=SPACE_SUP, entities=ENTITIES, reward=REWARD, hindsight=HINDSIGHT, passages=bool(PASS), one_answer_list=len(allc), hops=HOPS, tag=tag, n_params=sum(p.numel() for p in net.parameters()), **(dict(life_mix=LIFE_MIX, day_sup=DAY_SUP) if LIFE_MIX or DAY_SUP else {})))
         for t in T:
             hops = []; acc = accuracy(tasks[t]["test"][:NT], hops); out["tasks"][tasks[t]["name"]] = round(acc, 4)
             if hops: out["step_hits"][tasks[t]["name"]] = [round(float(np.mean([h[j] for h in hops if len(h) > j])), 3) for j in range(max(map(len, hops)))]   # does recall step j land on supporting sentence j?
             print(tasks[t]["name"], round(acc, 4), out["step_hits"].get(tasks[t]["name"]), flush=True)
-        if LIFE:                                                                              # Stage 100: how recall holds up with time
-            allt = [it for t in T for it in tasks[t]["test"][:NT] if it["kind"] != "never"]
+        if LIFE or TL:                                                                        # Stage 100: how recall holds up with time
+            import stage100 as S100
+            allt = [it for t in (TL or T) for it in tasks[t]["test"][:NT] if it["kind"] != "never"]
             out["life_by_delay"] = {k: dict(n=len(g), acc=round(accuracy(g), 4)) for k, g in S100.by_delay(allt).items()}
             print("by delay (days):", out["life_by_delay"], flush=True)
+            if DAYSTAMP and (DAY_SUP or os.environ.get("DAY_EVAL")):                         # Stage 118: the age the day head reads off "N days ago" (first thought)
+                its = [it for t in (TL or T) for it in tasks[t]["test"][:NT] if it.get("days_back")]; ta_ = []; net.eval()
+                with torch.no_grad():
+                    for k0 in range(0, len(its), 32): net(*batch(its[k0:k0 + 32])); ta_ += net.day_ta[0].tolist()
+                net.train(); ta_, db_ = np.array(ta_), np.array([it["days_back"] for it in its])
+                out["day_head"] = {f"{lo}-{hi}": dict(n=int(m.sum()), read=round(float(ta_[m].mean()), 2), abs_err=round(float(np.abs(ta_ - db_)[m].mean()), 2))
+                                   for lo, hi in ((1, 1), (2, 3), (4, 7), (8, 14), (15, 29)) for m in [(db_ >= lo) & (db_ <= hi)] if m.any()}
+                print("day head, days asked -> read:", out["day_head"], flush=True)
         if THINK:                                                                             # Stage 106b: are VEGA's inner steps true?
             out["thoughts"], out["thought_examples"] = {}, {}
             net.eval()
@@ -1140,10 +1191,15 @@ def main():
                 out["speech_examples"][tasks[t]["name"]] = [dict(q=" ".join(it["q"]), said=" ".join(w), want=" ".join(it["say"])) for w, it in list(zip(said, its))[:4]]
             print("speech:", out["speech"], flush=True); print("examples:", out["speech_examples"], flush=True)
         out["passed_95"] = int(sum(v >= 0.95 for v in out["tasks"].values())); out["mean_error"] = round(100 * (1 - np.mean(list(out["tasks"].values()))), 2)
+        for nm_, ts_ in ((("babi", [t for t in T if t < 31]), ("life", TL)) if TL else ()):    # Stage 118: the two halves apart
+            v_ = [out["tasks"][tasks[t]["name"]] for t in ts_]
+            if v_: out[nm_ + "_passed_95"] = int(sum(x >= 0.95 for x in v_)); out[nm_ + "_mean_error"] = round(100 * (1 - np.mean(v_)), 2); print(nm_, "mean error", out[nm_ + "_mean_error"], "passed", out[nm_ + "_passed_95"], "of", len(v_), flush=True)
         out["recipe"] = dict(wd=a.wd, sched=a.sched, drop=a.drop, mix=a.mix, prio=a.prio, fade=a.fade, aug=a.aug, val=a.val, rel=a.rel, daystamp=a.daystamp, speak=a.speak, know=a.know, monitor=a.monitor, wm=a.wm, think=a.think, conclude=a.conclude, seq=a.seq)
         if a.val:
             out["val"] = {tasks[t]["name"]: round(accuracy(tasks[t]["val"][:NT]), 4) for t in T}
             out["val_mean_error"] = round(100 * (1 - np.mean(list(out["val"].values()))), 2)
+            for nm_, ts_ in ((("babi", [t for t in T if t < 31]), ("life", TL)) if TL else ()):
+                if ts_: out[nm_ + "_val_mean_error"] = round(100 * (1 - np.mean([out["val"][tasks[t]["name"]] for t in ts_])), 2)
         out["train_sample"] = {tasks[t]["name"]: round(accuracy(tasks[t]["train"][:300]), 4) for t in T}       # how well it knows what it practised
         if a.prio: out["task_weights"] = {tasks[t]["name"]: round(float(w), 4) for t, w in zip(T, tw)}
         out["world"] = {k: round(accuracy([world_item(it) for it in v]), 4) for k, v in W.test_sets(seed=0).items() for v in [v[:NT]]}
@@ -1184,7 +1240,7 @@ def main():
             pool1 = noise_pool(1); out["haystack"] = {}; NH = int(os.environ.get("HAY_NTEST", 300))
             for HN in [int(x) for x in os.environ["HAY_EVAL"].split(",")]:
                 hr = np.random.default_rng(1212); out["haystack"][str(HN)] = {}
-                for t_ in T:
+                for t_ in [t for t in T if t < 31]:                                              # (Stage 118: bAbI only)
                     its = [pad_story(it, HN, hr, pool1) for it in tasks[t_]["test"][:NH]]
                     out["haystack"][str(HN)][tasks[t_]["name"]] = round(accuracy(its), 4)
                 print("haystack", HN, "mean", round(float(np.mean(list(out["haystack"][str(HN)].values()))), 4), out["haystack"][str(HN)], flush=True)
