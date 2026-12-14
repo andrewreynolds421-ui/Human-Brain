@@ -1,22 +1,72 @@
 [
  {
-  "name": "p120_persp",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 240000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names LR0=2e-4 PERSPECTIVE=1 PERSP_WIT=0.5 INIT_PT=$GITHUB_WORKSPACE/runs/s115_tomi_names_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s115n_s0.pt EV_TAG=p120_",
-  "batch": "120-2026-12-14",
+  "name": "z121_cortex_0p005",
+  "script": "size_full_brain.py",
+  "flags": "--part cortex --n_scale 0.005 --areas all --trials 6",
+  "seed": 1,
+  "questions": 0,
+  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
+  "batch": "121-2026-12-14",
   "round": 1
  },
  {
-  "name": "p120_persp_b01",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 240000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names LR0=2e-4 PERSPECTIVE=1 PERSP_WIT=0.5 INIT_PT=$GITHUB_WORKSPACE/runs/s115_tomi_names_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s115n_s0.pt PERSP_B0=0.1 EV_TAG=p120b_",
-  "batch": "120-2026-12-14",
+  "name": "z121_cortex_0p015",
+  "script": "size_full_brain.py",
+  "flags": "--part cortex --n_scale 0.015 --areas all --trials 6",
+  "seed": 1,
+  "questions": 0,
+  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
+  "batch": "121-2026-12-14",
+  "round": 1
+ },
+ {
+  "name": "z121_cortex_0p03",
+  "script": "size_full_brain.py",
+  "flags": "--part cortex --n_scale 0.03 --areas all --trials 6",
+  "seed": 1,
+  "questions": 0,
+  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
+  "batch": "121-2026-12-14",
+  "round": 1
+ },
+ {
+  "name": "z121_cortex_0p06",
+  "script": "size_full_brain.py",
+  "flags": "--part cortex --n_scale 0.06 --areas all --trials 6",
+  "seed": 1,
+  "questions": 0,
+  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
+  "batch": "121-2026-12-14",
+  "round": 1
+ },
+ {
+  "name": "z121_cortex_0p12",
+  "script": "size_full_brain.py",
+  "flags": "--part cortex --n_scale 0.12 --areas all --trials 6",
+  "seed": 1,
+  "questions": 0,
+  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
+  "batch": "121-2026-12-14",
+  "round": 1
+ },
+ {
+  "name": "z121_cortex_0p25",
+  "script": "size_full_brain.py",
+  "flags": "--part cortex --n_scale 0.25 --areas all --trials 6",
+  "seed": 1,
+  "questions": 0,
+  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
+  "batch": "121-2026-12-14",
+  "round": 1
+ },
+ {
+  "name": "z121_language",
+  "script": "size_full_brain.py",
+  "flags": "--part language",
+  "seed": 1,
+  "questions": 0,
+  "env": "RUNS=$GITHUB_WORKSPACE/runs",
+  "batch": "121-2026-12-14",
   "round": 1
  }
 ]
