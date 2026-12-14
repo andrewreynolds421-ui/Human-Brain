@@ -136,6 +136,8 @@ LIFE_MIX = os.environ.get("LIFE_MIX", "")             # "store"/"floor": the lif
                                                       # life or all bAbI (life batches read words <-> events by index, the map included)
 DAY_SUP = float(os.environ.get("DAY_SUP", 0))         # > 0: the day head is taught the age a question asks for ("three days ago" -> 3), this weight
 LIFE_SHARE = float(os.environ.get("LIFE_SHARE", 0))   # > 0: with LIFE_MIX, this share of task batches is life (else: the life tasks' summed --prio weights)
+DAY_RECALL = bool(int(os.environ.get("DAY_RECALL", 0)))  # Stage 119: the day head's reading steers recall - every thought favours the latest sentence at or
+                                                      # before the asked-for day (learned gains, start at 0: a warm start recalls exactly as before)
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
 # Stage 117: optional extra depth on the memory side (all 0 = off: earlier stages reproduce exactly). Every new layer is residual, x + g f(x),
 # with its gain g at zero, so a warm-started network answers exactly as before until training moves it.
@@ -293,6 +295,17 @@ def build(M, seed):
             if TRIAL: s.trial_chk = nn.Sequential(nn.Linear(P + H + 6, 64), nn.Tanh(), nn.Linear(64, 1))   # Stage 111 (created last): is this try right?
             for nm, k, din, dh, dout in (("deep_key", DEEP_KEY, D_KEY, 256, D_KEY), ("deep_cue", DEEP_CUE, E + P, 256, E), ("deep_time", DEEP_TIME, P + H, 128, P)):
                 if k: setattr(s, nm, nn.ModuleList([Deep(din, dh, dout) for _ in range(k)]))     # Stage 117 (created last: all else starts as before)
+            if DAY_RECALL:                                                                         # Stage 119 (created last, zeros, no random draws: all else starts as before)
+                s.day_rw = nn.Parameter(torch.zeros(2, P)); s.day_rb = nn.Parameter(torch.full((2,), float(os.environ.get("DAY_RECALL_B0", 0))))   # DAY_RECALL_B0: start both gains here (0 = answers exactly as before)   # gains: [shut out younger than asked, prefer the closest older]
+
+        def day_order(s, age, smask):
+            """Stage 119: a sentence's age with its place in its day: age + 0.5 * (share of its day still to come), so the day's last
+            sentence reads its whole-day age and the days stay 0.5 apart (a cut at the asked day - 0.25 falls between two days)"""
+            with torch.no_grad():
+                B, S = age.shape; ai = age.long().clamp(min=0); A = int(ai.max()) + 1; ip = torch.arange(S, dtype=torch.float32)[None].expand(B, -1); v = smask > 0
+                Lg = torch.full((B, A), -1.0).scatter_reduce(1, ai, ip.masked_fill(~v, -1.0), "amax").gather(1, ai)   # last / first sentence of each sentence's day
+                Fg = torch.full((B, A), 1e9).scatter_reduce(1, ai, ip.masked_fill(~v, 1e9), "amin").gather(1, ai)
+                return age + 0.5 * ((Lg - ip) / (Lg - Fg + 1).clamp(min=1)).clamp(0, 1) * v
 
         def relate(s, objs, q):
             """Relational step: g(o_i, o_j, q) for every ordered pair of recalled facts, summed, then f."""
@@ -412,6 +425,10 @@ def build(M, seed):
                     dfe = torch.stack([age / 30, torch.sigmoid(4 * (age - ta + 0.5)),                 # how old; at least that old;
                                        torch.exp(-(age - ta) ** 2), torch.sigmoid(4 * (ta + 0.5 - age))], -1)   # exactly that old; no older
                     tsc = 10 * (dfe * s.day_w(tst)[:, None]).sum(-1)
+                    if DAY_RECALL:                                                                   # Stage 119: the latest sentence at or before the day asked for
+                        if k == 0: s.day_rg = []; agec = s.day_order(age, smask) if (LIFE or lifeb) else age   # (bAbI in a mix: all age 0 -> the same for every event)
+                        x = agec - ta.detach(); g = tst @ s.day_rw.T + s.day_rb; s.day_rg.append(g)       # (the reading itself is taught by DAY_SUP alone)
+                        tsc = tsc + 10 * (g[:, :1] * torch.nn.functional.logsigmoid(4 * (x + 0.25)) - g[:, 1:2] * torch.relu(x + 0.25) / 3)
                 else: tsc = 0.0
                 if SEQ:                                                                              # before / after / just before / just after the anchor
                     dlt = taui[:, None] - ipos                                                      # > 0: earlier than the event just recalled
@@ -583,10 +600,11 @@ def main():
     if THINK and not SPEAK: ap.error("--think forms inner sentences with the speech network: it needs --speak")
     if MONITOR and not SPEAK: ap.error("--monitor reads back what VEGA says: it needs --speak")
     if DAYSTAMP and not (LIFE or LIFE_MIX): ap.error("--daystamp needs LIFE=floor or LIFE=store (bAbI stories have no days)")   # (with LIFE_MIX a bAbI story is all "today")
+    if DAY_RECALL and not DAYSTAMP: ap.error("DAY_RECALL steers recall by the sentences' days: it needs --daystamp")
     if LIFE_MIX and (LIFE or a.entities): ap.error("LIFE_MIX joins life to bAbI: not with LIFE, and not with --entities (its cells read the dense word x event matrix)")
     if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
     ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
-    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + (f"lifemix{LIFE_MIX}_" if LIFE_MIX else "") + ("daysup_" if DAY_SUP else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + ("think_" if a.think else "") + ("conclude_" if a.conclude else "") + ("seq_" if a.seq else "") + ("ponder_" if a.ponder else "") + ("chain_" if os.environ.get("CHAIN_DIR") else "") + (f"h{HOPS}_" if HOPS != 3 else "") + os.environ.get("EV_TAG", "")
+    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + (f"lifemix{LIFE_MIX}_" if LIFE_MIX else "") + ("daysup_" if DAY_SUP else "") + ("dayrec_" if DAY_RECALL else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + ("think_" if a.think else "") + ("conclude_" if a.conclude else "") + ("seq_" if a.seq else "") + ("ponder_" if a.ponder else "") + ("chain_" if os.environ.get("CHAIN_DIR") else "") + (f"h{HOPS}_" if HOPS != 3 else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -952,7 +970,7 @@ def main():
             np.savez_compressed(os.path.join(xd, "memory.npz"), **{k: v.detach().numpy().astype(np.float32) for k, v in net.state_dict().items()})
             np.savez_compressed(os.path.join(xd, "reader_small.npz"), **{k: v.detach().numpy().astype(np.float32) for k, v in M.m.state_dict().items()})
             open(os.path.join(xd, "structure.txt"), "w").write(repr(M.m) + "\n\n" + repr(net) + "\n\nreader class: " + type(M).__module__ + "." + type(M).__name__)
-            json.dump(dict(itos=list(M.itos), answers=[" ".join(c) for c in allc], hops=HOPS, flags=dict(roles=ROLES, seq=SEQ, daystamp=DAYSTAMP, speak=SPEAK, know=KNOW, life=LIFE, **(dict(life_mix=LIFE_MIX, space=SPACE, wm=WM_SLOTS) if LIFE_MIX else {}))),
+            json.dump(dict(itos=list(M.itos), answers=[" ".join(c) for c in allc], hops=HOPS, flags=dict(roles=ROLES, seq=SEQ, daystamp=DAYSTAMP, speak=SPEAK, know=KNOW, life=LIFE, **(dict(life_mix=LIFE_MIX, space=SPACE, wm=WM_SLOTS) if LIFE_MIX else {}), **(dict(day_recall=1) if DAY_RECALL else {}))),
                       open(os.path.join(xd, "memory.json"), "w"))
             print("exported to", xd, flush=True)
         if os.environ.get("VEGA_CHAT"):                                                        # Stage 114: talk to VEGA - tell it things, ask about them (its own networks only)
@@ -1129,7 +1147,7 @@ def main():
                     for sn, g, d in zip(it["sents"], net.space["gate"][0].tolist(), net.space["d"][0].tolist()): print(f"    gate {g:.2f} d ({d[0]:+.2f}, {d[1]:+.2f})  {' '.join(sn)}")
             raise SystemExit
         out = dict(seed=a.seed, questions=QUESTIONS, training=log, tasks={}, step_hits={},
-                   config=dict(reader=os.path.basename(os.environ.get("BIG_READER", "") or os.environ.get("STORY_READER", "")) or "stage 73", sup=a.sup, roles=ROLES, sem=SEM, space=SPACE, space_sup=SPACE_SUP, entities=ENTITIES, reward=REWARD, hindsight=HINDSIGHT, passages=bool(PASS), one_answer_list=len(allc), hops=HOPS, tag=tag, n_params=sum(p.numel() for p in net.parameters()), **(dict(life_mix=LIFE_MIX, day_sup=DAY_SUP) if LIFE_MIX or DAY_SUP else {})))
+                   config=dict(reader=os.path.basename(os.environ.get("BIG_READER", "") or os.environ.get("STORY_READER", "")) or "stage 73", sup=a.sup, roles=ROLES, sem=SEM, space=SPACE, space_sup=SPACE_SUP, entities=ENTITIES, reward=REWARD, hindsight=HINDSIGHT, passages=bool(PASS), one_answer_list=len(allc), hops=HOPS, tag=tag, n_params=sum(p.numel() for p in net.parameters()), **(dict(life_mix=LIFE_MIX, day_sup=DAY_SUP) if LIFE_MIX or DAY_SUP else {}), **(dict(day_recall=1) if DAY_RECALL else {})))
         for t in T:
             hops = []; acc = accuracy(tasks[t]["test"][:NT], hops); out["tasks"][tasks[t]["name"]] = round(acc, 4)
             if hops: out["step_hits"][tasks[t]["name"]] = [round(float(np.mean([h[j] for h in hops if len(h) > j])), 3) for j in range(max(map(len, hops)))]   # does recall step j land on supporting sentence j?
@@ -1147,6 +1165,11 @@ def main():
                 out["day_head"] = {f"{lo}-{hi}": dict(n=int(m.sum()), read=round(float(ta_[m].mean()), 2), abs_err=round(float(np.abs(ta_ - db_)[m].mean()), 2))
                                    for lo, hi in ((1, 1), (2, 3), (4, 7), (8, 14), (15, 29)) for m in [(db_ >= lo) & (db_ <= hi)] if m.any()}
                 print("day head, days asked -> read:", out["day_head"], flush=True)
+                if DAY_RECALL:                                                                  # Stage 119: how hard the day steers recall (first thought, these questions)
+                    net.eval()
+                    with torch.no_grad(): gs = torch.cat([(net(*batch(its[k0:k0 + 32])), net.day_rg[0])[1] for k0 in range(0, len(its), 32)]) if its else torch.zeros(1, 2)
+                    net.train()
+                    out["day_recall_gain"] = dict(shut_younger=round(float(gs[:, 0].mean()), 3), prefer_closest=round(float(gs[:, 1].mean()), 3)); print("day recall gains:", out["day_recall_gain"], flush=True)
         if THINK:                                                                             # Stage 106b: are VEGA's inner steps true?
             out["thoughts"], out["thought_examples"] = {}, {}
             net.eval()

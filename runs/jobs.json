@@ -1,12 +1,22 @@
 [
  {
-  "name": "d118_dialog_day_960k",
+  "name": "d119_dayrec_120k",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
   "seed": 0,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 INIT_PT=$GITHUB_WORKSPACE/runs/d118_dialog_480k/events_sup1_roles_val_cos_mix_prio_lifestore_day_speak_know_monitor_seq_ponder_h5_d118_dialog_480k_s0.pt EV_TAG=d118_dialog_day_",
-  "batch": "118-2026-12-14",
+  "questions": 120000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store HOPS=5 LR0=2e-4 DAY_SUP=1 DAY_EVAL=1 DAY_RECALL=1 EV_TAG=d119_dayrec_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_life_s0/events_sup1_roles_val_cos_mix_prio_lifestore_day_speak_know_monitor_seq_ponder_h5_s110_s0.pt",
+  "batch": "119-2026-12-14",
+  "round": 1
+ },
+ {
+  "name": "d119_dayrec_b1_120k",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
+  "seed": 0,
+  "questions": 120000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store HOPS=5 LR0=2e-4 DAY_SUP=1 DAY_EVAL=1 DAY_RECALL=1 DAY_RECALL_B0=1 EV_TAG=d119_dayrecb1_ INIT_PT=$GITHUB_WORKSPACE/runs/d118_daysup_120k/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_d118_daysup_s0.pt",
+  "batch": "119-2026-12-14",
   "round": 1
  }
 ]
