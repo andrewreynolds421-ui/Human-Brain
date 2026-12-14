@@ -140,6 +140,15 @@ DAY_RECALL = bool(int(os.environ.get("DAY_RECALL", 0)))  # Stage 119: the day he
                                                       # before the asked-for day (learned gains, start at 0: a warm start recalls exactly as before)
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
 QK_AGE = os.environ.get("QKINDS") == "more" and os.environ.get("AGE_READ", "1") != "0"   # Stage 120 (scripts/qkinds.py, "when did ..."): the recalled events' day stamps reach the answer
+# Stage 120: a perspective gate (all off by default: earlier stages reproduce exactly). "Where will A look?" / "where does A think B looks?" -
+# recall leans on what A (and B) saw; who saw each sentence comes from the story's rooms (scripts/witness.py); gains start at 0
+PERSPECTIVE = bool(int(os.environ.get("PERSPECTIVE", 0)))
+PERSP_SUP = float(os.environ.get("PERSP_SUP", 1))     # weight of teaching the "does the question ask what 0 / 1 / 2 people saw?" head (label: the question's form)
+PERSP_WIT = float(os.environ.get("PERSP_WIT", 0))     # > 0: a witness head learns who saw each sentence from VEGA's own memory (taught by the rooms), this weight
+PERSP_SRC = os.environ.get("PERSP_SRC", "rule")      # "head": the gate reads the witness head's guesses, not the rooms (tests: does the skill stand alone?)
+PERSP_FIX = os.environ.get("PERSP_FIX", "")          # tests: the gate by rule at this fixed gain (the kind from the question's form, nothing learned)
+_PSP = [None]                                         # Stage 120: (kind, who saw each sentence) of the latest batch (set by batch(), read by forward)
+P_WORLD, P_PASS = 0.15, 0.25                                            # share of training batches (ASSUMED)
 # Stage 117: optional extra depth on the memory side (all 0 = off: earlier stages reproduce exactly). Every new layer is residual, x + g f(x),
 # with its gain g at zero, so a warm-started network answers exactly as before until training moves it.
 DEEP_KEY = int(os.environ.get("DEEP_KEY", 0))     # k layers on each word's stored key (EC -> DG). Still a function of the word alone, so Stage 116's
@@ -328,6 +337,10 @@ def build(M, seed):
                 if SPEAK: s.sp_cp = nn.Linear(256 + E, 1)                                          # speech: say the answer word here
                 with torch.no_grad():                                                              # gate and switch shut (weights 0, bias -0.8, read x10: -8): the list wins, speech
                     for m_ in [s.cp_g] + ([s.sp_cp] if SPEAK else []): m_.weight.zero_(); m_.bias.fill_(-0.8)   # as before (x10: they open in hundreds of steps, not thousands)
+            if PERSPECTIVE:                                                                        # Stage 120 (created last, zeros: all else starts as before)
+                s.persp_kw = nn.Parameter(torch.zeros(3, H)); s.persp_kb = nn.Parameter(torch.zeros(3)); s.persp_g = nn.Parameter(torch.full((2,), float(os.environ.get("PERSP_B0", 0))))   # PERSP_B0: start the gains here (0 = answers exactly as before; 0.1 = penalty 3, enough by the rule check)   # kind head; gate gains (1 person, 2)
+                if PERSP_WIT:                                                                      # the witness head (its random start is drawn aside: the global stream is untouched)
+                    with torch.random.fork_rng(devices=[]): s.persp_wq = nn.Linear(H, 2 * E); s.persp_wr = nn.GRU(D + 2, 32, batch_first=True, bidirectional=True); s.persp_wo = nn.Linear(64, 2)
 
         def day_order(s, age, smask):
             """Stage 119: a sentence's age with its place in its day: age + 0.5 * (share of its day still to come), so the day's last
@@ -337,6 +350,23 @@ def build(M, seed):
                 Lg = torch.full((B, A), -1.0).scatter_reduce(1, ai, ip.masked_fill(~v, -1.0), "amax").gather(1, ai)   # last / first sentence of each sentence's day
                 Fg = torch.full((B, A), 1e9).scatter_reduce(1, ai, ip.masked_fill(~v, 1e9), "amin").gather(1, ai)
                 return age + 0.5 * ((Lg - ip) / (Lg - Fg + 1).clamp(min=1)).clamp(0, 1) * v
+
+        def perspective(s, q, qe, lm, es, mask, ssum, smask, per_event):
+            """Stage 120: how far each sentence is held back from recall because the person asked about did not see it (B, S): 30 x (gain for
+            one person x the kind head's belief that the question is about one person's view x not seen by A, the same for two people with
+            "not seen by both"). Exactly 0 while the gains are 0. PERSP_FIX: the kind by rule, both gains fixed (the before-training check)"""
+            B, S = smask.shape; ok = _PSP[0] is not None and tuple(_PSP[0][1].shape) == (B, 2, S)
+            kind, W = _PSP[0] if ok else (torch.zeros(B, dtype=torch.long), torch.ones(B, 2, S)); s.persp_kind, s.persp_Wr, s.persp_m = kind, W, smask
+            s.persp_lg = 10 * (q @ s.persp_kw.T + s.persp_kb)                                     # (x 10, x 30 below: zero starts that move at a useful pace under Adam)
+            if PERSP_WIT:                                                                          # witness head: who the question names (attention over its words),
+                Ed = qe.shape[-1]; pv = torch.einsum("brl,ble->bre", torch.softmax((qe[:, None] * s.persp_wq(q).view(B, 2, Ed)[:, :, None]).sum(-1) / Ed ** 0.5 + lm[:, None], -1), qe)
+                cs = torch.einsum("bte,bre->brt", es / (es.norm(dim=-1, keepdim=True) + 1e-6), pv / (pv.norm(dim=-1, keepdim=True) + 1e-6))   # which sentences name them,
+                x = torch.cat([ssum.detach(), torch.stack([per_event(torch.exp(10 * (cs[:, r] - 1)) * mask) for r in (0, 1)], -1)], -1)       # read through the story both ways
+                pk = nn.utils.rnn.pack_padded_sequence(x, smask.sum(1).long().clamp(min=1), batch_first=True, enforce_sorted=False)
+                s.persp_wl = s.persp_wo(nn.utils.rnn.pad_packed_sequence(s.persp_wr(pk)[0], batch_first=True, total_length=S)[0]).transpose(1, 2)
+                if PERSP_SRC == "head": W = torch.sigmoid(s.persp_wl)
+            p, g = (torch.nn.functional.one_hot(kind, 3).float(), torch.full((2,), float(PERSP_FIX))) if PERSP_FIX else (torch.softmax(s.persp_lg, -1), s.persp_g)
+            return 30 * (g[0] * p[:, 1:2] * (1 - W[:, 0]) + g[1] * p[:, 2:3] * (1 - W[:, 0] * W[:, 1]))
 
         def relate(s, objs, q):
             """Relational step: g(o_i, o_j, q) for every ordered pair of recalled facts, summed, then f."""
@@ -454,6 +484,7 @@ def build(M, seed):
             st = torch.tanh(s.pfc0(q)); hg = st; slots = torch.zeros(B, max(1, WM_SLOTS), D_SLOT); s.wm_gates = []; tau = torch.ones(B); found, rs, scs, atts, counts, rr = [], [], [], [], [], []; pol = torch.zeros(B); ent = torch.zeros(B)
             if ROLES: hrole = s.hproj(hs); lmask = torch.log(mask + 1e-9)
             objs = []; kf = []; f_at = []; sts = []; halts = []
+            pen = s.perspective(q, qe, lm, es, mask, ssum, smask, per_event) if PERSPECTIVE else None   # Stage 120: what the person asked about did not see
             for k in range(max(HOPS, s.n_loop or HOPS)):                                             # Stage 110: a test may let it think past HOPS
                 st_prev = st; nt = s.n_think if s.n_think is not None else (None if s.skip is None else HOPS - s.skip.long())   # Stage 108/109: how many thoughts each item may take
                 skip_k = nt is not None and k > 0 and bool((k >= nt).any())
@@ -486,6 +517,7 @@ def build(M, seed):
                 gist = torch.bmm(ssum, s.qs(st)[:, :, None])[..., 0] if FAST116 else (ssum * s.qs(st)[:, None]).sum(-1)
                 sc = (tsc + s.beta * sm + gist / D ** 0.5 + 10 * tw[:, :1] * tpos
                       + 10 * tw[:, 1:2] * torch.sigmoid(20 * (tau[:, None] - tpos)) + 10 * tw[:, 2:3] * torch.sigmoid(20 * (tpos - tau[:, None])) + lsm)
+                if pen is not None: sc = sc - pen                                                    # Stage 120: the perspective gate
                 if s.inhibit is not None: sc = sc - 10 * s.inhibit                                   # Stage 108: memories it was told led to a wrong answer
                 a = torch.softmax(sc, -1)                                                            # pattern completion over events
                 if REWARD:                                                                           # commit to ONE event: explore while learning, the strongest when tested
@@ -574,6 +606,7 @@ def build(M, seed):
                 wraw = KC.permute(1, 2, 0).gather(2, inv2[:, None, :].expand(-1, Cn, -1))
             else: wraw = torch.einsum("btn,bcn->bct", keys, s.code(ce))
             wmc = torch.sigmoid(s.beta * wraw - 5) * kstr[:, None]                                # recognition: each candidate as a cue
+            if pen is not None: wmc = wmc * to_words(torch.exp(-pen.clamp(min=0)))[:, None]                # Stage 120: familiarity, too, from what the person saw (x 1 while the gains are 0)
             g = s.recw(q); lg = lg + g[:, :1] * wmc.sum(-1)
             for k in range(HOPS): lg = lg + g[:, k + 1:k + 2] * torch.einsum("bct,bt->bc", wmc, to_words(atts[k]))
             if (PONDER_COST or TRIAL) and (s.training or s.want_steps):                          # Stage 110: the answer it would give after each thought
@@ -801,6 +834,10 @@ def main():
                 cw = ids[:, 1:T + 1]
                 if cw.shape[1] < T: cw = torch.nn.functional.pad(cw, (0, T - cw.shape[1]))
                 cw = cw * mask.long(); _CP[0] = (cw, torch.stack([torch.isin(cw[i], cand_ids(it["cands"])) for i, it in enumerate(items)]).float() * mask)
+            if PERSPECTIVE:                                                                       # Stage 120: who saw each sentence (scripts/witness.py)
+                import witness as WI; K_ = torch.zeros(B, dtype=torch.long); W_ = torch.ones(B, 2, S)
+                for i, it in enumerate(items): k_, w1_, w2_ = WI.witness(it["sents"], it["q"]); K_[i] = k_; W_[i, :, :len(w1_)] = torch.tensor([w1_, w2_])
+                _PSP[0] = (K_, W_)
             if DAYSTAMP:
                 age = torch.zeros(B, S)
                 for i, it in enumerate(items):                                                    # world and passage stories have no days: all ages 0, a constant that recall ignores
@@ -986,7 +1023,7 @@ def main():
                 D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1)); print("teacher answers for", len(TFILE), "stories", flush=True)
             if os.environ.get("TEACHER"):                                                      # Stage 112: learn from another network live - ONLY valid if it was trained with the same seed (same reader); else use TEACH_FILE (112b)
                 TEACH = build(M, a.seed); r_ = TEACH.load_state_dict(fix_keys(torch.load(os.environ["TEACHER"])), strict=False); TEACH.eval(); TEACH.training_dropout = False
-                assert not r_.unexpected_keys and all(k.startswith(("deep_", "cp_", "sp_cp")) for k in r_.missing_keys), r_   # Stage 117: only absent new layers (they add nothing) may be missing
+                assert not r_.unexpected_keys and all(k.startswith(("deep_", "cp_", "sp_cp", "persp_")) for k in r_.missing_keys), r_   # Stage 117: only absent new layers (they add nothing) may be missing
                 for p_ in TEACH.parameters(): p_.requires_grad_(False)
                 D_IDS = {id(it) for t_ in [int(x) for x in os.environ.get("DISTILL_TASKS", "17").split(",")] if t_ in tasks for it in tasks[t_]["train"]}
                 D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1))
@@ -1041,6 +1078,10 @@ def main():
                     loss = loss + TRIAL_W * ((ce_j * tried).sum(1) / tried.sum(1)).mean() + TRIAL_W * torch.nn.functional.binary_cross_entropy_with_logits(net.checks, right)
                 sw = SUP_W * (1 - (1 - a.fade) * min(1.0, frac / 0.8) if a.fade else 1.0)          # Stage 99: step teaching fades to --fade of its weight by 80 % of training
                 if a.sup: loss = loss + sw * sup_loss(scs, items, limit)
+                if PERSPECTIVE and PERSP_SUP: loss = loss + PERSP_SUP * torch.nn.functional.cross_entropy(net.persp_lg, net.persp_kind)   # Stage 120: about what 0 / 1 / 2 people saw?
+                if PERSPECTIVE and PERSP_WIT and bool((net.persp_kind > 0).any()):              # Stage 120: who saw each sentence (belief questions' stories)
+                    wit_m = (net.persp_kind > 0).float()[:, None, None] * net.persp_m[:, None]   # (not m_: the fused reader's own name)
+                    loss = loss + PERSP_WIT * (torch.nn.functional.binary_cross_entropy_with_logits(net.persp_wl, net.persp_Wr, reduction="none") * wit_m).sum() / wit_m.sum()
                 if DAY_SUP and DAYSTAMP:                                                          # Stage 118: every thought's day head is told the age asked for (in days, Huber)
                     dx = [j for j, it in enumerate(items) if it.get("days_back") is not None]
                     if dx: ta_ = torch.stack(net.day_ta, 1)[dx]; loss = loss + DAY_SUP * torch.nn.functional.smooth_l1_loss(ta_, torch.tensor([float(items[j]["days_back"]) for j in dx])[:, None].expand_as(ta_))
@@ -1387,6 +1428,19 @@ def main():
                 for key in (qk, "story: " + sk, "group: " + g): grp.setdefault(key, []).append(it)
             out["tomi"] = {k: dict(n=len(v), acc=round(accuracy(v), 4)) for k, v in sorted(grp.items())}
             print("tomi", {k: v["acc"] for k, v in out["tomi"].items() if k.startswith("group")}, flush=True)
+        if PERSPECTIVE:                                                                       # Stage 120: the gate's gains; how well the kind head (and the witness head) read the tests
+            net.eval(); pr = dict(gains=[round(float(x), 3) for x in net.persp_g], fixed=PERSP_FIX or None, source=PERSP_SRC); st_ = {}
+            with torch.no_grad():
+                for t in T:
+                    its = tasks[t]["test"][:NT if t == 22 else min(NT or 200, 200)]
+                    for k0 in range(0, len(its), 32):
+                        net(*batch(its[k0:k0 + 32])); kd = net.persp_kind; pk = torch.softmax(net.persp_lg, -1)
+                        for j in range(len(kd)):                                               # gate = how hard an unseen sentence is held back
+                            st_.setdefault(f"tomi kind {int(kd[j])}" if t == 22 else "other tasks", []).append([float(pk[j].argmax() == kd[j]), float(30 * (net.persp_g * pk[j, 1:]).sum())]
+                                + ([float(((net.persp_wl[j] > 0).float() == net.persp_Wr[j]).float()[:, net.persp_m[j] > 0].mean())] if PERSP_WIT and kd[j] > 0 else []))
+            pr.update({k: dict(n=len(v), kind_right=round(float(np.mean([x[0] for x in v])), 4), gate=round(float(np.mean([x[1] for x in v])), 3),
+                               **({"witness_right": round(float(np.mean([x[2] for x in v])), 4)} if len(v[0]) > 2 else {})) for k, v in sorted(st_.items())})
+            net.train(); out["perspective"] = pr; print("perspective:", pr, flush=True)
         if os.environ.get("HAY_EVAL"):                                                          # Stage 113: the haystack test, built the same way for every network
             pool1 = noise_pool(1); out["haystack"] = {}; NH = int(os.environ.get("HAY_NTEST", 300))
             for HN in [int(x) for x in os.environ["HAY_EVAL"].split(",")]:

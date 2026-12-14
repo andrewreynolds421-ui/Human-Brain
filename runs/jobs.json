@@ -1,21 +1,21 @@
 [
  {
-  "name": "c120_dialog_copy",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
-  "seed": 0,
-  "questions": 240000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 COPY=1 NOVEL=1 EV_TAG=c120_dialog_copy_ INIT_PT=$GITHUB_WORKSPACE/runs/d118_dialog_day_960k/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_d118_dialog_day_s0.pt",
-  "batch": "120-2026-12-14",
-  "round": 1
- },
- {
-  "name": "c120_babi_copy",
+  "name": "p120_persp",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
   "seed": 0,
   "questions": 240000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 THINK_EVAL=1 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain COPY=1 NOVEL=1 EV_TAG=c120_babi_copy_ INIT_PT=$GITHUB_WORKSPACE/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt",
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names LR0=2e-4 PERSPECTIVE=1 PERSP_WIT=0.5 INIT_PT=$GITHUB_WORKSPACE/runs/s115_tomi_names_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s115n_s0.pt EV_TAG=p120_",
+  "batch": "120-2026-12-14",
+  "round": 1
+ },
+ {
+  "name": "p120_persp_b01",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 240000,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names LR0=2e-4 PERSPECTIVE=1 PERSP_WIT=0.5 INIT_PT=$GITHUB_WORKSPACE/runs/s115_tomi_names_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s115n_s0.pt PERSP_B0=0.1 EV_TAG=p120b_",
   "batch": "120-2026-12-14",
   "round": 1
  }
