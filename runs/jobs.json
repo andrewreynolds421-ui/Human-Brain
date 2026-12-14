@@ -7,6 +7,26 @@
   "questions": 0,
   "env": "VOCAB=$GITHUB_WORKSPACE/synthetic-connectome/data/reader_vocab_s0.txt",
   "batch": "118-2026-12-14",
+  "round": 2
+ },
+ {
+  "name": "d118_dialog_160k",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
+  "seed": 0,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 HOPS=5 LR0=2e-4 INIT_PT=$GITHUB_WORKSPACE/runs/s110_life_s0/events_sup1_roles_val_cos_mix_prio_lifestore_day_speak_know_monitor_seq_ponder_h5_s110_s0.pt EV_TAG=d118_dialog_160k_",
+  "batch": "118-2026-12-14",
+  "round": 1
+ },
+ {
+  "name": "d118_dialog_480k",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
+  "seed": 0,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 HOPS=5 LR0=2e-4 INIT_PT=$GITHUB_WORKSPACE/runs/s110_life_s0/events_sup1_roles_val_cos_mix_prio_lifestore_day_speak_know_monitor_seq_ponder_h5_s110_s0.pt EV_TAG=d118_dialog_480k_",
+  "batch": "118-2026-12-14",
   "round": 1
  }
 ]

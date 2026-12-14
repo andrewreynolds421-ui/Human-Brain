@@ -619,6 +619,8 @@ def main():
                         x1, ob, omk = M.batch([dict(words=ws)]); x1 = x1[:, :-1]                     # BOS + the whole life (no end mark)
                         oo, _ = m(x1, ob, omk); life_read[lid] = (oo[0], m.e(x1)[0], x1[0])
                     of, ef, xf = life_read[lid]; P = spos[i]
+                    if it.get("lsents") is not None:                                         # Stage 118 (DIALOG): the conversation after the life is read on
+                        tl = [w for sn in it["sents"][it["lsents"]:] for w in sn]; P -= len(tl); it = dict(it, q=tl + list(it["q"])); ql = list(ql); ql[i] += len(tl)   # like the question
                     o[i, :P + 1] = of[:P + 1]; e[i, :P + 1] = ef[:P + 1]; ids[i, :P + 1] = xf[:P + 1]
                     qx = torch.tensor([M.enc(it["q"])[1:-1]]); qe1 = m.e(qx)[0]; ids[i, P + 1:P + 1 + ql[i]] = qx[0]
                     h = of[P, :m.cell.hidden_size][None]; r = m.null.reshape(1, -1)              # no picture: attention always on the null slot
@@ -724,6 +726,8 @@ def main():
             if it.get("supp") is not None: out["supp"] = [int(slots[x]) for x in it["supp"]]
             return out
 
+        if os.environ.get("DIALOG"):                                                            # Stage 118: practice conversations about each life (scripts/dialog.py)
+            import dialog as DLG; tasks, allc = DLG.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)
         if os.environ.get("HAYSTACK"):                                                          # Stage 112 test: BABILong-style - each test story hidden among unrelated book sentences
             HN = int(os.environ["HAYSTACK"]); hr = np.random.default_rng(1212); noise = noise_pool(1)
             for t_ in tasks: tasks[t_]["test"] = [pad_story(it, HN, hr, noise) for it in tasks[t_]["test"]]

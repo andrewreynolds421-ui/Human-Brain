@@ -38,7 +38,8 @@ def main():
     vf = os.environ.get("VOCAB") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "reader_vocab_s0.txt")
     V = set(w.strip() for w in open(vf) if w.strip())
     words, sent_all, sent_known, n_art = collections.Counter(), 0, 0, 0
-    with urllib.request.urlopen(URL) as r:
+    req = urllib.request.Request(URL, headers={"User-Agent": "VEGA-reader-coverage/1.0 (https://github.com/andrewreynolds421-ui/Human-Brain; research word counts)"})   # Wikimedia refuses the default Python agent
+    with urllib.request.urlopen(req) as r:
         dec, buf, intext, page = bz2.BZ2Decompressor(), "", False, []
         while True:
             chunk = r.read(1 << 20)
