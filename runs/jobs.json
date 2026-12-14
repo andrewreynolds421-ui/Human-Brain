@@ -1,12 +1,12 @@
 [
  {
-  "name": "v119_grow_vocab_s0",
-  "script": "grow_vocab.py",
-  "flags": "--new 5000 --per_word 48 --names 50000 --relearn 200 --epochs 4",
+  "name": "w120_world_qk",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
   "seed": 0,
-  "questions": 0,
-  "env": "VOCAB=$GITHUB_WORKSPACE/synthetic-connectome/data/reader_vocab_s0.txt",
-  "batch": "119-2026-12-14",
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 WORLD=big QKINDS=more DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 INIT_PT=$GITHUB_WORKSPACE/runs/d118_dialog_day_960k/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_d118_dialog_day_s0.pt EV_TAG=w120_world_qk_",
+  "batch": "120-2026-12-14",
   "round": 1
  }
 ]

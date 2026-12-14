@@ -139,6 +139,7 @@ LIFE_SHARE = float(os.environ.get("LIFE_SHARE", 0))   # > 0: with LIFE_MIX, this
 DAY_RECALL = bool(int(os.environ.get("DAY_RECALL", 0)))  # Stage 119: the day head's reading steers recall - every thought favours the latest sentence at or
                                                       # before the asked-for day (learned gains, start at 0: a warm start recalls exactly as before)
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
+QK_AGE = os.environ.get("QKINDS") == "more" and os.environ.get("AGE_READ", "1") != "0"   # Stage 120 (scripts/qkinds.py, "when did ..."): the recalled events' day stamps reach the answer
 # Stage 117: optional extra depth on the memory side (all 0 = off: earlier stages reproduce exactly). Every new layer is residual, x + g f(x),
 # with its gain g at zero, so a warm-started network answers exactly as before until training moves it.
 DEEP_KEY = int(os.environ.get("DEEP_KEY", 0))     # k layers on each word's stored key (EC -> DG). Still a function of the word alone, so Stage 116's
@@ -297,6 +298,7 @@ def build(M, seed):
                 if k: setattr(s, nm, nn.ModuleList([Deep(din, dh, dout) for _ in range(k)]))     # Stage 117 (created last: all else starts as before)
             if DAY_RECALL:                                                                         # Stage 119 (created last, zeros, no random draws: all else starts as before)
                 s.day_rw = nn.Parameter(torch.zeros(2, P)); s.day_rb = nn.Parameter(torch.full((2,), float(os.environ.get("DAY_RECALL_B0", 0))))   # DAY_RECALL_B0: start both gains here (0 = answers exactly as before)   # gains: [shut out younger than asked, prefer the closest older]
+            if QK_AGE and DAYSTAMP: s.age_read = nn.Linear(30 * HOPS, E); nn.init.zeros_(s.age_read.weight); nn.init.zeros_(s.age_read.bias)   # Stage 120 (created last, zeros: a warm start answers as before)
 
         def day_order(s, age, smask):
             """Stage 119: a sentence's age with its place in its day: age + 0.5 * (share of its day still to come), so the day's last
@@ -516,6 +518,7 @@ def build(M, seed):
             recalled = list(outs)
             if ENTITIES: outs = outs + [s.en_e(ue)]
             z = sum(w[:, k:k + 1] * outs[k] for k in range(len(outs))) + w[:, len(outs):] * mlp(s, "dec", torch.cat([st, q] + recalled + counts + [rs[0].norm(dim=-1, keepdim=True)] + spf, -1))
+            if QK_AGE and DAYSTAMP and age is not None: oh_ = torch.nn.functional.one_hot(age.long().clamp(0, 29), 30).float() * smask[..., None]; z = z + s.age_read(torch.cat([torch.bmm(a_[:, None], oh_)[:, 0] for a_ in atts], -1))   # Stage 120: days ago of what each thought recalled
             if SPEAK: s.ctx = torch.cat([st, z, q], -1); s.heard = (qe, lm)
             s.heard_all = (qe, lm)
             if KNOW: s.know_logit = s.know(torch.cat([torch.stack(kf, -1) / 10, torch.tanh(s.know_q(q))], -1))[:, 0]                                            # what the speech network starts from
@@ -773,6 +776,7 @@ def main():
 
         if os.environ.get("DIALOG"):                                                            # Stage 118: practice conversations about each life (scripts/dialog.py)
             import dialog as DLG; tasks, allc = DLG.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)
+        if os.environ.get("QKINDS"): import qkinds as QK; tasks, allc = QK.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 120: kinds 51-57
         if os.environ.get("HAYSTACK"):                                                          # Stage 112 test: BABILong-style - each test story hidden among unrelated book sentences
             HN = int(os.environ["HAYSTACK"]); hr = np.random.default_rng(1212); noise = noise_pool(1)
             for t_ in [t for t in tasks if t < 31]: tasks[t_]["test"] = [pad_story(it, HN, hr, noise) for it in tasks[t_]["test"]]   # (Stage 118: not the lives)

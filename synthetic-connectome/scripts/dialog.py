@@ -46,6 +46,7 @@ N_CONV = int(os.environ.get("DIALOG_CONVS", 6))            # conversations about
 N_CHAT = int(os.environ.get("DIALOG_CHATS", 2))            # fresh chats per life seed (nothing before them)
 PEOPLE, OBJECTS, PLACES, PETS, PET_NAMES = life.PEOPLE, life.OBJECTS, life.PLACES, life.PETS, life.PET_NAMES
 FEMALE = {"mary", "anna", "emma", "jane", "sarah", "alice"}
+if life.BIG: FEMALE = set(life.FEMALE_BIG)                                 # Stage 120 (WORLD=big): the bigger cast
 MALE = set(PEOPLE) - FEMALE
 MOVES, TAKES, DROPS = [m.split() for m in life.W.MOVE], [m.split() for m in life.W.TAKE], [m.split() for m in life.W.DROP]
 COUNT = ["none", "one", "two", "three", "four", "five"]
@@ -56,6 +57,7 @@ NOTED = ["i", "will", "remember", "that"]
 PRON = {"she": FEMALE, "he": MALE, "it": set(OBJECTS)}
 NOT_READ = {"max", "rex"}                                  # life.py pet names the reader never learned (read as <unk>): no turn says them
 POSS = {"she": "her", "he": "his"}
+BIG_VERBS = {"ate", "cooked", "washed", "bought", "read", "broke", "fixed", "lost", "found"}   # Stage 120: "emma ate the apple" (+ "played with the")
 
 
 class World:
@@ -63,6 +65,7 @@ class World:
 
     def __init__(s):
         s.ploc, s.oloc, s.hold, s.home, s.pets, s.gives, s.corr = {}, {}, {}, {}, {}, [], set()
+        s.colour, s.size, s.kept, s.broken, s.acts, s.moves, s.gets = {}, {}, {}, {}, [], [], []   # Stage 120 (scripts/qkinds.py): read only there
 
     def hear(s, w, i):
         w = list(w)
@@ -71,14 +74,18 @@ class World:
         if n == 5 and p in PEOPLE and w[1] in ("was", "is") and w[2:4] == ["in", "the"] and w[4] in PLACES: s.move(p, w[4], i)
         elif n == 6 and p == "the" and w[1] in OBJECTS and w[2] in ("was", "is") and w[3:5] == ["in", "the"] and w[5] in PLACES:
             s.oloc[w[1]] = (w[5], [i]); s.hold[w[1]] = (None, [i])
-        elif p in PEOPLE and w[-1] in PLACES and w[1:-1] in MOVES: s.move(p, w[-1], i)
+        elif p in PEOPLE and w[-1] in PLACES and w[1:-1] in MOVES:
+            s.acts.append((p, i, w)); s.moves.append((p, w[-1], i)); s.move(p, w[-1], i)
         elif p in PEOPLE and w[-1] in OBJECTS and w[1:-1] in TAKES:
+            s.acts.append((p, i, w)); s.got(p, w[-1], i)
             s.hold[w[-1]] = (p, [i])
             if p in s.ploc: s.oloc[w[-1]] = (s.ploc[p][0], [i])
         elif p in PEOPLE and w[-1] in OBJECTS and w[1:-1] in DROPS:
+            s.acts.append((p, i, w))
             s.hold[w[-1]] = (None, [i])
             if p in s.ploc: s.oloc[w[-1]] = (s.ploc[p][0], [i])
         elif n == 6 and w[1:3] == ["gave", "the"] and w[4] == "to":
+            s.acts.append((p, i, w)); s.got(w[5], w[3], i)
             s.hold[w[3]] = (w[5], [i]); s.gives.append((p, w[3], w[5], i))
             if w[3] in s.oloc: s.oloc[w[3]] = (s.oloc[w[3]][0], [i])
         elif n == 6 and w[1:3] == ["has", "a"] and w[4] == "called": s.pets.setdefault(p, {})[w[3]] = (w[5], [i])
@@ -87,7 +94,31 @@ class World:
             s.hold[w[3]] = (p, [i])
             if p in s.ploc: s.oloc[w[3]] = (s.ploc[p][0], [i] + s.ploc[p][1])          # where it is: where she is (two steps)
             else: s.oloc.pop(w[3], None)
+        elif s.hear_big(w, i): pass                                                   # Stage 120 (WORLD=big): the bigger world's sentences
         else: raise ValueError("not a statement VEGA's world knows: " + " ".join(w))
+
+    def got(s, p, o, i):
+        """Stage 120: p came to have o (took, was given, found, bought) at sentence i, where p was then (if known)"""
+        if p in s.ploc: s.gets.append((p, o, i, s.ploc[p][0], list(s.ploc[p][1])))
+
+    def hear_big(s, w, i):
+        """Stage 120: the sentences only WORLD=big says (colours, sizes, where things are kept, the new actions)"""
+        p, n = w[0], len(w)
+        if n == 4 and p == "the" and w[1] in OBJECTS and w[2] == "is" and w[3] in life.COLOURS: s.colour[w[1]] = (w[3], [i])
+        elif n == 4 and p == "the" and w[1] in OBJECTS and w[2] == "is" and w[3] in life.SIZES: s.size[w[1]] = (w[3], [i])
+        elif n == 7 and p == "the" and w[1] in OBJECTS and w[2:6] == ["is", "kept", "in", "the"] and w[6] in PLACES: s.kept[w[1]] = (w[6], [i])
+        elif n == 5 and p in PEOPLE and w[1:4] == ["played", "with", "the"] and w[4] in OBJECTS: s.acts.append((p, i, w))
+        elif n == 4 and p in PEOPLE and w[1] in BIG_VERBS and w[2] == "the" and w[3] in OBJECTS:
+            o = w[3]; s.acts.append((p, i, w))
+            if w[1] == "broke": s.broken[o] = (True, [i])
+            elif w[1] == "fixed": s.broken[o] = (False, [i])
+            elif w[1] in ("ate", "lost"): s.hold.pop(o, None); s.oloc.pop(o, None)         # nowhere anyone knows
+            elif w[1] in ("found", "bought"):                                          # p has it, where p is
+                s.got(p, o, i); s.hold[o] = (p, [i])
+                if p in s.ploc: s.oloc[o] = (s.ploc[p][0], [i])
+                else: s.oloc.pop(o, None)
+        else: return False
+        return True
 
     def move(s, p, x, i):
         s.ploc[p] = (x, [i])
@@ -290,6 +321,7 @@ class Conv:
         for j in range(len(S) - 1, -1, -1):
             w = S[j]
             if w and w[0] == p and (w[1:3] == ["gave", "the"] or (w[-1] in OBJECTS and w[1:-1] in DROPS)): return [j]
+            if life.BIG and w and w[0] == p and len(w) == 4 and w[1] in ("ate", "lost") and w[3] in OBJECTS: return [j]   # Stage 120
         return None
 
     # -- small talk and statements ---------------------------------------------------------------------
@@ -422,6 +454,7 @@ def correct(c):
 def chat_fact(c):
     """a fact told in a fresh chat, true in the world told so far"""
     r, W = c.rng, c.W; cast, things = c.cast, c.things
+    if life.BIG and r.random() < 0.35: return big_fact(c)                        # Stage 120 (WORLD=big): the bigger world's facts too
     for _ in range(20):
         u = r.random(); p = str(r.choice(cast))
         if u < 0.3:
@@ -443,6 +476,18 @@ def chat_fact(c):
         k = str(r.choice(PETS))
         if k not in W.pets.get(p, {}): return [p, "has", "a", k, "called", str(r.choice([n for n in PET_NAMES if n not in NOT_READ]))]
     return [str(r.choice(cast))] + MOVES[0] + [str(r.choice(PLACES))]
+
+
+def big_fact(c):
+    """Stage 120 (WORLD=big): a colour, a size, where a thing is kept, or one of the new actions, about this chat's things"""
+    r = c.rng; o = str(r.choice(c.things)); p = str(r.choice(c.cast)); k = life.KIND_OF[o]; u = r.random()
+    if u < 0.2 and k != "food": return ["the", o, "is", str(r.choice(life.COLOURS))]
+    if u < 0.3 and k != "food": return ["the", o, "is", str(r.choice(life.SIZES))]
+    if u < 0.45: return ["the", o, "is", "kept", "in", "the", str(r.choice(life.KEPT_IN[k]))]
+    verbs = dict(food=["ate", "cooked", "bought"], kitchen=["washed"], clothes=["washed", "lost", "found"], toy=["played", "lost", "found"],
+                 tool=["lost", "found"], thing=["lost", "found"])[k] + (["read"] if o in ("book", "letter") else []) + (["broke", "fixed"] if o in life.BREAKABLE else [])
+    v = str(r.choice(verbs))
+    return [p, "played", "with", "the", o] if v == "played" else [p, v, "the", o]
 
 
 def life_sentences(L):

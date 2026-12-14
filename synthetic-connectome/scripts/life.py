@@ -126,6 +126,159 @@ def live(seed=0, days=30, episodes=5, questions_per_day=12, facts_per_day=0.6):
     return dict(seed=seed, days=days, episodes=life, questions=qs, answers=answers)
 
 
+# == Stage 120: a bigger world (env WORLD=big). Off by default: nothing above changes, and every life is byte-identical. ==
+# More people, pets, places (rooms, outside, shops) and things in natural kinds; new everyday actions; colours, sizes and
+# where each thing is kept, each said once. Every word is in the reader's list (scripts/qkinds.py --samples checks it).
+WORLD = os.environ.get("WORLD", "")
+if WORLD not in ("", "big"): raise ValueError(f"WORLD must be big or unset, not {WORLD!r}")
+BIG = WORLD == "big"
+FEMALE_BIG = ["mary", "anna", "emma", "jane", "sarah", "alice", "lucy", "kate", "grace", "susan", "amy", "ellen", "ruth", "polly", "nancy", "martha"]
+MALE_BIG = ["john", "tom", "james", "george", "henry", "paul", "peter", "david", "fred", "sam", "harry", "joe", "ben", "walter", "arthur", "ned"]
+PEOPLE_BIG = PEOPLE + [p for p in FEMALE_BIG + MALE_BIG if p not in PEOPLE]
+THINGS_BY_KIND = dict(                                               # the old ten keep their places at the front of the list
+    kitchen=["cup", "plate", "bowl", "spoon", "knife", "pan", "kettle", "jug"],
+    tool=["hammer", "spade", "rope", "brush", "ladder", "bucket"],
+    toy=["ball", "doll", "kite", "drum", "puzzle", "whistle", "boat", "teddy"],
+    clothes=["hat", "coat", "scarf", "dress", "shirt", "jacket", "boot", "cap"],
+    food=["apple", "bread", "cake", "egg", "pie", "cheese", "pear", "sausage", "potato", "plum"],
+    thing=["key", "book", "box", "bell", "letter", "umbrella", "pencil", "bag", "lamp"])
+KIND_OF = {o: k for k, os_ in THINGS_BY_KIND.items() for o in os_}
+BREAKABLE = set(THINGS_BY_KIND["kitchen"] + THINGS_BY_KIND["toy"] + THINGS_BY_KIND["tool"]) | {"box", "bell", "umbrella", "pencil", "lamp"}
+OBJECTS_BIG = OBJECTS + [o for os_ in THINGS_BY_KIND.values() for o in os_ if o not in OBJECTS]
+ROOMS = ["kitchen", "hall", "bedroom", "office", "bathroom", "cellar", "attic", "study", "nursery", "pantry"]
+OUTSIDE = ["garden", "barn", "yard", "school", "park", "field", "shed", "church"]
+SHOPS = ["shop", "market"]                                           # where food is bought
+PLACES_BIG = PLACES + [x for x in ROOMS + OUTSIDE + SHOPS if x not in PLACES]
+PETS_BIG = PETS + ["rabbit", "pony", "fish", "mouse", "duck", "goat"]
+PET_NAMES_BIG = [n for n in PET_NAMES if n not in ("max", "rex")] + [   # (max and rex: not in the reader's list)
+    "patch", "lucky", "sandy", "snowy", "tiger", "toby", "rusty", "honey", "jasper", "fido", "nell", "dusty", "whiskers", "ruby", "prince",
+    "duke", "sammy", "sooty", "fluffy", "coco"]
+COLOURS = ["red", "blue", "green", "yellow", "white", "black", "brown", "pink"]
+SIZES = ["big", "small"]
+KEPT_IN = dict(kitchen=["kitchen", "pantry"], tool=["shed", "cellar", "barn"], toy=["nursery", "bedroom"], clothes=["bedroom", "hall"],
+               food=["kitchen", "pantry", "cellar"], thing=["hall", "study", "office"])   # where a thing of each kind may be kept (one per life)
+ACT_W = dict(take=.16, drop=.12, give=.10, eat=.07, cook=.12, wash=.07, read=.07, play=.08, break_=.05, fix=.06, lose=.03, find=.06, buy=.35)   # weights among what can be done
+ACT_VERB = dict(eat="ate", cook="cooked", wash="washed", read="read", break_="broke", fix="fixed", lose="lost", find="found", buy="bought")
+DID = {"went", "walked", "ran", "picked", "took", "put", "dropped", "gave", "ate", "cooked", "washed", "read", "played", "broke", "fixed",
+       "lost", "found", "bought"}                                    # the first word after the name in every action sentence
+
+
+def live_big(seed=0, days=30, episodes=5, questions_per_day=12, facts_per_day=0.6, props_per_episode=0.4):
+    """WORLD=big: as live(), in the bigger world. Things can also be eaten (gone until one is bought again in a shop), cooked,
+    washed, read, played with, broken and fixed, lost (nobody knows where) and found; each thing's colour, size and the room it
+    is kept in are said once, at some point in the life. The five question kinds are asked as before (never about a thing
+    that is gone or lost)."""
+    days = int(os.environ.get("WORLD_DAYS", days))                     # (smoke tests: shorter lives)
+    rng = np.random.default_rng(seed)
+    P_, O_, X_ = PEOPLE_BIG, OBJECTS_BIG, PLACES_BIG
+    kept = {o: str(rng.choice(KEPT_IN[KIND_OF[o]])) for o in O_}
+    where = {p: str(rng.choice(X_)) for p in P_}
+    obj = {o: [kept[o] if rng.random() < 0.5 else str(rng.choice(X_)), None] for o in O_}   # place (None: gone or lost), holder
+    obj_src = {o: None for o in O_}
+    gone, lost, broken = set(), set(), set()
+    props = [("colour", o) for o in O_ if KIND_OF[o] != "food"] + [("size", o) for o in O_ if KIND_OF[o] != "food"] + [("kept", o) for o in O_]
+    props = [props[i] for i in rng.permutation(len(props))]
+    colour = {o: str(rng.choice(COLOURS)) for o in O_}; size = {o: str(rng.choice(SIZES)) for o in O_}
+    home, home_src, home_old = {}, {}, {}
+    pets = {}
+    untold_pets = [(p, k) for p in P_ for k in PETS_BIG]; rng.shuffle(untold_pets)
+    names_left = list(rng.permutation(PET_NAMES_BIG))
+    snapshot = {}
+    life, qs = [], []
+    intro = [[p, "was", "in", "the", where[p]] for p in P_] + [["the", o, "was", "in", "the", obj[o][0]] for o in O_]
+    life.append(dict(day=0, episode=-1, place=None, sents=intro))
+    for i, o in enumerate(O_): obj_src[o] = (0, -1, len(P_) + i)
+    for d in range(days):
+        for e in range(episodes):
+            here = str(rng.choice(X_)); cast = list(rng.choice(P_, int(rng.integers(2, 4)), replace=False))
+            S = []
+
+            def say(words):
+                S.append(words); return (d, e, len(S) - 1)
+
+            for p in cast:
+                if where[p] != here:
+                    for o in O_:
+                        if obj[o][1] == p: obj[o][0] = here; obj_src[o] = None
+                    where[p] = here; src = say([p] + str(rng.choice(W.MOVE)).split() + [here])
+                    for o in O_:
+                        if obj[o][1] == p: obj_src[o] = src
+            for _ in range(int(rng.integers(1, 4))):                           # each try picks among the actions someone here can do
+                p = str(rng.choice(cast))
+                loose = [o for o in O_ if obj[o][1] is None and obj[o][0] == here]; mine = [o for o in O_ if obj[o][1] == p]
+                near = mine + loose; others = [q for q in cast if q != p]
+                fit = dict(take=loose, drop=mine, give=mine if others else [], eat=[o for o in near if KIND_OF[o] == "food"],
+                           cook=[o for o in near if KIND_OF[o] == "food"] if here == "kitchen" else [],
+                           wash=[o for o in near if KIND_OF[o] in ("kitchen", "clothes")], read=[o for o in near if o in ("book", "letter")],
+                           play=[o for o in near if KIND_OF[o] == "toy"], break_=[o for o in near if o in BREAKABLE and o not in broken],
+                           fix=[o for o in near if o in broken], lose=[o for o in mine if KIND_OF[o] != "food"], find=sorted(lost),
+                           buy=sorted(gone) if here in SHOPS else [])
+                names = [k for k in ACT_W if fit[k]]
+                if not names: continue
+                pw = np.array([ACT_W[k] for k in names]); k = names[int(rng.choice(len(names), p=pw / pw.sum()))]; o = str(rng.choice(fit[k]))
+                if k == "take": obj[o][1] = p; obj_src[o] = say([p] + str(rng.choice(W.TAKE)).split() + [o])
+                elif k == "drop": obj[o][1] = None; obj[o][0] = here; obj_src[o] = say([p] + str(rng.choice(W.DROP)).split() + [o])
+                elif k == "give": q = str(rng.choice(others)); obj[o][1] = q; obj_src[o] = say([p, "gave", "the", o, "to", q])
+                elif k == "play": say([p, "played", "with", "the", o])
+                else:
+                    src = say([p, ACT_VERB[k], "the", o])
+                    if k == "break_": broken.add(o)
+                    elif k == "fix": broken.discard(o)
+                    elif k in ("eat", "lose"):                                 # gone (eaten) or lost: nowhere anyone knows
+                        obj[o] = [None, None]; obj_src[o] = src; (gone if k == "eat" else lost).add(o)
+                    elif k in ("find", "buy"):                                 # p has it, here
+                        obj[o] = [here, p]; obj_src[o] = src; gone.discard(o); lost.discard(o)
+            if rng.random() < facts_per_day / episodes * 3 and untold_pets and names_left:
+                p, kind = untold_pets.pop(); nm = str(names_left.pop()); names_left.insert(0, nm)
+                if p not in pets:
+                    pets[p] = (kind, nm, say([p, "has", "a", kind, "called", nm]))
+            if rng.random() < facts_per_day / episodes * 2:
+                p = str(rng.choice(P_)); new = str(rng.choice([x for x in X_ if x != home.get(p)]))
+                if p in home: home_old.setdefault(p, []).append(home[p]); home_src[p] = say([p, "now", "lives", "in", "the", new])
+                else: home_src[p] = say([p, "lives", "in", "the", new])
+                home[p] = new
+            if props and rng.random() < props_per_episode:                    # a colour, a size or where a thing is kept, said once
+                kd, o = props.pop()
+                say(["the", o, "is", colour[o]] if kd == "colour" else ["the", o, "is", size[o]] if kd == "size" else ["the", o, "is", "kept", "in", "the", kept[o]])
+            if S: life.append(dict(day=d, episode=e, place=here, sents=S))
+        snapshot[d] = {o: (obj[o][0], obj_src[o]) for o in O_}
+
+        def add(kind, q, ans, src, extra=None):
+            if src is None: return
+            it = dict(day=d, kind=kind, q=q, ans=(ans,), supp=[list(src)], delay=d - src[0])
+            if extra: it.update(extra)
+            qs.append(it)
+
+        here_now = [o for o in O_ if snapshot[d][o][0] is not None]
+        for _ in range(questions_per_day):
+            r = rng.random()
+            if r < 0.25:
+                o = str(rng.choice(here_now)); pl, src = snapshot[d][o]
+                add("now", ["where", "is", "the", o, "now"], pl, src)
+            elif r < 0.55 and d > 0:
+                k = int(rng.integers(1, d + 1)); o = str(rng.choice(O_)); pl, src = snapshot[d - k][o]
+                if pl is not None and pl != snapshot[d][o][0]:
+                    add("long_ago", ["where", "was", "the", o] + ago(k), pl, src, dict(days_back=k))
+            elif r < 0.75 and pets:
+                p = str(rng.choice(list(pets))); kind, nm, src = pets[p]
+                add("told_once", ["what", "is", p, "s", kind, "called"], nm, src)
+            elif r < 0.9 and home_old:
+                p = str(rng.choice(list(home_old)))
+                add("changed", ["where", "does", p, "live"], home[p], home_src[p], dict(old=home_old[p]))
+            else:
+                p = str(rng.choice(P_)); kinds = [k for k in PETS_BIG if pets.get(p, (None,))[0] != k]
+                kind = str(rng.choice(kinds))
+                qs.append(dict(day=d, kind="never", q=["what", "is", p, "s", kind, "called"], ans=(UNKNOWN,), supp=[], delay=None))
+    answers = sorted({a for it in qs for a in it["ans"]} | set(X_) | set(PET_NAMES_BIG) | {UNKNOWN})
+    for it in qs: it["y"] = answers.index(it["ans"][0])
+    return dict(seed=seed, days=days, episodes=life, questions=qs, answers=answers, world="big")
+
+
+if BIG:                                                              # the switch: every user of life.py now sees the bigger world
+    PEOPLE, OBJECTS, PLACES, PETS, PET_NAMES = PEOPLE_BIG, OBJECTS_BIG, PLACES_BIG, PETS_BIG, PET_NAMES_BIG
+    live = live_big                                                  # noqa: F811
+
+
 def stats(L):
     from collections import Counter
     n_s = sum(len(e["sents"]) for e in L["episodes"])
