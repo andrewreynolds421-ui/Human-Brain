@@ -1192,6 +1192,24 @@ def main():
                     for k0 in range(0, len(its), 32): lg_, _ = net(*batch(its[k0:k0 + 32])); L_.append(lg_.numpy().astype(np.float32))
                     dump[str(t_)] = np.concatenate(L_); dump["id_" + str(t_)] = item_ids(its); y_ = np.array([i["y"] for i in its]); print("teacher answers, task", t_, len(its), "stories, right:", float((dump[str(t_)].argmax(1) == y_).mean()), flush=True)   # (Stage 118: + id_: which stories)
             np.savez_compressed(os.environ["DUMP_TEACH"], cands=np.array([" ".join(c) for c in allc]), **dump); raise SystemExit
+        if os.environ.get("HYBRID_DUMP"):                                                      # Stage 122: what the fast networks know about each question, for the spiking cortex to act on
+            net.eval(); hd = {}                                                                  # per item: answer probabilities' top, margin, spread; the know head; right or wrong; never told
+            with torch.no_grad():
+                for part in ("train", "test"):
+                    F, R, U, K = [], [], [], []
+                    for t_ in [int(x) for x in os.environ.get("HYB_TASKS", "1,2,3,4,5").split(",")]:
+                        if t_ not in tasks: continue
+                        its = tasks[t_][part][:int(os.environ.get("HYB_N", 400))]
+                        for k0 in range(0, len(its), 32):
+                            ch = its[k0:k0 + 32]; lg_, _ = net(*batch(ch)); p_ = torch.softmax(lg_, -1); top = p_.topk(2, -1).values
+                            ent = -(p_ * p_.clamp_min(1e-9).log()).sum(-1) / np.log(p_.shape[-1])
+                            kn = torch.sigmoid(net.know_logit) if KNOW else torch.ones(len(ch))
+                            F.append(torch.stack([top[:, 0], top[:, 0] - top[:, 1], ent, kn], 1).numpy())
+                            y_ = torch.tensor([i["y"] for i in ch]); R.append((lg_.argmax(-1) == y_).numpy())
+                            U.append(np.array([1 if i["ans"] == ("unknown",) else 0 for i in ch])); K.append(np.full(len(ch), t_))
+                    hd[part + "_x"] = np.concatenate(F).astype(np.float32); hd[part + "_right"] = np.concatenate(R); hd[part + "_never"] = np.concatenate(U); hd[part + "_kind"] = np.concatenate(K)
+                    print("hybrid dump", part, len(hd[part + "_x"]), "items, fast networks right:", float(hd[part + "_right"].mean()), "never told:", float(hd[part + "_never"].mean()), flush=True)
+            np.savez_compressed(os.environ["HYBRID_DUMP"], **hd); raise SystemExit
         if os.environ.get("THINK_EVAL"):                                                       # Stage 109: think until sure, up to HOPS thoughts (Stage 110: up to THINK_MAX)
             net.eval(); res = {}; ths = [0.9, 0.99]; NM = max(HOPS, THINK_MAX)
             ET = [int(x) for x in os.environ["EVAL_TASKS"].split(",")] if os.environ.get("EVAL_TASKS") else T   # Stage 111: quick checks test these tasks only
