@@ -1,0 +1,55 @@
+built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
+not carried over (size changed): []
+_IncompatibleKeys(missing_keys=['persp_kw', 'persp_kb', 'persp_g', 'persp_wq.weight', 'persp_wq.bias', 'persp_wr.weight_ih_l0', 'persp_wr.weight_hh_l0', 'persp_wr.bias_ih_l0', 'persp_wr.bias_hh_l0', 'persp_wr.weight_ih_l0_reverse', 'persp_wr.weight_hh_l0_reverse', 'persp_wr.bias_ih_l0_reverse', 'persp_wr.bias_hh_l0_reverse', 'persp_wo.weight', 'persp_wo.bias'], unexpected_keys=[])
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/s115_tomi_names_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s115n_s0.pt
+/home/claude/synthetic-connectome/scripts/hippo_events.py:1130: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:249.)
+  if ix: loss = loss + ((net.space["delta"][ix] - torch.tensor([np.sum([MOVES[w] for w in items[i]["ans"]], 0) for i in ix], dtype=torch.float32)) ** 2).sum(-1).mean()
+{'questions': 16000, 'minutes': 2.5, 'loss': 2.115}
+{'questions': 32000, 'minutes': 5.0, 'loss': 2.087}
+{'questions': 48000, 'minutes': 7.6, 'loss': 2.023}
+{'questions': 64000, 'minutes': 10.0, 'loss': 0.68}
+task weights [0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045] errors [0.0, 0.0, 0.03, 0.02, 0.0, 0.0, 0.08, 0.0, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.02, 0.0, 0.05, 0.16]
+{'questions': 80000, 'minutes': 12.7, 'loss': 3.614}
+{'questions': 96000, 'minutes': 15.4, 'loss': 0.721}
+{'questions': 112000, 'minutes': 17.9, 'loss': 0.14}
+{'questions': 128000, 'minutes': 20.5, 'loss': 0.184}
+task weights [0.035, 0.035, 0.055, 0.045, 0.035, 0.035, 0.084, 0.035, 0.045, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.045, 0.035, 0.065, 0.133] errors [0.0, 0.0, 0.03, 0.0, 0.0, 0.0, 0.06, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.03, 0.0, 0.0, 0.0, 0.09, 0.05, 0.0, 0.03, 0.09]
+{'questions': 144000, 'minutes': 23.1, 'loss': 0.001}
+{'questions': 160000, 'minutes': 25.7, 'loss': 0.002}
+{'questions': 176000, 'minutes': 28.3, 'loss': 0.49}
+{'questions': 192000, 'minutes': 30.8, 'loss': 0.0}
+task weights [0.035, 0.035, 0.054, 0.035, 0.035, 0.035, 0.072, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.054, 0.035, 0.035, 0.035, 0.091, 0.063, 0.035, 0.054, 0.091] errors [0.0, 0.0, 0.02, 0.0, 0.0, 0.0, 0.06, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.02, 0.0, 0.02, 0.02, 0.08, 0.05, 0.0, 0.02, 0.08]
+{'questions': 208000, 'minutes': 33.4, 'loss': 0.357}
+{'questions': 224000, 'minutes': 35.9, 'loss': 0.458}
+{'questions': 240000, 'minutes': 38.5, 'loss': 2.077}
+qa1_single-supporting-fact 1.0 [0.999]
+qa2_two-supporting-facts 0.992 [0.999, 0.986]
+qa3_three-supporting-facts 0.979 [0.998, 0.991, 0.972]
+qa4_two-arg-relations 1.0 [0.999]
+qa5_three-arg-relations 0.993 [0.995]
+qa6_yes-no-questions 0.997 [1.0]
+qa7_counting 0.964 [0.997, 0.993, 0.95, 0.91, 1.0]
+qa8_lists-sets 0.955 [1.0, 0.962, 0.848, 0.793, 0.737]
+qa9_simple-negation 0.997 [1.0]
+qa10_indefinite-knowledge 0.996 [0.997]
+qa11_basic-coreference 0.999 [1.0, 0.997]
+qa12_conjunction 0.999 [1.0]
+qa13_compound-coreference 1.0 [1.0, 1.0]
+qa14_time-reasoning 1.0 [1.0, 0.998]
+qa15_basic-deduction 1.0 [1.0, 1.0]
+qa16_basic-induction 1.0 [1.0, 0.998, 0.998]
+qa17_positional-reasoning 0.932 [1.0, 1.0]
+qa18_size-reasoning 0.98 [0.707, 0.893]
+qa19_path-finding 0.974 [0.791, 0.981]
+qa20_agents-motivations 0.999 [1.0]
+qa21_nested-containers 0.9183 [1.0, 1.0, 0.995, 0.978, 0.995]
+qa22_tomi 0.8994 None
+speech: {}
+examples: {}
+{'passages': {'1': 0.318, '2': 0.2705, '3': 0.2367, '4': 0.26, '5': 0.33, '6': 0.2867, '7+': 0.2633}, 'passages_reader': {'1': 0.4215, '2': 0.4139, '3': 0.36, '4': 0.38, '5': 0.28, '6': 0.32, '7+': 0.3133}, 'passages_both': {'1': 0.4253, '2': 0.4139, '3': 0.3633, '4': 0.3767, '5': 0.37, '6': 0.3733, '7+': 0.34}, 'passages_most_frequent': {'1': 0.1762, '2': 0.2869, '3': 0.2967, '4': 0.2833, '5': 0.2367, '6': 0.3233, '7+': 0.2733}}
+tomi {'group: first order, false belief': 0.953, 'group: first order, true belief': 0.9743, 'group: memory': 0.984, 'group: reality': 0.995, 'group: second order, false belief': 0.3455, 'group: second order, true belief': 0.8881}
+/home/claude/synthetic-connectome/scripts/hippo_events.py:1432: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  net.eval(); pr = dict(gains=[round(float(x), 3) for x in net.persp_g], fixed=PERSP_FIX or None, source=PERSP_SRC); st_ = {}
+perspective: {'gains': [0.131, 0.026], 'fixed': None, 'source': 'rule', 'other tasks': {'n': 4200, 'kind_right': 1.0, 'gate': 0.0}, 'tomi kind 0': {'n': 1998, 'kind_right': 1.0, 'gate': 0.0}, 'tomi kind 1': {'n': 1998, 'kind_right': 1.0, 'gate': 3.922, 'witness_right': 0.8558}, 'tomi kind 2': {'n': 1998, 'kind_right': 1.0, 'gate': 0.773, 'witness_right': 0.8093}}
+{"seed": 0, "questions": 240000, "tasks": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 0.992, "qa3_three-supporting-facts": 0.979, "qa4_two-arg-relations": 1.0, "qa5_three-arg-relations": 0.993, "qa6_yes-no-questions": 0.997, "qa7_counting": 0.964, "qa8_lists-sets": 0.955, "qa9_simple-negation": 0.997, "qa10_indefinite-knowledge": 0.996, "qa11_basic-coreference": 0.999, "qa12_conjunction": 0.999, "qa13_compound-coreference": 1.0, "qa14_time-reasoning": 1.0, "qa15_basic-deduction": 1.0, "qa16_basic-induction": 1.0, "qa17_positional-reasoning": 0.932, "qa18_size-reasoning": 0.98, "qa19_path-finding": 0.974, "qa20_agents-motivations": 0.999, "qa21_nested-containers": 0.9183, "qa22_tomi": 0.8994}, "step_hits": {"qa1_single-supporting-fact": [0.999], "qa2_two-supporting-facts": [0.999, 0.986], "qa3_three-supporting-facts": [0.998, 0.991, 0.972], "qa4_two-arg-relations": [0.999], "qa5_three-arg-relations": [0.995], "qa6_yes-no-questions": [1.0], "qa7_counting": [0.997, 0.993, 0.95, 0.91, 1.0], "qa8_lists-sets": [1.0, 0.962, 0.848, 0.793, 0.737], "qa9_simple-negation": [1.0], "qa10_indefinite-knowledge": [0.997], "qa11_basic-coreference": [1.0, 0.997], "qa12_conjunction": [1.0], "qa13_compound-coreference": [1.0, 1.0], "qa14_time-reasoning": [1.0, 0.998], "qa15_basic-deduction": [1.0, 1.0], "qa16_basic-induction": [1.0, 0.998, 0.998], "qa17_positional-reasoning": [1.0, 1.0], "qa18_size-reasoning": [0.707, 0.893], "qa19_path-finding": [0.791, 0.981], "qa20_agents-motivations": [1.0], "qa21_nested-containers": [1.0, 1.0, 0.995, 0.978, 0.995]}, "config": {"reader": "stage 73", "sup": 1, "roles": true, "sem": false, "space": true, "space_sup": true, "entities": false, "reward": false, "hindsight": false, "passages": true, "one_answer_list": 92, "hops": 5, "tag": "events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_p120_", "n_params": 2804349}, "speech": {}, "speech_examples": {}, "passed_95": 19, "mean_error": 1.94, "recipe": {"wd": 0.0, "sched": "cos", "drop": 0.0, "mix": true, "prio": true, "fade": 0.0, "aug": 0.0, "val": true, "rel": 0, "daystamp": false, "speak": true, "know": true, "monitor": true, "wm": 4, "think": false, "conclude": false, "seq": true}, "val": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 0.992, "qa3_three-supporting-facts": 0.979, "qa4_two-arg-relations": 0.999, "qa5_three-arg-relations": 0.993, "qa6_yes-no-questions": 1.0, "qa7_counting": 0.951, "qa8_lists-sets": 0.964, "qa9_simple-negation": 0.999, "qa10_indefinite-knowledge": 0.999, "qa11_basic-coreference": 1.0, "qa12_conjunction": 0.998, "qa13_compound-coreference": 1.0, "qa14_time-reasoning": 0.993, "qa15_basic-deduction": 1.0, "qa16_basic-induction": 0.999, "qa17_positional-reasoning": 0.958, "qa18_size-reasoning": 0.966, "qa19_path-finding": 0.98, "qa20_agents-motivations": 1.0, "qa21_nested-containers": 0.993, "qa22_tomi": 0.9316}, "val_mean_error": 1.39, "train_sample": {"qa1_single-supporting-fact": 1
