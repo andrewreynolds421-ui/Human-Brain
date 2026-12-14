@@ -146,6 +146,12 @@ DEEP_KEY = int(os.environ.get("DEEP_KEY", 0))     # k layers on each word's stor
                                                   # once-per-distinct-word coding holds; cues and candidates pass the same layers (one key space)
 DEEP_CUE = int(os.environ.get("DEEP_CUE", 0))     # k layers on what each thought looks for: the cue, reshaped by the prefrontal state
 DEEP_TIME = int(os.environ.get("DEEP_TIME", 0))   # k hidden layers under the time heads (recency, before / after, day stamp), reading the state and the question
+# Stage 120: answers copied from memory (both off by default: earlier stages reproduce exactly)
+COPY = bool(int(os.environ.get("COPY", 0)))           # the answer may be any stored word: a pointer over the memory's word positions, mixed with the answer
+                                                      # list by a learned gate (shut at the start: a warm start answers as before); speech gets a copy switch
+NOVEL = bool(int(os.environ.get("NOVEL", 0)))         # people and pets get made-up names the reader never read: in training (NOVEL_SHARE of lives / stories) and a test
+NOVEL_SHARE = float(os.environ.get("NOVEL_SHARE", 0.5))
+_CP = [None]                                          # Stage 120: (ids of the stored words, which of them the answer list holds), set by batch(), read by forward
 
 
 # Stage 99 --aug: words that can be swapped for one another without changing what a story means
@@ -217,16 +223,33 @@ def world_item(it, rng=None):
     return dict(sents=split(it["story"], it["ends"]), q=list(map(str, q)), cands=cands, y=y, supp=None)
 
 
-def world_batch(rng, n):
+def world_batch(rng, n, names=None):
     out = []
     while len(out) < n:
-        it = W.question(rng, *W.story(rng, W.NAMES, W.OBJECTS, W.PLACES, int(rng.integers(4, 19))), W.PLACES, ("carried", "who_has", "where_person", "carried")[len(out) % 4])
+        it = W.question(rng, *W.story(rng, names or W.NAMES, W.OBJECTS, W.PLACES, int(rng.integers(4, 19))), W.PLACES, ("carried", "who_has", "where_person", "carried")[len(out) % 4])
         if it: out.append(world_item(it, rng))
     return out
 
 
 def passage_item(it):
     return dict(sents=split(it["story"], it["ends"]), q=it["q"], cands=[tuple(c) for c in it["cands"]], y=it["y"], supp=None, sent=it["sent"], pos=it["pos"])
+
+
+def spell_code(w, n):                                                                        # Stage 120: a word's letter trigrams ("#fl", "flu", ...), each a fixed
+    import zlib                                                                              # random vector (numpy, seeded by the trigram: the numpy port makes the same), summed, unit length
+    t = "#" + w + "#"; v = sum(np.random.default_rng(zlib.crc32(t[i:i + 3].encode())).standard_normal(n) for i in range(len(t) - 2))
+    return (v / (np.linalg.norm(v) + 1e-9)).astype(np.float32)
+
+
+def novel_names(n, part, known):                                                             # Stage 120: made-up names (part 0: training, 1: test - never the same word)
+    import zlib
+    r = np.random.default_rng(120 + part); out = []
+    on, vo = "b bl br d dr f fl fr g gl gr k kl l m n p pl pr qu r s sk sl sn sp st t tr v w z".split(), "a e i o u oo ee ai ou".split()
+    co, end = "b ck d ff g k l m n nk p r sh t x z".split(), ["", "", "le", "et", "o", "y", "in", "ix", "wick", "nut", "ora", "elle"]
+    while len(out) < n:
+        w = "".join(str(r.choice(on)) + str(r.choice(vo)) for _ in range(int(r.integers(1, 3)))) + str(r.choice(co)) + str(r.choice(end))
+        if len(w) >= 4 and w not in known and w not in out and zlib.crc32(w.encode()) % 2 == part: out.append(w)
+    return out
 
 
 def build(M, seed):
@@ -299,6 +322,12 @@ def build(M, seed):
             if DAY_RECALL:                                                                         # Stage 119 (created last, zeros, no random draws: all else starts as before)
                 s.day_rw = nn.Parameter(torch.zeros(2, P)); s.day_rb = nn.Parameter(torch.full((2,), float(os.environ.get("DAY_RECALL_B0", 0))))   # DAY_RECALL_B0: start both gains here (0 = answers exactly as before)   # gains: [shut out younger than asked, prefer the closest older]
             if QK_AGE and DAYSTAMP: s.age_read = nn.Linear(30 * HOPS, E); nn.init.zeros_(s.age_read.weight); nn.init.zeros_(s.age_read.bias)   # Stage 120 (created last, zeros: a warm start answers as before)
+            if COPY:                                                                               # Stage 120 (created last: all else starts as before)
+                s.cp_k = nn.Linear(H + E, D); s.cp_q = nn.Linear(P + E + H, D); s.cp_r = nn.Parameter(torch.ones(3))   # pointer: each stored word in context / what is looked for / priors
+                s.cp_g = nn.Linear(P + H + E + 2, 1); s.cp_sg = nn.Parameter(torch.zeros(1)); s._sc = {}   # the gate (copy or the list); the spelling code's gain
+                if SPEAK: s.sp_cp = nn.Linear(256 + E, 1)                                          # speech: say the answer word here
+                with torch.no_grad():                                                              # gate and switch shut (weights 0, bias -0.8, read x10: -8): the list wins, speech
+                    for m_ in [s.cp_g] + ([s.sp_cp] if SPEAK else []): m_.weight.zero_(); m_.bias.fill_(-0.8)   # as before (x10: they open in hundreds of steps, not thousands)
 
         def day_order(s, age, smask):
             """Stage 119: a sentence's age with its place in its day: age + 0.5 * (share of its day still to come), so the day's last
@@ -323,6 +352,19 @@ def build(M, seed):
                 s._vt = (n, t / (t.norm(dim=-1, keepdim=True) + 1e-6))
             return s._vt[1]
 
+        def spell(s, ids):
+            """Stage 120: a fixed letter-trigram code for the words the reader never learned (its Spell embedding gives them the shared <unk> unit plus
+            their last 1-3 letters only, so "tavrick" = "grumwick"); scaled by a learned gain that starts at 0. Known words: nothing added."""
+            V0 = getattr(M, "V", None); nov = ids >= (V0 or 10 ** 9)
+            if not bool(nov.any()): return 0.0
+            if "scale" not in s._sc:
+                with torch.no_grad(): s._sc["scale"] = float(M.m.e(torch.arange(4, V0)[None])[0].norm(dim=-1).mean())
+            u, inv = torch.unique(ids[nov], return_inverse=True); Eb = M.m.e.base.embedding_dim
+            for i in u.tolist():
+                if i not in s._sc: s._sc[i] = torch.from_numpy(spell_code(M.itos[i], Eb) * s._sc["scale"])
+            out = torch.zeros(*ids.shape, Eb); out[nov] = torch.stack([s._sc[i] for i in u.tolist()])[inv]
+            return s.cp_sg * out
+
         def hear(s, h):
             """attention over the question's words: what was just said to VEGA"""
             qe, lm = s.heard
@@ -332,22 +374,25 @@ def build(M, seed):
         def speech_logits(s, h, ctx, r):
             o = s.sp_out(torch.cat([h, r], -1)); return s.sp_scale * (o / (o.norm(dim=-1, keepdim=True) + 1e-6)) @ s.vocab_table().T
 
-        def speak_loss(s, ctx, ids):
-            """teacher-forced: ids (B, L) = <s> w1 .. wn </s>, 0 = padding"""
+        def speak_loss(s, ctx, ids, fill=None):
+            """teacher-forced: ids (B, L) = <s> w1 .. wn </s>, 0 = padding (Stage 120 fill: the answer word's id, 0 = none - the copy switch is taught to fire where it is said)"""
             T = s.vocab_table(); h = torch.tanh(s.sp_init(ctx)); c = s.sp_c(ctx); loss, n = 0.0, 0; r = s.hear(h)
             for t in range(ids.shape[1] - 1):
                 h = s.sp_cell(torch.cat([T[ids[:, t]], c, r], -1), h); r = s.hear(h)
                 m = ids[:, t + 1] > 0
                 if m.any(): loss = loss + torch.nn.functional.cross_entropy(s.speech_logits(h, ctx, r)[m], ids[m, t + 1], reduction="sum"); n += int(m.sum())
+                if fill is not None and m.any(): loss = loss + torch.nn.functional.binary_cross_entropy_with_logits(10 * s.sp_cp(torch.cat([h, r], -1))[m, 0], ((ids[:, t + 1] == fill) & (fill > 0)).float()[m], reduction="sum")
             return loss / max(1, n)
 
-        def speak(s, ctx, max_len=14):
-            """greedy: the words VEGA says"""
+        def speak(s, ctx, max_len=14, fill=None):
+            """greedy: the words VEGA says (Stage 120 fill: the id of the answer word to say where the copy switch fires, 0 = none)"""
             T = s.vocab_table(); h = torch.tanh(s.sp_init(ctx)); c = s.sp_c(ctx); w = torch.ones(ctx.shape[0], dtype=torch.long); out = []
             done = torch.zeros(ctx.shape[0], dtype=torch.bool); r = s.hear(h)
             for _ in range(max_len):
                 h = s.sp_cell(torch.cat([T[w], c, r], -1), h); r = s.hear(h); lg = s.speech_logits(h, ctx, r); lg[:, :2] = -1e9   # never <pad> or <s>
-                w = lg.argmax(-1); out.append(w); done = done | (w == 2)
+                w = lg.argmax(-1)
+                if fill is not None: w = torch.where((s.sp_cp(torch.cat([h, r], -1))[:, 0] > 0) & (fill > 0), fill, w)   # Stage 120: the switch fires: say the answer word
+                out.append(w); done = done | (w == 2)
                 if done.all(): break
             seqs = []
             for i in range(ctx.shape[0]):
@@ -456,6 +501,7 @@ def build(M, seed):
                     wsc = (torch.bmm(hrole, rqv[:, :, None])[..., 0] if FAST116 else (hrole * rqv[:, None]).sum(-1)) / D ** 0.5
                     w2 = torch.softmax(torch.log(to_words(a) + 1e-9) + wsc + lmask, -1)
                     r2 = torch.bmm(w2[:, None], es)[:, 0] if FAST116 else (w2[..., None] * es).sum(1); extra = [r2]; rr.append(r2)
+                    if COPY: s.cp_w2 = (s.cp_w2 if k else []) + [w2]                                  # Stage 120: each thought's pick over the words, for the pointer
                 if REL == 3:                                                                         # a structured fact: one word per role slot
                     memb = torch.log(to_words(a) + 1e-9) + lmask
                     wsl = torch.softmax(memb[:, None] + torch.einsum("btd,kd->bkt", hrole, s.rel_u) / D ** 0.5, -1)
@@ -568,6 +614,16 @@ def build(M, seed):
                     f += [scs[k].max(-1).values[:, None] for k in range(HOPS)]                       # how cleanly each recall landed
                     fq = q.detach()
                 s.check_logit = s.chk(torch.cat(f + [torch.tanh(s.chk_q(fq))], -1))[:, 0]
+            if COPY:                                                                             # Stage 120: point at one stored word (its place in memory), or answer from the list
+                cwid, cinl = _CP[0]                                                              # (set by batch(); a batch may be thought over more than once)
+                qk = s.cp_q(torch.cat([st, z, q], -1)); Wk = s.cp_k.weight; Hh = hs.shape[-1]          # learned: the word asked for, in its context (= cp_k([hs, es]) . qk, without a words x D tensor)
+                u = (torch.bmm(hs, (qk @ Wk[:, :Hh])[:, :, None]) + torch.bmm(es, (qk @ Wk[:, Hh:])[:, :, None]))[..., 0] / D ** 0.5 + (qk @ s.cp_k.bias)[:, None] / D ** 0.5
+                pri = [sum(to_words(x) for x in atts_all) / len(atts_all)] + ([sum(s.cp_w2) / len(s.cp_w2)] if ROLES else [])   # priors: the recalled events; the role picked
+                cosz = torch.bmm(es, (z / (z.norm(dim=-1, keepdim=True) + 1e-6))[:, :, None])[..., 0] / (es.norm(dim=-1) + 1e-6)
+                u = u + sum(s.cp_r[i] * torch.log(p_ + 1e-4) for i, p_ in enumerate(pri)) + s.cp_r[2] * s.temp * cosz
+                pc = torch.softmax(u.masked_fill(mask == 0, -1e9), -1); pe = torch.bmm(pc[:, None], es)[:, 0]   # (the answer vector's own word, as the list would score it)
+                gl = 10 * s.cp_g(torch.cat([st, q, pe, (pc * cinl).sum(-1, keepdim=True), torch.softmax(lg, -1).max(-1, keepdim=True).values.detach()], -1))[:, 0]
+                s.cp = dict(p=pc, g=torch.sigmoid(gl), wid=cwid)                                 # the gate reads: state, question, the word pointed at, is it on the list, how sure the list is
             return lg, scs_all
 
     def deeper(s, h, q):                                                                         # Stage 117: the prefrontal state after a thought, DEEP_PFC layers deeper (off: h itself)
@@ -651,6 +707,40 @@ def main():
                 cache[c] = sum(e[i] * 0.5 ** i for i in range(len(c)))
             return cache[c]
 
+        cid_cache = {}                                                                        # Stage 120: copying (COPY=1)
+
+        def cand_ids(c):                                                                      # the reader's ids of an answer list's one-word answers
+            if id(c) in cid_cache and cid_cache[id(c)][0] is c: return cid_cache[id(c)][1]
+            v = torch.tensor([M.stoi[x[0]] for x in c if len(x) == 1 and x[0] in M.stoi], dtype=torch.long)
+            if len(c) > 16: cid_cache[id(c)] = (c, v)                                         # (long lists are shared; a world item's four are not)
+            return v
+
+        def tgt(it): return tuple(it["ans"]) if "ans" in it else tuple(it["cands"][it["y"]])   # the right answer, as words
+
+        def copy_pick(lg, its):
+            """the list's best answer, or the stored word the copy head holds more likely (the gate's share times the pointer's mass on it, against
+            the list's share times its best answer's probability): (answers as word tuples, copied?)"""
+            c = net.cp; pf = torch.softmax(lg, -1).max(1); w_ = c["wid"]
+            wm = torch.zeros(len(its), int(w_.max()) + 1).scatter_add(1, w_, c["p"] * (w_ > 0)).max(1)   # the pointer's mass per distinct word
+            cp_ = c["g"] * wm.values > (1 - c["g"]) * pf.values
+            return [(M.itos[int(wm.indices[i])],) if bool(cp_[i]) else tuple(it["cands"][int(pf.indices[i])]) for i, it in enumerate(its)], cp_
+
+        def copy_loss(lg, items):
+            """the list's loss where the list holds the answer; with COPY also the mixture's (list or copy: -log((1-g) p_list + g p_copy)), and
+            the pointer taught to land on the places where the answer word is stored"""
+            y = torch.tensor([i["y"] for i in items]); ok = y >= 0
+            loss = torch.nn.functional.cross_entropy(lg[ok], y[ok]) if bool(ok.any()) else lg.sum() * 0
+            if not COPY: return loss
+            c = net.cp; aw = torch.tensor([M.enc([tgt(i)[0]])[1] if len(tgt(i)) == 1 else -5 for i in items])   # the answer word's id (-5: several words, never copied)
+            at = ((c["wid"] == aw[:, None]) & (c["wid"] > 0)).float(); pcy = (c["p"] * at).sum(1); has = at.sum(1) > 0
+            pfy = torch.softmax(lg, -1).gather(1, y.clamp(min=0)[:, None])[:, 0] * ok
+            if bool((ok | has).any()): loss = loss - torch.log((1 - c["g"]) * pfy + c["g"] * pcy + 1e-9)[ok | has].mean()
+            if bool(has.any()): loss = loss - torch.log(pcy[has] + 1e-9).mean()
+            return loss
+
+        def fill_of(lg, its):                                                                 # the chosen answer word's id for the speech switch (0: an answer of several words)
+            return torch.tensor([M.enc([a_[0]])[1] if len(a_) == 1 else 0 for a_ in copy_pick(lg, its)[0]])
+
         life_read = {}                                                                         # Stage 100: each life read once by the frozen reader
 
         def read_fast(items, spos, ql):
@@ -684,6 +774,7 @@ def main():
                 x, objs, om = M.batch([dict(words=f + it["q"], ends=[int(v) - 1 for v in np.cumsum([len(sn) for sn in it["sents"]])]) for f, it in zip(flat, items)])
                 with torch.no_grad(): o, _ = M.m(x, objs, om); e = M.m.e(x)
                 ids = x
+            if COPY: e = e + net.spell(ids)                                                   # Stage 120: words the reader never learned get their spelling code
             if SEM:
                 sv = torch.zeros(e.shape[0], e.shape[1], D_SEM)
                 for i, (f, it) in enumerate(zip(flat, items)): ws = f + it["q"]; sv[i, 1:1 + len(ws)] = sem(ws)[:e.shape[1] - 1]
@@ -706,6 +797,10 @@ def main():
                 if wid.shape[1] < T: wid = torch.nn.functional.pad(wid, (0, T - wid.shape[1]))
                 _WID[0] = wid * mask.long()
             else: _WID[0] = None
+            if COPY:                                                                          # Stage 120: the stored words' ids (what a copy says), and which the item's list holds
+                cw = ids[:, 1:T + 1]
+                if cw.shape[1] < T: cw = torch.nn.functional.pad(cw, (0, T - cw.shape[1]))
+                cw = cw * mask.long(); _CP[0] = (cw, torch.stack([torch.isin(cw[i], cand_ids(it["cands"])) for i, it in enumerate(items)]).float() * mask)
             if DAYSTAMP:
                 age = torch.zeros(B, S)
                 for i, it in enumerate(items):                                                    # world and passage stories have no days: all ages 0, a constant that recall ignores
@@ -739,6 +834,7 @@ def main():
             with torch.no_grad():
                 for k in range(0, len(items), 32):
                     it = items[k:k + 32]; lg, scs = net(*batch(it)); hit.append(lg.argmax(1).numpy() == np.array([i["y"] for i in it]))
+                    if COPY: hit[-1] = np.array([p_ == tgt(i) for p_, i in zip(copy_pick(lg, it)[0], it)])   # Stage 120: the list's answer or a copied word
                     if hops is not None:
                         for i, x in enumerate(it):
                             sp = x.get("supp")
@@ -777,6 +873,32 @@ def main():
         if os.environ.get("DIALOG"):                                                            # Stage 118: practice conversations about each life (scripts/dialog.py)
             import dialog as DLG; tasks, allc = DLG.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)
         if os.environ.get("QKINDS"): import qkinds as QK; tasks, allc = QK.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 120: kinds 51-57
+        if NOVEL:                                                                               # Stage 120: made-up names for people and pets
+            import zlib, life as LF
+            NV = [novel_names(400, 0, set(M.itos)), novel_names(200, 1, set(M.itos))]          # training names, test names (the reader read none of them)
+            NV_OLD = list(dict.fromkeys(LF.PEOPLE + LF.PET_NAMES + AUG_WOMEN + AUG_MEN)); NV_C = {}; aix = {c: i for i, c in enumerate(allc)}   # the names they stand in for
+            print("made-up names, e.g.", NV[0][:6], "(training)", NV[1][:6], "(test)", flush=True)
+
+            def novel(it, part, key, keep=True):
+                """the item with its people and pets renamed (None: it names none), one made-up name each, the same all through one life (key);
+                keep: remember the renamed sentences (a life's are shared by all its questions)"""
+                r_ = np.random.default_rng([zlib.crc32(repr(key).encode()), part]); mp = dict(zip(NV_OLD, r_.choice(NV[part], len(NV_OLD), replace=False)))
+                sub = lambda ws: [mp.get(w, w) for w in ws]; sc = NV_C.setdefault((key, part), {}) if keep else {}
+                if not any(w in mp for w in list(it["q"]) + list(it["ans"])) and not any(w in mp for s_ in it["sents"] for w in s_): return None
+                ms = lambda s_: sc[id(s_)] if id(s_) in sc else sc.setdefault(id(s_), sub(s_))
+                new = dict(it, sents=[ms(s_) for s_ in it["sents"]], q=sub(it["q"]), ans=tuple(sub(it["ans"])))
+                if it.get("say"): new["say"] = sub(it["say"])
+                if isinstance(it.get("lref"), (int, np.integer)):                                # a life read once per renaming (hippo_events read_fast)
+                    if "life" not in sc: sc["life"] = [ms(s_) for s_ in it["life"]]
+                    new["life"] = sc["life"]; new["lref"] = f"novel{part}_{it['lref']}"
+                if it.get("cands") is allc: new["y"] = aix.get(new["ans"], -1)
+                return new
+
+            def nov_train(it):                                                                  # a training life (all its questions) or story renamed, NOVEL_SHARE of them
+                lr_ = it.get("lref")
+                if isinstance(lr_, (int, np.integer)): go = zlib.crc32(str(lr_).encode()) % 1000 < 1000 * NOVEL_SHARE; key = lr_
+                else: go = rng.random() < NOVEL_SHARE; key = int(rng.integers(1 << 30))
+                return (novel(it, 0, key, keep=isinstance(lr_, (int, np.integer))) or it) if go else it
         if os.environ.get("HAYSTACK"):                                                          # Stage 112 test: BABILong-style - each test story hidden among unrelated book sentences
             HN = int(os.environ["HAYSTACK"]); hr = np.random.default_rng(1212); noise = noise_pool(1)
             for t_ in [t for t in tasks if t < 31]: tasks[t_]["test"] = [pad_story(it, HN, hr, noise) for it in tasks[t_]["test"]]   # (Stage 118: not the lives)
@@ -825,9 +947,10 @@ def main():
                 out = []
                 for k in ts:
                     tr = tasks[T[k]]["train"]; out.append(clutter(augment(tr[int(rng.integers(len(tr)))], T[k])))
+                    if NOVEL: out[-1] = nov_train(out[-1])
                 return out
             k = int(rng.choice(len(T), p=tw)) if a.prio else int(rng.integers(len(T))); tr = tasks[T[k]]["train"]   # uniform draw kept bit-identical to earlier stages
-            return [clutter(augment(tr[i], T[k])) for i in rng.choice(len(tr), n, replace=False)]
+            return [clutter(augment(tr[i], T[k])) if not NOVEL else nov_train(clutter(augment(tr[i], T[k]))) for i in rng.choice(len(tr), n, replace=False)]
 
         def clutter(it):                                                                      # Stage 113: 3 in 4 stories hidden among filler, up to the current length
             if (LIFE_MIX and "age" in it) or not HAY_TRAIN or hay_now[0] <= len(it["sents"]) or rng.random() < 0.25: return it   # (Stage 118: lives as they are)
@@ -863,7 +986,7 @@ def main():
                 D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1)); print("teacher answers for", len(TFILE), "stories", flush=True)
             if os.environ.get("TEACHER"):                                                      # Stage 112: learn from another network live - ONLY valid if it was trained with the same seed (same reader); else use TEACH_FILE (112b)
                 TEACH = build(M, a.seed); r_ = TEACH.load_state_dict(fix_keys(torch.load(os.environ["TEACHER"])), strict=False); TEACH.eval(); TEACH.training_dropout = False
-                assert not r_.unexpected_keys and all(k.startswith("deep_") for k in r_.missing_keys), r_   # Stage 117: only absent new layers (they add nothing) may be missing
+                assert not r_.unexpected_keys and all(k.startswith(("deep_", "cp_", "sp_cp")) for k in r_.missing_keys), r_   # Stage 117: only absent new layers (they add nothing) may be missing
                 for p_ in TEACH.parameters(): p_.requires_grad_(False)
                 D_IDS = {id(it) for t_ in [int(x) for x in os.environ.get("DISTILL_TASKS", "17").split(",")] if t_ in tasks for it in tasks[t_]["train"]}
                 D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1))
@@ -873,7 +996,7 @@ def main():
                 if time.time() - last > 600:
                     torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), step=step, log=log, rng=rng.bit_generator.state, used=used + time.time() - t0), ck + ".tmp"); os.replace(ck + ".tmp", ck); last = time.time()
                 u = rng.random()
-                if u < P_WORLD: items = world_batch(rng, BS)
+                if u < P_WORLD: items = world_batch(rng, BS) if not NOVEL else world_batch(rng, BS, NV[0] if rng.random() < NOVEL_SHARE else None)
                 elif PASS and u < P_WORLD + P_PASS:
                     bd = list(PASS["train"])[int(rng.integers(len(PASS["train"])))]; tr = PASS["train"][bd]; items = [tr[i] for i in rng.choice(len(tr), BS, replace=False)]
                 else:
@@ -889,7 +1012,7 @@ def main():
                 elif a.ponder:                                                                   # Stage 109: half the time all thoughts, else 2 .. HOPS-1
                     net.n_think = torch.from_numpy(np.where(rng.random(len(items)) < 0.5, HOPS, rng.integers(2, HOPS, len(items)))); net.skip = net.n_think < HOPS
                 if TRIAL: net.n_loop = min(TRIAL, max([HOPS] + [len(i.get("supp") or []) + 2 for i in items]))   # Stage 111: room for the longest chain and a retry
-                lg, scs = net(*batch(items)); net.n_loop = None; skipped = net.skip; limit = net.n_think; net.skip = None; net.n_think = None; loss = torch.nn.functional.cross_entropy(lg, torch.tensor([i["y"] for i in items]))
+                lg, scs = net(*batch(items)); net.n_loop = None; skipped = net.skip; limit = net.n_think; net.skip = None; net.n_think = None; loss = torch.nn.functional.cross_entropy(lg, torch.tensor([i["y"] for i in items])) if not (COPY or NOVEL) else copy_loss(lg, items)
                 if TFILE is not None:                                                            # Stage 112b: same, from the saved answers
                     dix = [j for j, it in enumerate(items) if id(it) in TFILE and (skipped is None or not bool(skipped[j]))]
                     if dix:
@@ -931,7 +1054,7 @@ def main():
                         seqs = [M.enc(items[i]["say"]) for i in ix]; L_ = max(map(len, seqs))
                         ids = torch.zeros(len(ix), L_, dtype=torch.long)
                         for r, sq in enumerate(seqs): ids[r, :len(sq)] = torch.tensor(sq)
-                        qe_, lm_ = net.heard; net.heard = (qe_[ix], lm_[ix]); loss = loss + net.speak_loss(net.ctx[ix], ids)
+                        qe_, lm_ = net.heard; net.heard = (qe_[ix], lm_[ix]); loss = loss + net.speak_loss(net.ctx[ix], ids, **(dict(fill=torch.tensor([M.enc([tgt(items[i])[0]])[1] if len(tgt(items[i])) == 1 else 0 for i in ix])) if COPY else {}))
                 if THINK:                                                                         # Stage 106b: inner steps taught from the facts the answer rests on
                     tl = []
                     for k_, tctx in enumerate(net.think_ctx):
@@ -975,7 +1098,7 @@ def main():
             np.savez_compressed(os.path.join(xd, "memory.npz"), **{k: v.detach().numpy().astype(np.float32) for k, v in net.state_dict().items()})
             np.savez_compressed(os.path.join(xd, "reader_small.npz"), **{k: v.detach().numpy().astype(np.float32) for k, v in M.m.state_dict().items()})
             open(os.path.join(xd, "structure.txt"), "w").write(repr(M.m) + "\n\n" + repr(net) + "\n\nreader class: " + type(M).__module__ + "." + type(M).__name__)
-            json.dump(dict(itos=list(M.itos), answers=[" ".join(c) for c in allc], hops=HOPS, flags=dict(roles=ROLES, seq=SEQ, daystamp=DAYSTAMP, speak=SPEAK, know=KNOW, life=LIFE, **(dict(life_mix=LIFE_MIX, space=SPACE, wm=WM_SLOTS) if LIFE_MIX else {}), **(dict(day_recall=1) if DAY_RECALL else {}))),
+            json.dump(dict(itos=list(M.itos), answers=[" ".join(c) for c in allc], hops=HOPS, flags=dict(roles=ROLES, seq=SEQ, daystamp=DAYSTAMP, speak=SPEAK, know=KNOW, life=LIFE, **(dict(life_mix=LIFE_MIX, space=SPACE, wm=WM_SLOTS) if LIFE_MIX else {}), **(dict(day_recall=1) if DAY_RECALL else {}), **(dict(copy=1) if COPY else {}))),
                       open(os.path.join(xd, "memory.json"), "w"))
             print("exported to", xd, flush=True)
         if os.environ.get("VEGA_CHAT"):                                                        # Stage 114: talk to VEGA - tell it things, ask about them (its own networks only)
@@ -1007,10 +1130,10 @@ def main():
                 it = dict(sents=[list(w) for w in mem] or [["nothing"]], q=q, cands=allc, y=0, supp=None, age=np.asarray([day[0] - d for d in mday] or [0], np.int8))
                 net.eval()
                 with torch.no_grad():
-                    lg_, _ = net(*batch([it], fast=False)); said = net.speak(net.ctx)[0] if SPEAK else None
+                    lg_, _ = net(*batch([it], fast=False)); said = net.speak(net.ctx, **(dict(fill=fill_of(lg_, [it])) if COPY else {}))[0] if SPEAK else None
                     kp = float(torch.sigmoid(net.know_logit)[0]) if KNOW else None
-                ans = " ".join(allc[int(lg_.argmax(1)[0])])
-                if os.environ.get("PARITY_OUT"): parity.append(dict(sents=it["sents"], q=q, age=[int(x) for x in it["age"]], lg=[float(x) for x in lg_[0]], know=kp, said=said))
+                ans = " ".join(allc[int(lg_.argmax(1)[0])]) if not COPY else " ".join(copy_pick(lg_, [it])[0][0])   # Stage 120: or a word copied from what it was told
+                if os.environ.get("PARITY_OUT"): parity.append(dict(sents=it["sents"], q=q, age=[int(x) for x in it["age"]], lg=[float(x) for x in lg_[0]], know=kp, said=said, **(dict(copy_gate=float(net.cp["g"][0]), copy_p=[float(x) for x in net.cp["p"][0]], answer=ans) if COPY else {})))
                 return (" ".join(said) if said else ans) + f"    [answer word: {ans}" + (f"; sure it was told: {kp:.0%}" if kp is not None else "") + "]"
             parity = []; src = open(os.environ["CHAT_SCRIPT"]) if os.environ.get("CHAT_SCRIPT") else _sys.stdin
             print("VEGA is listening (its own networks; no borrowed language model). /day = next day, /memory, /forget.", flush=True)
@@ -1152,7 +1275,7 @@ def main():
                     for sn, g, d in zip(it["sents"], net.space["gate"][0].tolist(), net.space["d"][0].tolist()): print(f"    gate {g:.2f} d ({d[0]:+.2f}, {d[1]:+.2f})  {' '.join(sn)}")
             raise SystemExit
         out = dict(seed=a.seed, questions=QUESTIONS, training=log, tasks={}, step_hits={},
-                   config=dict(reader=os.path.basename(os.environ.get("BIG_READER", "") or os.environ.get("STORY_READER", "")) or "stage 73", sup=a.sup, roles=ROLES, sem=SEM, space=SPACE, space_sup=SPACE_SUP, entities=ENTITIES, reward=REWARD, hindsight=HINDSIGHT, passages=bool(PASS), one_answer_list=len(allc), hops=HOPS, tag=tag, n_params=sum(p.numel() for p in net.parameters()), **(dict(life_mix=LIFE_MIX, day_sup=DAY_SUP) if LIFE_MIX or DAY_SUP else {}), **(dict(day_recall=1) if DAY_RECALL else {})))
+                   config=dict(reader=os.path.basename(os.environ.get("BIG_READER", "") or os.environ.get("STORY_READER", "")) or "stage 73", sup=a.sup, roles=ROLES, sem=SEM, space=SPACE, space_sup=SPACE_SUP, entities=ENTITIES, reward=REWARD, hindsight=HINDSIGHT, passages=bool(PASS), one_answer_list=len(allc), hops=HOPS, tag=tag, n_params=sum(p.numel() for p in net.parameters()), **(dict(life_mix=LIFE_MIX, day_sup=DAY_SUP) if LIFE_MIX or DAY_SUP else {}), **(dict(day_recall=1) if DAY_RECALL else {}), **(dict(copy=int(COPY), novel=int(NOVEL)) if COPY or NOVEL else {})))
         for t in T:
             hops = []; acc = accuracy(tasks[t]["test"][:NT], hops); out["tasks"][tasks[t]["name"]] = round(acc, 4)
             if hops: out["step_hits"][tasks[t]["name"]] = [round(float(np.mean([h[j] for h in hops if len(h) > j])), 3) for j in range(max(map(len, hops)))]   # does recall step j land on supporting sentence j?
@@ -1203,7 +1326,7 @@ def main():
                 net.eval()
                 with torch.no_grad():
                     for k0 in range(0, len(its), 32):
-                        ch = its[k0:k0 + 32]; net(*batch(ch)); said += net.speak(net.ctx)
+                        ch = its[k0:k0 + 32]; lg_, _ = net(*batch(ch)); said += net.speak(net.ctx, **(dict(fill=fill_of(lg_, ch)) if COPY else {}))
                         if KNOW: kp += torch.sigmoid(net.know_logit).tolist()
                 net.train()
                 exact = np.mean([w == list(it["say"]) for w, it in zip(said, its)])
@@ -1272,6 +1395,35 @@ def main():
                     its = [pad_story(it, HN, hr, pool1) for it in tasks[t_]["test"][:NH]]
                     out["haystack"][str(HN)][tasks[t_]["name"]] = round(accuracy(its), 4)
                 print("haystack", HN, "mean", round(float(np.mean(list(out["haystack"][str(HN)].values()))), 4), out["haystack"][str(HN)], flush=True)
+        if NOVEL:                                                                               # Stage 120: the same test questions, people and pets renamed with made-up names
+            def nov_eval(its):                                                                  # right; answered by copying; right where the list lacks the answer; speech
+                hit, cop, ex, has, gt, pr = [], [], [], [], [], []; net.eval()
+                with torch.no_grad():
+                    for k0 in range(0, len(its), 32):
+                        ch = its[k0:k0 + 32]; lg_, _ = net(*batch(ch)); p_, c_ = copy_pick(lg_, ch) if COPY else ([tuple(i["cands"][int(j)]) for j, i in zip(lg_.argmax(1), ch)], torch.zeros(len(ch), dtype=torch.bool))
+                        hit += [a_ == tgt(i) for a_, i in zip(p_, ch)]; cop += c_.tolist()
+                        if COPY:                                                                # the gate; the pointer's own pick (its most likely stored word) right?
+                            w_ = net.cp["wid"]; pk = torch.zeros(len(ch), int(w_.max()) + 1).scatter_add(1, w_, net.cp["p"] * (w_ > 0)).argmax(1)
+                            gt += net.cp["g"].tolist(); pr += [(M.itos[int(j)],) == tgt(i) for j, i in zip(pk, ch)]
+                        if SPEAK and all(i.get("say") for i in ch):
+                            said = net.speak(net.ctx, **(dict(fill=fill_of(lg_, ch)) if COPY else {})); ex += [w == list(i["say"]) for w, i in zip(said, ch)]; has += [all(x in w for x in i["ans"]) for w, i in zip(said, ch)]
+                net.train(); hit, off = np.array(hit), np.array([i["y"] < 0 for i in its]); r = dict(n=len(its), acc=round(float(hit.mean()), 4), copied=round(float(np.mean(cop)), 4))
+                if COPY: r.update(gate=round(float(np.mean(gt)), 4), pointer_right=round(float(np.mean(pr)), 4))
+                if off.any(): r.update(n_off_list=int(off.sum()), acc_off_list=round(float(hit[off].mean()), 4))
+                if ex: r.update(speech_exact=round(float(np.mean(ex)), 4), answer_in_sentence=round(float(np.mean(has)), 4), example=[" ".join(its[0]["q"]), " ".join(its[0]["say"]), " ".join(said[0]) if len(its) <= 32 else None])
+                return r
+            out["novel"] = {}
+            for t in T:
+                nv = [x for k, x in enumerate(tasks[t]["test"][:NT]) for x in [novel(x, 1, x["lref"] if isinstance(x.get("lref"), (int, np.integer)) else ("test", t, k))] if x is not None]
+                if nv: out["novel"][tasks[t]["name"]] = nov_eval(nv); print("novel names:", tasks[t]["name"], out["novel"][tasks[t]["name"]], flush=True)
+            wr = np.random.default_rng(12_000); wn = {}; nw = NT or 1000                       # the small world's stories (Stage 74) with made-up names
+            for want, k in (("carried", nw // 2), ("who_has", nw // 4), ("where_person", nw - nw // 2 - nw // 4)):
+                while len(wn.setdefault(want, [])) < k:
+                    x = W.question(wr, *W.story(wr, NV[1], W.OBJECTS, W.PLACES, int(wr.integers(4, 11))), W.PLACES, want)
+                    if x: wn[want].append(world_item(x))
+            for want in wn: out["novel"]["world_" + want] = nov_eval(wn[want])
+            print("novel names, world:", {k: v for k, v in out["novel"].items() if k.startswith("world")}, flush=True)
+            v_ = [v["acc"] for k, v in out["novel"].items() if not k.startswith("world")]; out["novel_mean_acc"] = round(float(np.mean(v_)), 4) if v_ else None
         json.dump(out, open(os.path.join(OUT, f"{tag}s{a.seed}.json"), "w"), indent=1); print(json.dumps({k: v for k, v in out.items() if k != "training"})[:3000], flush=True)
         raise SystemExit
 
