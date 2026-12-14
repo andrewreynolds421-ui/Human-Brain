@@ -94,6 +94,11 @@ THINK = False        # Stage 106b: thinking in steps - after each recall, Broca'
                      # understands it, and that understanding steers the next recall (inner speech as a working tool)
 CONCLUDE = False     # Stage 106c: after its recollection thoughts (one after every recall) VEGA forms a conclusion sentence by
                      # attending to its own thoughts and the question, reads it, and the answer is drawn from what it understood
+# Stage 117: optional extra depth in the reasoning core (all 0 = off: earlier stages reproduce exactly). Every new layer is residual,
+# x + f(x), with f's output layer at zero, so a warm-started network answers exactly as before until training moves it.
+DEEP_PFC = int(os.environ.get("DEEP_PFC", 0))       # k layers on the prefrontal state after every thought, each also reading the question
+DEEP_DEC = int(os.environ.get("DEEP_DEC", 0))       # k layers between the answer head's two layers (on its 256 hidden units)
+DEEP_REENT = int(os.environ.get("DEEP_REENT", 0))   # k layers inside the re-entry loop that turns each recall into a cue for the next
 
 
 def fix_keys(sd):                                                                              # Stage 110: the map's reader was renamed sp_out -> map_out
@@ -127,6 +132,12 @@ SEQ = False          # Stage 107: time-ordered recall - each recall can ask for 
                      # fraction of the whole story (too blurry in a 600-sentence life)
 LIFE = os.environ.get("LIFE", "")   # Stage 100: train and test on VEGA's life - "floor" (working window only) or "store" (every episode kept)
 P_WORLD, P_PASS = 0.15, 0.25                                             # share of training batches (ASSUMED)
+# Stage 117: optional extra depth on the memory side (all 0 = off: earlier stages reproduce exactly). Every new layer is residual, x + g f(x),
+# with its gain g at zero, so a warm-started network answers exactly as before until training moves it.
+DEEP_KEY = int(os.environ.get("DEEP_KEY", 0))     # k layers on each word's stored key (EC -> DG). Still a function of the word alone, so Stage 116's
+                                                  # once-per-distinct-word coding holds; cues and candidates pass the same layers (one key space)
+DEEP_CUE = int(os.environ.get("DEEP_CUE", 0))     # k layers on what each thought looks for: the cue, reshaped by the prefrontal state
+DEEP_TIME = int(os.environ.get("DEEP_TIME", 0))   # k hidden layers under the time heads (recency, before / after, day stamp), reading the state and the question
 
 
 # Stage 99 --aug: words that can be swapped for one another without changing what a story means
@@ -205,6 +216,12 @@ def passage_item(it):
 def build(M, seed):
     torch = M.torch; nn = torch.nn; torch.manual_seed(8900 + seed); H = getattr(M, "H", 320); E = M.m.e.base.embedding_dim + (D_SEM if SEM else 0); P, D = 256, 128; NR = 2 if ROLES else 1
 
+    class Deep(nn.Module):                                                                         # Stage 117: x + g * f([x, context]); the gain g starts at 0
+        def __init__(s, din, dh, dout):                                                            # (ReZero, Bachlechner et al. 2020: enters gently - a zeroed
+            super().__init__(); s.f = nn.Sequential(nn.Linear(din, dh), nn.Tanh(), nn.Linear(dh, dout)); s.g = nn.Parameter(torch.zeros(1))   # output matrix grew too fast under Adam)
+
+        def forward(s, x, *ctx): return x + s.g * s.f(torch.cat((x,) + ctx, -1))
+
     class EventMemory(nn.Module):
         def __init__(s):
             super().__init__()
@@ -261,6 +278,8 @@ def build(M, seed):
                 s.halt = nn.Linear(P + H, 1)
                 with torch.no_grad(): s.halt.weight.zero_(); s.halt.bias.fill_(float(np.log(PONDER_COST / (1 - PONDER_COST))))   # starts at the prior's rate
             if TRIAL: s.trial_chk = nn.Sequential(nn.Linear(P + H + 6, 64), nn.Tanh(), nn.Linear(64, 1))   # Stage 111 (created last): is this try right?
+            for nm, k, din, dh, dout in (("deep_key", DEEP_KEY, D_KEY, 256, D_KEY), ("deep_cue", DEEP_CUE, E + P, 256, E), ("deep_time", DEEP_TIME, P + H, 128, P)):
+                if k: setattr(s, nm, nn.ModuleList([Deep(din, dh, dout) for _ in range(k)]))     # Stage 117 (created last: all else starts as before)
 
         def relate(s, objs, q):
             """Relational step: g(o_i, o_j, q) for every ordered pair of recalled facts, summed, then f."""
@@ -320,7 +339,9 @@ def build(M, seed):
             return o[torch.arange(len(ws)), torch.tensor([len(w) for w in ws])]
 
         def code(s, e):
-            k = s.wk(e); a = s.pp(k); d = torch.relu(k @ s.dg); kth = d.topk(int(ACTIVE * N_DG), dim=-1).values[..., -1:]
+            k = s.wk(e)
+            for b in s._modules.get("deep_key") or (): k = b(k)                                      # Stage 117 DEEP_KEY: a function of the word alone
+            a = s.pp(k); d = torch.relu(k @ s.dg); kth = d.topk(int(ACTIVE * N_DG), dim=-1).values[..., -1:]
             d = d * (d >= kth); a = a + d / (d.norm(dim=-1, keepdim=True) + 1e-6); return a / (a.norm(dim=-1, keepdim=True) + 1e-6)
 
         def forward(s, hs, es, mask, q, qe, qmask, sid, ends, smask, ce, age=None):
@@ -358,22 +379,25 @@ def build(M, seed):
                 Sq = torch.cat([qe] + [f[:, None] for f in found], 1); Sm = torch.cat([lm] + [torch.zeros(B, 1)] * len(found), 1)
                 if RECENT_CUE and found: Sm = Sm + torch.cat([torch.zeros(B, lm.shape[1])] + [s.rec_bias[min(k - 1 - j, 3)].expand(B, 1) for j in f_at], 1)
                 cue = (torch.softmax((Sq * s.cue_q(st)[:, None]).sum(-1) / Ed ** 0.5 + Sm, -1)[..., None] * Sq).sum(1)
+                for b in s._modules.get("deep_cue") or (): cue = b(cue, st)                              # Stage 117 DEEP_CUE: what this thought looks for
                 if keys is None: wm = (KU @ s.code(cue).T).T.gather(1, inv2)                            # (same numbers, without a words x 512 tensor per hop)
                 else: wm = torch.einsum("btn,bn->bt", keys, s.code(cue))                             # how well each stored word matches the cue
                 sm = per_event(wm * kstr)                                       # ... summed per event: any word recalls it
-                tw = s.tw(st)
+                tst = st                                                                             # Stage 117 DEEP_TIME: the state the time heads read
+                for b in s._modules.get("deep_time") or (): tst = b(tst, q)
+                tw = s.tw(tst)
                 if DAYSTAMP and age is not None:                                                     # Stage 100b: recall by age in days
-                    ta = 30 * torch.sigmoid(s.day_t(st))                                             # the age asked for ("two days ago" -> 2)
+                    ta = 30 * torch.sigmoid(s.day_t(tst))                                            # the age asked for ("two days ago" -> 2)
                     dfe = torch.stack([age / 30, torch.sigmoid(4 * (age - ta + 0.5)),                 # how old; at least that old;
                                        torch.exp(-(age - ta) ** 2), torch.sigmoid(4 * (ta + 0.5 - age))], -1)   # exactly that old; no older
-                    tsc = 10 * (dfe * s.day_w(st)[:, None]).sum(-1)
+                    tsc = 10 * (dfe * s.day_w(tst)[:, None]).sum(-1)
                 else: tsc = 0.0
                 if SEQ:                                                                              # before / after / just before / just after the anchor
                     dlt = taui[:, None] - ipos                                                      # > 0: earlier than the event just recalled
                     sf = torch.stack([torch.sigmoid(4 * (dlt - 0.5)), torch.sigmoid(4 * (-dlt - 0.5)),
                                       torch.sigmoid(4 * (dlt - 0.5)) * torch.exp(-torch.relu(dlt - 1) / 3),
                                       torch.sigmoid(4 * (-dlt - 0.5)) * torch.exp(-torch.relu(-dlt - 1) / 3)], -1)
-                    tsc = tsc + 10 * (sf * s.seq_w(st)[:, None]).sum(-1)
+                    tsc = tsc + 10 * (sf * s.seq_w(tst)[:, None]).sum(-1)
                 gist = torch.bmm(ssum, s.qs(st)[:, :, None])[..., 0] if FAST116 else (ssum * s.qs(st)[:, None]).sum(-1)
                 sc = (tsc + s.beta * sm + gist / D ** 0.5 + 10 * tw[:, :1] * tpos
                       + 10 * tw[:, 1:2] * torch.sigmoid(20 * (tau[:, None] - tpos)) + 10 * tw[:, 2:3] * torch.sigmoid(20 * (tpos - tau[:, None])) + lsm)
@@ -400,12 +424,12 @@ def build(M, seed):
                 relin = [s.relate(objs, q)] if REL == 2 else []
                 inp = torch.cat([r, cue] + extra + [torch.bmm(a[:, None], ssum)[:, 0] if FAST116 else (a[..., None] * ssum).sum(1)] + relin, -1)
                 if WM_SLOTS:                                                                         # Stage 106a: control state + gated slots
-                    hg = s.pfc(inp, hg); cand = torch.tanh(s.wm_in(inp))
+                    hg = deeper(s, s.pfc(inp, hg), q); cand = torch.tanh(s.wm_in(inp))
                     g = torch.softmax(s.wm_gate(torch.cat([hg, cand], -1)), -1); s.wm_gates.append(g)  # which slot (last = keep it out)
                     slots = slots * (1 - g[:, :WM_SLOTS, None]) + g[:, :WM_SLOTS, None] * cand[:, None]
                     ra = torch.softmax(torch.einsum("bkd,bd->bk", slots, s.wm_q(hg)) / D_SLOT ** 0.5, -1)
                     st = hg + s.wm_out((ra[..., None] * slots).sum(1))
-                else: st = s.pfc(inp, st)
+                else: st = deeper(s, s.pfc(inp, st), q)
                 if THINK and k < HOPS - (0 if CONCLUDE else 1):                                                           # Stage 106b: say the recalled fact to itself
                     tctx = torch.cat([st, r, q], -1); s.think_ctx.append(tctx)
                     with torch.no_grad(): said = s.speak(tctx, max_len=10)
@@ -413,7 +437,7 @@ def build(M, seed):
                     st = st + s.think_in(s.read_thought(said))
                 if skip_k: st = msk * st_prev + (1 - msk) * st                                       # ... and no new thought
                 found += extra
-                found.append(r + s.reent(torch.cat([r, st], -1))); rs.append(r); scs.append(torch.log_softmax(sc, -1)); atts.append(a)
+                found.append(r + mlp(s, "reent", torch.cat([r, st], -1))); rs.append(r); scs.append(torch.log_softmax(sc, -1)); atts.append(a)
                 f_at += [k] * (len(extra) + 1); sts.append(st)
                 if PONDER_COST: halts.append(torch.sigmoid(s.halt(torch.cat([st, q], -1)))[:, 0])       # Stage 110: the chance it stops after this thought
                 if KNOW:                                                                             # how strongly anything matched, how sharply
@@ -450,7 +474,7 @@ def build(M, seed):
             outs = rs + rr
             recalled = list(outs)
             if ENTITIES: outs = outs + [s.en_e(ue)]
-            z = sum(w[:, k:k + 1] * outs[k] for k in range(len(outs))) + w[:, len(outs):] * s.dec(torch.cat([st, q] + recalled + counts + [rs[0].norm(dim=-1, keepdim=True)] + spf, -1))
+            z = sum(w[:, k:k + 1] * outs[k] for k in range(len(outs))) + w[:, len(outs):] * mlp(s, "dec", torch.cat([st, q] + recalled + counts + [rs[0].norm(dim=-1, keepdim=True)] + spf, -1))
             if SPEAK: s.ctx = torch.cat([st, z, q], -1); s.heard = (qe, lm)
             s.heard_all = (qe, lm)
             if KNOW: s.know_logit = s.know(torch.cat([torch.stack(kf, -1) / 10, torch.tanh(s.know_q(q))], -1))[:, 0]                                            # what the speech network starts from
@@ -469,7 +493,7 @@ def build(M, seed):
                 recog = [torch.einsum("bct,bt->bc", wmc, to_words(x)) for x in atts_all]
                 for j in range(J_all):
                     ix = pick(None, j); o_j = [rs_all[i] for i in ix] + ([rr_all[i] for i in ix] if rr_all else [])
-                    z_j = sum(w[:, k:k + 1] * o_j[k] for k in range(len(o_j))) + w[:, len(o_j):] * s.dec(torch.cat([sts[j], q] + o_j + [counts_all[i] for i in ix] + [rs_all[0].norm(dim=-1, keepdim=True)] + spf, -1))
+                    z_j = sum(w[:, k:k + 1] * o_j[k] for k in range(len(o_j))) + w[:, len(o_j):] * mlp(s, "dec", torch.cat([sts[j], q] + o_j + [counts_all[i] for i in ix] + [rs_all[0].norm(dim=-1, keepdim=True)] + spf, -1))
                     s.step_lg.append(s.temp * torch.einsum("be,bce->bc", z_j / (z_j.norm(dim=-1, keepdim=True) + 1e-6), ce_n) + wsum + sum(g[:, k + 1:k + 2] * recog[i] for k, i in enumerate(ix)))
                 if TRIAL:                                                                       # Stage 111: test each try - how sure, how clear a winner, whether
                     ck = []                                                                     # this thought changed the answer, how cleanly its recall landed,
@@ -501,7 +525,23 @@ def build(M, seed):
                     fq = q.detach()
                 s.check_logit = s.chk(torch.cat(f + [torch.tanh(s.chk_q(fq))], -1))[:, 0]
             return lg, scs_all
+
+    def deeper(s, h, q):                                                                         # Stage 117: the prefrontal state after a thought, DEEP_PFC layers deeper (off: h itself)
+        for b in s._modules.get("deep_pfc") or (): h = h + b(torch.cat([h, q], -1))
+        return h
+
+    def mlp(s, name, x):                                                                         # Stage 117: s.<name> (Linear-Tanh-Linear), with residual layers on its hidden units if switched on
+        blocks, f = s._modules.get("deep_" + name), getattr(s, name)
+        if blocks is None: return f(x)
+        h = f[1](f[0](x))
+        for b in blocks: h = h + b(h)
+        return f[2](h)
     net = EventMemory(); net.inhibit = None; net.skip = None; net.n_think = None; net.n_loop = None; net.want_steps = False
+    for nm, k, din, dout in (("deep_pfc", DEEP_PFC, P + H, P), ("deep_dec", DEEP_DEC, 256, 256), ("deep_reent", DEEP_REENT, 256, 256)):   # Stage 117 (created
+        if k:                                                                                    # after everything else: all else starts as before)
+            setattr(net, nm, nn.ModuleList([nn.Sequential(nn.Linear(din, 256), nn.Tanh(), nn.Linear(256, dout)) for _ in range(k)]))
+            with torch.no_grad():
+                for b in getattr(net, nm): b[2].weight.zero_(); b[2].bias.zero_()          # adds nothing until learned
     return net
 
 
@@ -756,7 +796,8 @@ def main():
                     arr_ = z_[t_]; TFILE.update({id(it): arr_[k] for k, it in enumerate(tasks[int(t_)]["train"])})       # read each array once
                 D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1)); print("teacher answers for", len(TFILE), "stories", flush=True)
             if os.environ.get("TEACHER"):                                                      # Stage 112: learn from another network live - ONLY valid if it was trained with the same seed (same reader); else use TEACH_FILE (112b)
-                TEACH = build(M, a.seed); TEACH.load_state_dict(fix_keys(torch.load(os.environ["TEACHER"]))); TEACH.eval()
+                TEACH = build(M, a.seed); r_ = TEACH.load_state_dict(fix_keys(torch.load(os.environ["TEACHER"])), strict=False); TEACH.eval(); TEACH.training_dropout = False
+                assert not r_.unexpected_keys and all(k.startswith("deep_") for k in r_.missing_keys), r_   # Stage 117: only absent new layers (they add nothing) may be missing
                 for p_ in TEACH.parameters(): p_.requires_grad_(False)
                 D_IDS = {id(it) for t_ in [int(x) for x in os.environ.get("DISTILL_TASKS", "17").split(",")] if t_ in tasks for it in tasks[t_]["train"]}
                 D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1))
