@@ -612,6 +612,7 @@ def main():
             import reader_adapter as RA
             M = RA.BigM(torch, os.environ["BIG_READER"]); print("reading network:", M.name, "width", M.H, flush=True)
         if os.environ.get("STORY_READER"): M.m.load_state_dict(torch.load(os.environ["STORY_READER"]), strict=False); print("reading network:", os.environ["STORY_READER"], flush=True)   # Stage 91
+        if os.environ.get("BIG_VOCAB"): import grow_vocab as GV; GV.attach(M, os.environ["BIG_VOCAB"], strict=bool(os.environ.get("BIG_VOCAB_STRICT")))   # Stage 119 VOCAB_GROW: new words' rows (known text reads bit-identically)
         M.m.eval()
         if not os.environ.get("SLOW_READ") and hasattr(M.m, "cell") and hasattr(M.m, "null"):   # Stage 116: the same reading in one fused GRU call
             m_ = M.m; _orig = m_.forward                                                        # (no picture: attention always lands on the null slot,
