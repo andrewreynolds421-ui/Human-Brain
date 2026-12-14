@@ -1,0 +1,34 @@
+{
+ "stage": "121 size: language",
+ "memory (bAbI network 0)": {
+  "parameters": 2722366,
+  "mb_fp32": 10.9,
+  "mb_fp16": 5.4
+ },
+ "memory (conversation network)": {
+  "parameters": 2448563,
+  "mb_fp32": 9.8,
+  "mb_fp16": 4.9
+ },
+ "unified network 0": {
+  "parameters": 2723651,
+  "mb_fp32": 10.9,
+  "mb_fp16": 5.4
+ },
+ "grown reader": {
+  "parameters": 2245898,
+  "mb_fp32": 9.0,
+  "mb_fp16": 4.5
+ },
+ "reader_estimates": {
+  "21869 words, 256 wide": 4987440,
+  "21869 words, 512 wide": 7276256,
+  "21869 words, 1024 wide": 13033536,
+  "26869 words, 256 wide": 5627440,
+  "26869 words, 512 wide": 7916256,
+  "26869 words, 1024 wide": 13673536,
+  "41869 words, 256 wide": 7547440,
+  "41869 words, 512 wide": 9836256,
+  "41869 words, 1024 wide": 15593536
+ }
+}
