@@ -1,32 +1,12 @@
 [
  {
-  "name": "h122_two_s1",
-  "script": "hybrid_choice.py",
-  "flags": "--dump $GITHUB_WORKSPACE/runs/hybrid/conv_net_dump.npz --train 300 --test 200 --n_scale 0.015 --areas two",
-  "seed": 1,
-  "questions": 0,
-  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
-  "batch": "122-2026-12-14",
-  "round": 1
- },
- {
-  "name": "h122_two_s2",
-  "script": "hybrid_choice.py",
-  "flags": "--dump $GITHUB_WORKSPACE/runs/hybrid/conv_net_dump.npz --train 300 --test 200 --n_scale 0.015 --areas two",
-  "seed": 2,
-  "questions": 0,
-  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
-  "batch": "122-2026-12-14",
-  "round": 1
- },
- {
-  "name": "h122_eight_s1",
-  "script": "hybrid_choice.py",
-  "flags": "--dump $GITHUB_WORKSPACE/runs/hybrid/conv_net_dump.npz --train 300 --test 200 --n_scale 0.015 --areas all",
-  "seed": 1,
-  "questions": 0,
-  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
-  "batch": "122-2026-12-14",
-  "round": 1
+  "name": "u118_unified_b_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 LIFE_MIX=store LIFE_SHARE=0.75 DAY_SUP=1 PRIO_EVERY=1000 HAY_TRAIN=400 HAY_RAMP=0.01 TEACH_FILE=$GITHUB_WORKSPACE/runs/teach/teacher_life_net0.npz TEACH_OFFSET=30 THINK_EVAL=1 HAY_EVAL=50,100,200,400 HAY_NTEST=300 EV_TAG=u118b_ INIT_PT=$GITHUB_WORKSPACE/runs/u118_unified_s0/events_sup1_roles_spacesup_val_cos_mix_prio_lifemixstore_daysup_day_speak_know_monitor_wm4_seq_ponder_chain_h5_u118_s0.pt",
+  "batch": "118-2026-12-14",
+  "round": 2
  }
 ]
