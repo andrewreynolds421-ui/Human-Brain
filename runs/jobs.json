@@ -1,42 +1,32 @@
 [
  {
-  "name": "m123_conv_copy",
+  "name": "m125_conv_copy",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
   "seed": 0,
   "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 WORLD=big QKINDS=more DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 INIT_PT=$GITHUB_WORKSPACE/runs/w120_world_qk/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_w120_world_qk_s0.pt COPY=1 EV_TAG=m123_conv_copy_",
+  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 WORLD=big QKINDS=more DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 INIT_PT=$GITHUB_WORKSPACE/runs/m123_conv_copy/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_m123_conv_copy_s0.pt COPY=1 EV_TAG=m125_conv_copy_",
   "batch": "123-2026-12-15",
-  "round": 2
+  "round": 1
  },
  {
-  "name": "u118_unified_b_s0",
+  "name": "u125_unified_c_s0",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor --space-sup --wm 4",
   "seed": 0,
   "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 LIFE_MIX=store LIFE_SHARE=0.75 DAY_SUP=1 PRIO_EVERY=1000 HAY_TRAIN=400 HAY_RAMP=0.01 TEACH_FILE=$GITHUB_WORKSPACE/runs/teach/teacher_life_net0.npz TEACH_OFFSET=30 THINK_EVAL=1 HAY_EVAL=50,100,200,400 HAY_NTEST=300 EV_TAG=u118b_ INIT_PT=$GITHUB_WORKSPACE/runs/u118_unified_s0/events_sup1_roles_spacesup_val_cos_mix_prio_lifemixstore_daysup_day_speak_know_monitor_wm4_seq_ponder_chain_h5_u118_s0.pt",
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 LIFE_MIX=store LIFE_SHARE=0.85 DAY_SUP=1 PRIO_EVERY=1000 HAY_TRAIN=400 HAY_RAMP=0.01 TEACH_FILE=$GITHUB_WORKSPACE/runs/teach/teacher_life_net0.npz TEACH_OFFSET=30 THINK_EVAL=1 HAY_EVAL=50,100,200,400 HAY_NTEST=300 EV_TAG=u125_ INIT_PT=$GITHUB_WORKSPACE/runs/u118_unified_b_s0/events_sup1_roles_spacesup_val_cos_mix_prio_lifemixstore_daysup_day_speak_know_monitor_wm4_seq_ponder_chain_h5_u118b_s0.pt",
   "batch": "118-2026-12-14",
-  "round": 3
- },
- {
-  "name": "p124_witness_alone",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 0,
-  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names PERSPECTIVE=1 PERSP_WIT=1 PERSP_SRC=head EV_TAG=p124h_ INIT_PT=$GITHUB_WORKSPACE/runs/p123_witness/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_p123w_s0.pt",
-  "batch": "124-2026-12-15",
   "round": 1
  },
  {
-  "name": "h124_two_cr05",
-  "script": "hybrid_choice.py",
-  "flags": "--dump $GITHUB_WORKSPACE/runs/hybrid/conv_net_dump.npz --test 200 --n_scale 0.015 --train 1200 --areas two --check_reward 0.5",
-  "seed": 1,
-  "questions": 0,
-  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
-  "batch": "124-2026-12-15",
+  "name": "p125_witness_trained",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 240000,
+  "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names LR0=2e-4 PERSPECTIVE=1 PERSP_WIT=1 PERSP_SRC=head EV_TAG=p125h_ INIT_PT=$GITHUB_WORKSPACE/runs/p123_witness/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_p123w_s0.pt",
+  "batch": "125-2026-12-15",
   "round": 1
  }
 ]
