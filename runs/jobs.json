@@ -1,11 +1,31 @@
 [
  {
-  "name": "h122_dump",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
-  "seed": 0,
+  "name": "h122_two_s1",
+  "script": "hybrid_choice.py",
+  "flags": "--dump $GITHUB_WORKSPACE/runs/hybrid/conv_net_dump.npz --train 300 --test 200 --n_scale 0.015 --areas two",
+  "seed": 1,
   "questions": 0,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 DAY_SUP=1 HOPS=5 HYB_TASKS=1,2,3,4,5,41,42,43,44,45,46,47,49 HYB_N=400 HYBRID_DUMP=$GITHUB_WORKSPACE/runs/hybrid/conv_net_dump.npz INIT_PT=$GITHUB_WORKSPACE/runs/d118_dialog_day_960k/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_d118_dialog_day_s0.pt",
+  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
+  "batch": "122-2026-12-14",
+  "round": 1
+ },
+ {
+  "name": "h122_two_s2",
+  "script": "hybrid_choice.py",
+  "flags": "--dump $GITHUB_WORKSPACE/runs/hybrid/conv_net_dump.npz --train 300 --test 200 --n_scale 0.015 --areas two",
+  "seed": 2,
+  "questions": 0,
+  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
+  "batch": "122-2026-12-14",
+  "round": 1
+ },
+ {
+  "name": "h122_eight_s1",
+  "script": "hybrid_choice.py",
+  "flags": "--dump $GITHUB_WORKSPACE/runs/hybrid/conv_net_dump.npz --train 300 --test 200 --n_scale 0.015 --areas all",
+  "seed": 1,
+  "questions": 0,
+  "env": "REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome",
   "batch": "122-2026-12-14",
   "round": 1
  }
