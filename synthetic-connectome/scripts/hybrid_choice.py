@@ -34,10 +34,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump", required=True); ap.add_argument("--train", type=int, default=300); ap.add_argument("--test", type=int, default=200)
     ap.add_argument("--n_scale", type=float, default=0.015); ap.add_argument("--areas", default="two", choices=["two", "all"])
-    ap.add_argument("--check_reward", type=float, default=0.3); ap.add_argument("--seed", type=int, default=1); ap.add_argument("--tag", default="")
+    ap.add_argument("--check_reward", type=float, default=0.3); ap.add_argument("--seed", type=int, default=1); ap.add_argument("--tag", default=""); ap.add_argument("--signals", default="0,1,2,3")
     a = ap.parse_args()
     out = os.environ.get("EV_OUT", "."); os.makedirs(out, exist_ok=True)
-    D = np.load(a.dump); rng = np.random.default_rng(a.seed)
+    D = np.load(a.dump); rng = np.random.default_rng(a.seed); sig = [int(x) for x in a.signals.split(",")]
     Xtr, Rtr = D["train_x"], D["train_right"].astype(bool); Xte, Rte, Kte = D["test_x"], D["test_right"].astype(bool), D["test_kind"]
     reward = lambda act, right: (1.0 if right else -1.0) if act == 0 else a.check_reward
     # baselines on the same test items
@@ -59,10 +59,10 @@ def main():
                       surprise_gain=3.0, uncert_gain=2.0, fast=True, lean=True, selection="bg", da_kw={}, n_actions=2, pattern_cues=True)
     n = int(L.cue_cells_all.size); path = os.path.join(out, f"hybrid_{a.areas}_{a.n_scale:g}{a.tag}.json")
     st = dict(stage="122 hybrid: spiking cortex chooses, fast networks know", areas=a.areas, n_scale=a.n_scale, cue_cells=n,
-              check_reward=a.check_reward, baselines=base, train=[], test=None)
+              check_reward=a.check_reward, signals=sig, baselines=base, train=[], test=None)
     t0 = time.time(); tr = rng.choice(len(Xtr), a.train, replace=len(Xtr) < a.train)
     for k, i in enumerate(tr):                                                     # learning: reward after every choice
-        r = L.trial(code(Xtr[i], n)); act = int(r.get("choice", 2)) - 1; rw = reward(act, Rtr[i]); L.reward(rw)
+        r = L.trial(code(Xtr[i, sig], n)); act = int(r.get("choice", 2)) - 1; rw = reward(act, Rtr[i]); L.reward(rw)
         st["train"].append([int(act), round(rw, 2), bool(Rtr[i]), round(float(Xtr[i, 0]), 3)])
         if (k + 1) % 20 == 0:
             last = st["train"][-50:]
@@ -70,7 +70,7 @@ def main():
                       recent_answer_share=round(float(np.mean([x[0] == 0 for x in last])), 3)); json.dump(st, open(path, "w")); print(k + 1, st["recent_reward"], st["recent_answer_share"], flush=True)
     res = []                                                                        # test: no reward, new questions
     for i in te:
-        r = L.trial(code(Xte[i], n)); act = int(r.get("choice", 2)) - 1; res.append([act, reward(act, Rte[i]), bool(Rte[i]), int(Kte[i])])
+        r = L.trial(code(Xte[i, sig], n)); act = int(r.get("choice", 2)) - 1; res.append([act, reward(act, Rte[i]), bool(Rte[i]), int(Kte[i])])
     res = np.array(res, float)
     ans = res[:, 0] == 0
     st["test"] = dict(items=len(res), mean_reward=float(res[:, 1].mean()), answer_share=float(ans.mean()),
