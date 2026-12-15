@@ -63,7 +63,7 @@ def cortex(a, out):
     times, right = [], 0
     for i in range(a.trials):
         cue = "A" if i % 2 == 0 else "B"; t1 = time.time()
-        r = L.trial(cue); good = (r.get("choice") == (0 if cue == "A" else 1)); right += good
+        r = L.trial(cue); good = (r.get("choice") == (1 if cue == "A" else 2)); right += good
         L.reward(1.0 if good else -1.0); times.append(time.time() - t1)
         st["trial_s"] = [round(x, 2) for x in times]; st["peak_gb_so_far"] = round(peak_gb(), 3)
     st.update(peak_gb=round(peak_gb(), 3), mean_trial_s=round(float(np.mean(times)), 2) if times else None, done=True)

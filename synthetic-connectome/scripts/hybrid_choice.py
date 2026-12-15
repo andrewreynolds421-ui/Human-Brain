@@ -62,7 +62,7 @@ def main():
               check_reward=a.check_reward, baselines=base, train=[], test=None)
     t0 = time.time(); tr = rng.choice(len(Xtr), a.train, replace=len(Xtr) < a.train)
     for k, i in enumerate(tr):                                                     # learning: reward after every choice
-        r = L.trial(code(Xtr[i], n)); act = int(r.get("choice", 1)); rw = reward(act, Rtr[i]); L.reward(rw)
+        r = L.trial(code(Xtr[i], n)); act = int(r.get("choice", 2)) - 1; rw = reward(act, Rtr[i]); L.reward(rw)
         st["train"].append([int(act), round(rw, 2), bool(Rtr[i]), round(float(Xtr[i, 0]), 3)])
         if (k + 1) % 20 == 0:
             last = st["train"][-50:]
@@ -70,7 +70,7 @@ def main():
                       recent_answer_share=round(float(np.mean([x[0] == 0 for x in last])), 3)); json.dump(st, open(path, "w")); print(k + 1, st["recent_reward"], st["recent_answer_share"], flush=True)
     res = []                                                                        # test: no reward, new questions
     for i in te:
-        r = L.trial(code(Xte[i], n)); act = int(r.get("choice", 1)); res.append([act, reward(act, Rte[i]), bool(Rte[i]), int(Kte[i])])
+        r = L.trial(code(Xte[i], n)); act = int(r.get("choice", 2)) - 1; res.append([act, reward(act, Rte[i]), bool(Rte[i]), int(Kte[i])])
     res = np.array(res, float)
     ans = res[:, 0] == 0
     st["test"] = dict(items=len(res), mean_reward=float(res[:, 1].mean()), answer_share=float(ans.mean()),
