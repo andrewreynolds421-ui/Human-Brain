@@ -399,6 +399,12 @@ class App:
     def test_step(self):
         t = self.test
         if not t["plan"]:
+            if "cut" in t:                       # no Wikipedia text leaves this computer in the test's files (CC BY-SA; the project keeps it out of the repo)
+                after = self.logs["reading"][t["cut"]:]
+                note = (f"(look-up test: page loaded: {any(x.startswith('Loaded') for x, _ in after)}; answered: {any(x.startswith('VEGA:') for x, _ in after)};"
+                        f" Wikipedia text left out of this transcript and the screenshot)")
+                self.logs["reading"] = self.logs["reading"][:t["cut"]] + [(note, "note")]
+                self.store.d.update(page=SELFTEST_PAGE, page_title=None)
             for m, _ in MODES:
                 self.switch(m); self.root.update(); self.root.after(300); self.root.update(); self.shot(os.path.join(t["out"], m + ".png"))
             open(os.path.join(t["out"], "transcript.txt"), "w", encoding="utf-8").write(
@@ -410,6 +416,7 @@ class App:
         if w.dead: t["plan"].pop(0); return
         if not w.ready or self.pending or self.busy: return
         if not todo: t["plan"].pop(0); return
+        if m == "reading" and todo[0].startswith("look up"): t["cut"] = len(self.logs["reading"])   # from here on the page is Wikipedia's
         self.entry.delete(0, "end"); self.entry.insert(0, todo.pop(0)); self.send()
 
     def shot(self, path):
