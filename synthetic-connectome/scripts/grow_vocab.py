@@ -55,6 +55,7 @@ syntaxhighlight infobox cite wikidata wikipedia templates template module parame
 upright frameless sup sub span ndash mdash lt gt quot isbn doi pmid issn oclc ul li ol tbody thead rgb hex lua redirect defaultsort
 reflist wikitable sortable cellpadding cellspacing nbs coord dts nts hlist plainlist flagicon""".split())
 LINK = re.compile(r"\[\[([^\[\]|]*)(?:\|([^\[\]]*))?\]\]")
+CAT = re.compile(r"\[\[\s*[Cc]ategory\s*:\s*([^\]|\n]+)")                    # Stage 127: a page's own category tags (meta=True)
 GEN_SCRIPTS = ("life.py", "dialog.py", "world.py", "stage100.py", "hippo_events.py", "hippo_babi.py", "frames.py", "picture_pages.py", "sleep_grammar.py", "phenomena.py")
 
 
@@ -203,9 +204,10 @@ def split_sents(text, by_line=False):
             if len(raw) >= 3: yield [w.lower() for w in raw], [w[0].isupper() for w in raw]
 
 
-def wiki_articles(path, max_articles=0):
-    """plain text of each article (namespace 0, no redirects) of a pages-articles .xml.bz2 dump"""
-    n, ns, intext, page = 0, None, False, []
+def wiki_articles(path, max_articles=0, meta=False):
+    """plain text of each article (namespace 0, no redirects) of a pages-articles .xml.bz2 dump
+    (meta, Stage 127: (title, [category names], text) instead - the page's own [[Category:...]] tags, read before cleaning)"""
+    n, ns, intext, page, title = 0, None, False, [], ""
     with open(path, "rb") as f:
         dec, buf = bz2.BZ2Decompressor(), ""
         while True:
@@ -216,6 +218,7 @@ def wiki_articles(path, max_articles=0):
             *lines, buf = buf.split("\n")
             for ln in lines:
                 if not intext:
+                    if meta and "<title>" in ln: title = html.unescape(ln.strip()[7:-8])
                     if "<ns>" in ln: ns = ln.strip()[4:-5]
                     elif "<text" in ln:
                         intext, page = True, [ln[ln.find(">") + 1:]]
@@ -224,7 +227,7 @@ def wiki_articles(path, max_articles=0):
                 if intext and "</text>" in page[-1]:
                     intext = False; body = "\n".join(page).replace("</text>", "")
                     if ns != "0" or body.lstrip().lower().startswith("#redirect"): continue
-                    n += 1; yield wiki_clean(body)
+                    n += 1; yield wiki_clean(body) if not meta else (title, [html.unescape(c).strip() for c in CAT.findall(body)], wiki_clean(body))
                     if max_articles and n >= max_articles: return
 
 

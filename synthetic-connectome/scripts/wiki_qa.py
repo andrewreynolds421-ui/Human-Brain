@@ -26,6 +26,12 @@ spelling code of every word the reader did not learn. Nothing changes for any ot
 LICENCE. Simple English Wikipedia is CC BY-SA 4.0. Pages are downloaded at the start of the job to /tmp and kept in
 memory; no article text is printed or written to any output. Only numbers go out (build statistics, scores).
 
+ONE SUBJECT (Stage 127, a small learner brain's reading). WIKI_TOPIC=programming,computer,software,internet keeps only the
+articles whose title or own [[Category:...]] tags contain a keyword (WIKI_TOPIC_NOT=game drops those that also match an excluded
+word). The same article numbers decide the split, but WIKI_TOPIC_TEST_PCT (20) of the subject's articles are its test pages.
+A general test set (WIKI_GTEST items per kind, test only) is cut from the other topics' WIKI_TEST_PCT test pages, to see
+whether learning one subject costs general reading. Titles and category names are read, never printed or saved.
+
     WIKI_QA=1 COPY=1 BIG_VOCAB=<grown_vocab_s0.pt> python scripts/hippo_events.py ...     (off: hippo_events is unchanged)
     WIKI_URL=file:///tmp/x.xml.bz2 ...                                                       local test with a made-up dump
 """
@@ -47,6 +53,11 @@ MAXW, MAXS = int(E("WIKI_MAXW", 400)), int(E("WIKI_MAXS", 40))              # wo
 REC = float(E("WIKI_REC", 0.8))
 Q_PER_PAGE = int(E("WIKI_Q", 2))                                            # kind 61 questions per page (different sentences)
 BLANK = "what"
+TOPIC = [w.strip().lower() for w in E("WIKI_TOPIC", "").split(",") if w.strip()]   # Stage 127: one subject only (a small learner brain's)
+TOPIC_NOT = [w.strip().lower() for w in E("WIKI_TOPIC_NOT", "").split(",") if w.strip()]
+TOPIC_PCT = int(E("WIKI_TOPIC_TEST_PCT", 20))                                # the subject's own test pages (the subject is small)
+N_GTEST = int(E("WIKI_GTEST", N_TEST))                                       # general test items per kind: other topics' test pages
+GENERAL = {}                                                                 # {group name: items} - test only, never trained on
 STOP = set("""a an the and or but nor so yet if then than that this these those there here which who whom whose what when where
 why how is are was were be been being am do does did done has have had having will would shall should can could may might must
 not no yes of in on at to for from by with about into onto over under after before between through during without within
@@ -151,6 +162,66 @@ def build(seed=126):
     return out, names, st
 
 
+def on_topic(title, cats):
+    """the page is on the subject if a keyword is in its title or in one of its own category names (and no excluded word is)"""
+    t = [title.lower()] + [c.lower() for c in cats]
+    return any(k in x for k in TOPIC for x in t) and not any(k in x for k in TOPIC_NOT for x in t)
+
+
+def build_topic(seed=126):
+    """WIKI_TOPIC (Stage 127): kinds 61-62 from the subject's pages only. Split by article as before (the same article
+    numbers), but WIKI_TOPIC_TEST_PCT of the subject's articles are its test pages. A general test set is made from the
+    OTHER topics' test pages (WIKI_TEST_PCT, the same pages a general WIKI_QA run holds out): did learning one subject cost
+    general reading? Other topics' training pages are never read. Distractors (kind 62) come from the same subject and split."""
+    rng = np.random.default_rng(seed); t0 = time.time(); rss0 = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    path, dl = fetch(); t1 = time.time()
+    out = {sp: {k: [] for k in KINDS} for sp in ("train", "test", "gtest")}; want = {"train": N_TRAIN, "test": N_TEST, "gtest": N_GTEST}
+    prev = {sp: None for sp in out}; cap, low = collections.Counter(), collections.Counter(); n_art = n_used = 0; pages = collections.Counter()
+    for n, (title, cats, text) in enumerate(GV.wiki_articles(path, meta=True)):
+        n_art += 1; on = on_topic(title, cats); h = zlib.crc32(f"wiki{n}".encode()) % 100
+        sp = ("test" if h < TOPIC_PCT else "train") if on else ("gtest" if h < TEST_PCT else None)
+        if sp is None: continue
+        pages[sp] += 1; d = out[sp]
+        if all(len(d[k]) >= want[sp] for k in KINDS):
+            if all(len(out[s][k]) >= want[s] for s in out for k in KINDS): break
+            continue
+        w = window(list(GV.split_sents(text, True)), rng, S_LO, S_HI, MAXW)
+        if w is None: continue
+        n_used += 1; S = [[sys.intern(x) for x in s] for s, _ in w]; C = [c for _, c in w]
+        for s, c in zip(S, C):
+            for k in range(1, len(s)): (cap if c[k] else low)[s[k]] += 1
+        if len(d[61]) < want[sp]:
+            used = set()
+            for _ in range(Q_PER_PAGE):
+                z = cloze(S, C, rng, skip=used)
+                if z is None: break
+                used.add(z[0]); d[61].append(item(S, C, *z))
+        if len(d[62]) < want[sp] and prev[sp] is not None:
+            A, B = trim(S, C, MAXW // 2), trim(*prev[sp], MAXW // 2)
+            if A and B:
+                z = cloze(A[0], A[1], rng, avoid=frozenset(x for s in B[0] for x in s))
+                if z is not None:
+                    first = rng.random() < 0.5; off = 0 if first else len(B[0])
+                    sents = A[0] + B[0] if first else B[0] + A[0]
+                    it = item(A[0], A[1], *z, off=off, page=(off, off + len(A[0]) - 1)); it["sents"] = sents; d[62].append(it)
+        prev[sp] = (S, C)
+    t2 = time.time()
+    names = {w for w in cap if cap[w] > low[w]}
+    st = dict(articles_read=n_art, pages_used=n_used, download_s=round(dl, 1), parse_s=round(t2 - t1, 1),
+              rss_mb_before=round(rss0 / 1024), rss_mb_after=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
+              topic=dict(n_keywords=len(TOPIC), n_excluded=len(TOPIC_NOT), subject_train_pages=pages["train"], subject_test_pages=pages["test"],
+                         general_test_pages_seen=pages["gtest"], subject_test_pct=TOPIC_PCT),
+              settings=dict(sents=[S_LO, S_HI], maxw=MAXW, maxs=MAXS, rec=REC, q_per_page=Q_PER_PAGE, test_pct=TEST_PCT, seed=seed))
+    for sp in out:
+        for k in KINDS:
+            its = out[sp][k]
+            if not its: continue
+            st[f"{KINDS[k]}_{sp}"] = dict(n=len(its), sentences=round(float(np.mean([len(i["sents"]) for i in its])), 1),
+                                         words=round(float(np.mean([sum(map(len, i["sents"])) for i in its])), 1),
+                                         answer_recurs=round(float(np.mean([i["wrec"] for i in its])), 3), answer_capital=round(float(np.mean([i["wcap"] for i in its])), 3))
+    return out, names, st
+
+
 def trim(S, C, maxw):
     """the page cut to at most maxw words (at least 3 sentences), or None"""
     k = len(S)
@@ -176,7 +247,7 @@ def add(tasks, allc, M):
     if not int(E("COPY", 0)): raise ValueError("WIKI_QA needs COPY=1 (answers are copied from the page)")
     clash = set(KINDS) & set(tasks)
     if clash: raise ValueError(f"wiki kinds {sorted(clash)} are already used")
-    out, names, st = build(int(E("WIKI_SEED", 126)))
+    out, names, st = (build_topic if TOPIC else build)(int(E("WIKI_SEED", 126)))
     t0 = time.time(); allw = {w for sp in out for k in out[sp] for it in out[sp][k] for s in it["sents"] + [it["q"]] for w in s}
     V0 = M.V; GV.register(M, sorted(allw))                                      # every word at once
     G = getattr(M, "grown", None); nm = 0
@@ -190,6 +261,10 @@ def add(tasks, allc, M):
     for k in KINDS:
         tasks[k] = dict(name=f"wq{k}_{KINDS[k]}", train=out["train"][k], test=out["test"][k])
         for it in tasks[k]["train"] + tasks[k]["test"]: it["cands"] = allc; it["y"] = ix.get(it["ans"], -1)
+    GENERAL.clear()
+    for k in (KINDS if TOPIC else ()):                                          # Stage 127: other topics' test pages (test only)
+        GENERAL[f"wq{k}_general_{KINDS[k][5:]}"] = out["gtest"][k]
+        for it in out["gtest"][k]: it["cands"] = allc; it["y"] = ix.get(it["ans"], -1)
     aw = [it["ans"][0] for k in KINDS for it in out["test"][k]]
     lut = G.lut if G is not None else None
     how = collections.Counter("known" if M.stoi[w] < V0 else ("name_row" if lut is not None and int(lut[M.stoi[w]]) == 0 else
@@ -197,6 +272,7 @@ def add(tasks, allc, M):
     st.update(distinct_words=len(allw), new_ids=len(M.itos) - V0, names_to_name_row=nm, register_s=round(time.time() - t0, 1),
               test_answers_read_as={k: round(v / max(1, len(aw)), 3) for k, v in sorted(how.items())},
               baselines={KINDS[k]: baselines(out["test"][k]) for k in KINDS})
+    if TOPIC: st["baselines"].update({g: baselines(v) for g, v in GENERAL.items()})
     STATS.clear(); STATS.update(st)
     print("wiki reading kinds 61-62:", {k: (len(out["train"][k]), len(out["test"][k])) for k in KINDS}, "(train, test items);",
           f"{st['articles_read']} articles read, {st['pages_used']} pages used; download {st['download_s']} s, parse {st['parse_s']} s,",
