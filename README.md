@@ -9,9 +9,8 @@ own and can show why it answered as it did.
 
 It is not a brain and not full-scale. What it can and cannot do today is below, with the files that back each number.
 
-The rules VEGA is built under, and the ladder of abilities it climbs, are in [`CHARTER.md`](CHARTER.md).
-<!-- GUESS / TODO: CHARTER.md is referenced by app/README.md ("VEGA charter, rule 3", "rung 5 of the charter's ladder")
-     but its text is not in any branch or commit. Waiting for Andrew's copy. -->
+The goal, the eight rules VEGA is built under, the ladder of abilities it climbs (rungs 1-7) and the checklist answered
+before every task are in [`CHARTER.md`](CHARTER.md).
 
 ## Where VEGA stands (16 Dec 2026, Stage 131)
 

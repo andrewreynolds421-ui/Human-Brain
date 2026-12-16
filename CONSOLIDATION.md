@@ -10,7 +10,7 @@ Andrew's word and are easy to change.
   the CI unpacks), `vega-app-shots` (app screenshots), `machine-probe`, and 53 `stage81*` experiment branches.
 * `vega-runs` holds 513 trained networks (3.8 GB of `.pt` files) in git; the repository's pack is 5.7 GB.
 * Docs are spread over 6 READMEs; the stage log stops at Stage 80 and Stages 81-131 exist only in commit messages.
-* The app cites a "VEGA charter" (rule 3; rung 5 of its ladder) that is in no branch or commit.
+* The app cites a "VEGA charter" (rule 3; rung 5 of its ladder) that was in no branch or commit (now added).
 * There is no fixed test set run after every change (PLAN.md section 3, "one VEGA, one battery").
 
 ## What this draft does (branch `claude/project-thread-lapwjf`, from `vega-runs` @ 708598c)
@@ -31,13 +31,13 @@ Andrew's word and are easy to change.
    runs it on every push and pull request to `main` that touches the model, the app or the battery.
    *GUESS:* the canonical networks are the ones the app ships today, not the newer `m130`, `b129`, `q129`, `w131`.
    *GUESS:* 2-point tolerance. *Untested:* the workflow has not run; test time for three suites on one machine is unknown.
-5. **CHARTER.md: not written.** Waiting for Andrew's text.
+5. **CHARTER.md** at the root: Andrew's charter (14 Dec 2026), as he sent it.
 
 ## Steps to finish, in order
 
 | # | step | undoable? | who |
 |---|---|---|---|
-| 1 | Andrew reviews this draft and sends the charter text | yes | Andrew |
+| 1 | Andrew reviews this draft (charter added 16 Dec) | yes | Andrew |
 | 2 | Push the work branch and open a PR into `main` (so the diff can be read on GitHub) | yes | Claude, on Andrew's go |
 | 3 | Create releases `models-canonical`, `models-archive`; `python models/release.py upload --go` (3.8 GB, ~513 uploads) | yes (assets can be deleted) | Claude, on Andrew's go |
 | 4 | Point the training workflow at `main`: results JSON committed to `runs/<name>/`, the `.pt` uploaded to `models-archive` and added to the manifest instead of committed; a `fetch` step before jobs that use `INIT_PT`; `vega-app.yml` fetches canonical networks before `app/assemble.py` | yes | Claude |
@@ -57,7 +57,7 @@ Andrew's word and are easy to change.
 
 ## Open questions for Andrew
 
-1. The charter text (rules and ladder of rungs). Should it go in `CHARTER.md` at the root?
+1. ~~The charter text~~ Added as `CHARTER.md`.
 2. Which networks are canonical: the app's current ones (this draft) or the newest (`m130`, `b129`, `q129`/`w131`)?
 3. ~~Clean snapshot or merge with history?~~ Clean snapshot.
 4. Should the stage experiment branches be deleted once the networks are safe in releases?
