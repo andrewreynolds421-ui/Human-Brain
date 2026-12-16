@@ -11,7 +11,7 @@ Three networks, one per tab:
     python app/vega_app.py --data DIR          (DIR: the folder made by the build, see app/README.md)
 The built app carries its data (the "vega" folder) inside its own files.
 """
-import argparse, datetime as dt, json, os, queue, re, socket, subprocess, sys, threading
+import argparse, datetime as dt, json, os, queue, re, socket, subprocess, sys, threading, urllib.parse, urllib.request
 
 APP = "VEGA"
 HOME = os.path.join(os.path.expanduser("~"), ".vega")
@@ -36,6 +36,41 @@ def sentences(text):
     for line in (text or "").splitlines():
         out += [p.strip() for p in re.split(r"(?<=[.!?;])\s+", line) if p.strip()]
     return out
+
+
+WIKI_API = "https://simple.wikipedia.org/w/api.php"
+UA = "VEGA-app/1.0 (https://github.com/andrewreynolds421-ui/Human-Brain)"
+PART_SENTS, PART_WORDS = 30, 400                     # the reading network practised on pages of up to 40 sentences / 400 words
+
+
+def wiki_get(params):
+    url = WIKI_API + "?" + urllib.parse.urlencode(dict(params, format="json", formatversion=2))
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=20) as r:
+        return json.load(r)
+
+
+def lookup(query):
+    """Simple English Wikipedia's own search (a hand-written stand-in: VEGA does not yet choose where to look):
+    (title, plain text of the page, other titles found) or None"""
+    hits = wiki_get(dict(action="query", list="search", srsearch=query, srlimit=4))["query"]["search"]
+    if not hits: return None
+    title = hits[0]["title"]
+    pg = wiki_get(dict(action="query", prop="extracts", explaintext=1, exsectionformat="plain", redirects=1, titles=title))["query"]["pages"][0]
+    keep = []
+    for line in (pg.get("extract") or "").splitlines():
+        line = line.strip()
+        if line in ("Related pages", "References", "Other websites", "Notes", "Sources", "Further reading"): break
+        if len(line.split()) >= 4 or line.endswith((".", "!", "?")): keep.append(line)
+    return pg.get("title", title), "\n".join(keep), [h["title"] for h in hits[1:]]
+
+
+def parts(ps):
+    """a long page cut into parts of the size the reading network practised on (a hand-written stand-in, see send_reading)"""
+    out, cur, nw = [], [], 0
+    for i, s in enumerate(ps):
+        if cur and (len(cur) >= PART_SENTS or nw + len(s) > PART_WORDS): out.append(cur); cur, nw = [], 0
+        cur.append(i); nw += len(s)
+    return out + ([cur] if cur else [])
 
 
 def is_question(s):
@@ -117,10 +152,10 @@ HELP = {
         "Try:  Mary went to the kitchen. John picked up the football. John went to the garden.  Then:  Where is the football?  "
         "Is Mary in the kitchen?  How many objects is John carrying?  Made-up names work too (zorvax went to the office)."),
     "reading": (
-        "The reading network. Paste a page on the right (it practised on pages of 5 to 40 sentences). Then type a sentence "
-        "from the page with one word replaced by \"what\" (or ___). It finds the sentence and copies the missing word. "
-        "On new Wikipedia pages it gets the word right about 55% of the time and finds the right sentence about 93%.\n"
-        "Example question:  The keeper lived in a small what beside the tower"),
+        "The reading network. Look a topic up on Simple English Wikipedia (box on the right, or type: look up lighthouse), or paste "
+        "any page. Then ask about it: a question, or a sentence from the page with one word replaced by \"what\". It answers with one word "
+        "copied from the page and shows the sentence it used. This network was trained on the second kind (55% right on new pages); "
+        "real questions are being trained now. Long pages are read in parts and the answer it is surest of is kept."),
 }
 MODES = [("conversation", "Conversation"), ("stories", "Stories"), ("reading", "Read a page")]
 SELFTEST = {
@@ -128,7 +163,8 @@ SELFTEST = {
                      "is the cup in the barn", "no the cup is in the barn", "where is the cup now", "thank you"],
     "stories": ["Mary went to the kitchen. John picked up the football. John went to the garden.", "Where is the football?",
                 "Zorvax travelled to the office.", "Where is zorvax?", "Is Mary in the kitchen?"],
-    "reading": ["The keeper lived in a small what beside the tower", "It stands on a ___ rock at the mouth of the river"],
+    "reading": ["The keeper lived in a small what beside the tower", "It stands on a ___ rock at the mouth of the river",
+                "when was the lighthouse built", "look up lighthouse", "what do lighthouses help ships to do"],
 }
 SELFTEST_PAGE = ("The lighthouse was built in 1874 by the harbour company. It stands on a granite rock at the mouth of the river. "
                  "The keeper lived in a small cottage beside the tower. Ships used its light to avoid the shallow sandbanks.")
@@ -163,7 +199,11 @@ class App:
 
         body = ttk.Frame(r); body.pack(fill="both", expand=True, padx=12)
         right = ttk.Frame(body, style="Panel.TFrame", width=380); right.pack(side="right", fill="y", padx=(10, 0)); right.pack_propagate(False)
-        self.side_title = ttk.Label(right, text="", style="Panel.TLabel", font=("Segoe UI", 10, "bold")); self.side_title.pack(anchor="w", padx=10, pady=(8, 4))
+        self.side_title = ttk.Label(right, text="", style="Panel.TLabel", font=("Segoe UI", 10, "bold"), wraplength=360); self.side_title.pack(anchor="w", padx=10, pady=(8, 4))
+        self.look = ttk.Frame(right, style="Panel.TFrame")
+        self.look_entry = tk.Entry(self.look, bg="#1c2530", fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 10))
+        self.look_entry.pack(side="left", fill="x", expand=True, ipady=4); self.look_entry.bind("<Return>", lambda e: self.do_lookup(self.look_entry.get()))
+        ttk.Button(self.look, text="Look up", command=lambda: self.do_lookup(self.look_entry.get())).pack(side="left", padx=(6, 0))
         self.side = scrolledtext.ScrolledText(right, width=30, wrap="word", bg="#121820", fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 10), padx=8, pady=6)
         self.side.pack(fill="both", expand=True, padx=8); self.side.tag_configure("age", foreground="#7b8794")
         btns = ttk.Frame(right, style="Panel.TFrame"); btns.pack(fill="x", padx=8, pady=8)
@@ -182,7 +222,7 @@ class App:
         self.entry.pack(side="left", fill="x", expand=True, ipady=6); self.entry.bind("<Return>", lambda e: self.send())
         ttk.Button(row, text="Send", command=self.send).pack(side="left", padx=(6, 0))
 
-        r.protocol("WM_DELETE_WINDOW", self.close); r.after(100, self.poll); self.test = None
+        r.protocol("WM_DELETE_WINDOW", self.close); r.after(100, self.poll); self.test = None; self.busy = False; self.groups = {}
         self.logs = {m: [] for m, _ in MODES}
         self.switch("conversation")
         self.entry.focus_set()
@@ -212,7 +252,8 @@ class App:
             for i, x in enumerate(self.store.d["stories"]): s.insert("end", f"{i + 1}.  ", "age"); s.insert("end", x + "\n")
             s.configure(state="disabled")
         else:
-            self.side_title.configure(text="The page (paste it here)")
+            t = self.store.d.get("page_title")
+            self.side_title.configure(text=f"Page: {t}  (Simple English Wikipedia, CC BY-SA 4.0)" if t else "The page (look one up, or paste it here)")
             s.insert("1.0", self.store.d["page"]); s.configure(state="normal")
         s.see("end")
 
@@ -220,6 +261,8 @@ class App:
     def switch(self, mode):
         if self.mode == "reading": self.store.d["page"] = self.side.get("1.0", "end").strip(); self.store.save()
         self.mode = mode
+        if mode == "reading": self.look.pack(fill="x", padx=8, pady=(0, 6), before=self.side)
+        else: self.look.pack_forget()
         for m, b in self.mbtn.items(): b.configure(style="On.TButton" if m == mode else "Mode.TButton")
         self.help.configure(text=HELP[mode])
         self.b_day.configure(state="normal" if mode == "conversation" else "disabled")
@@ -248,6 +291,7 @@ class App:
     def ask(self, q, sents, ages=None, ctx=None):
         self.nid += 1; self.pending[self.nid] = (self.mode, q, sents, ctx)
         self.workers[self.mode].ask(dict(id=self.nid, q=q, sents=sents, ages=ages or [0] * len(sents)))
+        return self.nid
 
     def send_conversation(self, text):
         self.write("you:  " + text, "you")
@@ -270,16 +314,44 @@ class App:
         self.store.save(); self.show_side()
 
     def send_reading(self, text):
-        page = self.side.get("1.0", "end").strip(); self.store.d["page"] = page; self.store.save()
+        m = re.match(r"^\s*(?:/lookup|look\s*up)\s+(.+)$", text, flags=re.I)
+        if m: self.write("you:  " + text, "you"); self.do_lookup(m.group(1)); return
+        page = self.side.get("1.0", "end").strip()
+        if page != self.store.d["page"]: self.store.d["page_title"] = None          # pasted or edited: no longer the page looked up
+        self.store.d["page"] = page; self.store.save()
         ps = [words(s) for s in sentences(page)]; ps = [s for s in ps if s]
-        if not ps: self.write("Paste a page into the box on the right first.", "note"); return
-        q = words(re.sub(r"_{2,}|\[\s*\]", " what ", text))
         self.write("you:  " + text, "you")
-        if "what" not in q: self.write("Put \"what\" (or ___) where the missing word goes.", "note"); return
-        if len(ps) > 40: self.write(f"The page has {len(ps)} sentences; VEGA practised on pages of up to 40.", "note")
-        self.ask(q, ps, ctx=dict(text=text, page=ps))
+        if not ps: self.write("Look a page up or paste one into the box on the right first.", "note"); return
+        q = words(re.sub(r"_{2,}|\[\s*\]", " what ", text))
+        if not q: return
+        P = parts(ps)                                   # (hand-written stand-in: the app splits a long page and keeps the surest answer;
+        gid = self.nid + 1                              #  the network itself has only learned to choose between two pages)
+        self.groups[gid] = dict(n=len(P), got=[])
+        for k, ix in enumerate(P): self.ask(q, [ps[i] for i in ix], ctx=dict(gid=gid, part=k, ix=ix))
+
+    def do_lookup(self, query):
+        query = (query or "").strip()
+        if not query or self.busy: return
+        self.busy = True; self.look_entry.delete(0, "end"); self.write(f"(looking up \"{query}\" on Simple English Wikipedia ...)", "note", "reading")
+
+        def go():
+            try: r = lookup(query); self.inbox.put(("reading", dict(lookup=query, page=r)))
+            except Exception as e: self.inbox.put(("reading", dict(lookup=query, failed=f"{type(e).__name__}: {e}")))
+        threading.Thread(target=go, daemon=True).start()
+
+    def got_lookup(self, r):
+        self.busy = False
+        if r.get("failed"): self.write(f"Could not reach Wikipedia ({r['failed']}).", "err", "reading"); return
+        if not r.get("page"): self.write(f"Wikipedia has no page for \"{r['lookup']}\".", "note", "reading"); return
+        title, text, more = r["page"]
+        self.store.d.update(page=text, page_title=title); self.store.save()
+        n = len([s for s in sentences(text) if words(s)]); k = len(parts([words(s) for s in sentences(text) if words(s)]))
+        self.write(f"Loaded \"{title}\": {n} sentences" + (f", read in {k} parts" if k > 1 else "") + "." +
+                   (f"  Other pages found: {', '.join(more)}." if more else ""), "note", "reading")
+        if self.mode == "reading": self.show_side()
 
     def got(self, mode, r):
+        if "lookup" in r: self.got_lookup(r); return
         w = self.workers.get(mode)
         if "dead" in r:
             if w: w.dead = r["dead"]
@@ -290,6 +362,12 @@ class App:
             w.ready = True; self.write(f"Ready. (Its reader knows {r['words']:,} words.)", "note", mode); self.update_status(); return
         if r.get("error"): self.write("error: " + r["error"], "err", mode); return
         m_, q, sents, ctx = self.pending.pop(r.get("id"), (mode, None, None, {}))
+        if ctx and "gid" in ctx:                                                     # a part of a page: wait for all parts, keep the surest
+            g = self.groups[ctx["gid"]]; g["got"].append((r, sents, ctx))
+            if len(g["got"]) < g["n"]: return
+            del self.groups[ctx["gid"]]; r, sents, ctx = max(g["got"], key=lambda x: x[0]["sure"])
+            if g["n"] > 1: r = dict(r, part=f"part {ctx['part'] + 1} of {g['n']}")
+            if r.get("source") is not None and r["source"] < len(ctx["ix"]): r["source_n"] = ctx["ix"][r["source"]]
         det = f"answer word: {r['answer']}" + ("  (copied from what it was told)" if r.get("copied") else "") + f"  -  sure: {round(100 * r['sure'])}%"
         if mode == "conversation":
             said = r.get("said") or r["answer"]
@@ -302,7 +380,8 @@ class App:
         else:
             self.write("VEGA:  " + r["answer"], "vega", mode)
             if r.get("source") is not None and sents and r["source"] < len(sents):
-                det += f"  -  first thought on sentence {r['source'] + 1}: \"{' '.join(sents[r['source']])}\""
+                det += f"  -  first thought on sentence {r.get('source_n', r['source']) + 1}: \"{' '.join(sents[r['source']])}\""
+            if r.get("part"): det += f"  ({r['part']}, its surest answer)"
         if self.details.get(): self.write("      " + det, "note", mode)
 
     def poll(self):
@@ -329,7 +408,7 @@ class App:
         if self.mode != m: self.switch(m); return
         w = self.workers[m]
         if w.dead: t["plan"].pop(0); return
-        if not w.ready or self.pending: return
+        if not w.ready or self.pending or self.busy: return
         if not todo: t["plan"].pop(0); return
         self.entry.delete(0, "end"); self.entry.insert(0, todo.pop(0)); self.send()
 
@@ -344,7 +423,7 @@ class App:
     def clear(self):
         if self.mode == "conversation": self.store.d["conversation"] = []; self.store.d["day_shift"] = 0; self.write("(VEGA's memory of this chat is cleared.)", "note")
         elif self.mode == "stories": self.store.d["stories"] = []; self.write("(New story.)", "note")
-        else: self.store.d["page"] = ""
+        else: self.store.d["page"] = ""; self.store.d["page_title"] = None
         self.store.save(); self.show_side()
 
     def next_day(self):
@@ -374,6 +453,8 @@ def check(data, out):
         elif "dead" in r: res[m] = dict(ok=False, dead=r["dead"], log=r.get("log"))
         else: res[m] = dict(ok=r.get("answer") == tests[m][2], **r)
     for w in ws.values(): w.stop()
+    try: lk = lookup("lighthouse"); res["wikipedia"] = dict(title=lk[0], chars=len(lk[1])) if lk else "no page"
+    except Exception as e: res["wikipedia"] = f"not reachable: {type(e).__name__}: {e}"
     ok = all(isinstance(res.get(m), dict) and res[m].get("ok") for m in tests)
     json.dump(dict(ok=ok, **res), open(out, "w"), indent=1)
     return ok

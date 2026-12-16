@@ -32,6 +32,16 @@ word). The same article numbers decide the split, but WIKI_TOPIC_TEST_PCT (20) o
 A general test set (WIKI_GTEST items per kind, test only) is cut from the other topics' WIKI_TEST_PCT test pages, to see
 whether learning one subject costs general reading. Titles and category names are read, never printed or saved.
 
+REAL QUESTIONS (Stage 129, SQUAD=1): kinds 63-64 from SQuAD v1.1 (Rajpurkar et al. 2016; CC BY-SA 4.0): Wikipedia paragraphs
+with questions people wrote about them ("when was ... built"), so the question is worded differently from the page and the
+answer cannot be found by matching the question's words alone. Only answers that are ONE word are kept (VEGA copies one word);
+the share kept is reported. Numbers are kept as words here ("1874"): the reader's own spelling drops digits, so VEGA had never
+read a number. The source (supp[0]) is the sentence that holds the answer, from the answer's position in the paragraph.
+  63 squad_one   one paragraph, one question
+  64 squad_two   the paragraph and one from another article (same split), in either order; the answer word is not in the other
+SQuAD's training set gives the lessons, its development set (other articles) the test. Downloaded at the start of the job to
+/tmp and kept in memory: no text is printed or saved, only numbers. WIKI_CLOZE=0 leaves out kinds 61-62 (no dump download).
+
     WIKI_QA=1 COPY=1 BIG_VOCAB=<grown_vocab_s0.pt> python scripts/hippo_events.py ...     (off: hippo_events is unchanged)
     WIKI_URL=file:///tmp/x.xml.bz2 ...                                                       local test with a made-up dump
 """
@@ -42,8 +52,14 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import grow_vocab as GV                                                     # noqa: E402  (wiki_articles, split_sents, register)
 
-KINDS = {61: "wiki_cloze", 62: "wiki_two_pages"}
 E = os.environ.get
+CLOZE = int(E("WIKI_CLOZE", 1)); SQUAD = int(E("SQUAD", 0))
+KINDS = ({61: "wiki_cloze", 62: "wiki_two_pages"} if CLOZE else {}) | ({63: "squad_one", 64: "squad_two"} if SQUAD else {})
+SQ_URL = {"train": E("SQUAD_TRAIN_URL", "https://rajpurkar.github.io/SQuAD-explorer/dataset/train-v1.1.json"),
+          "test": E("SQUAD_TEST_URL", "https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json")}
+SQ_TRAIN, SQ_TEST = int(E("SQUAD_TRAIN", 10 ** 9)), int(E("SQUAD_NTEST", 2000))   # items per kind (train: all there are)
+SQ_MAXS = int(E("SQUAD_MAXS", 60))                                          # longest sentence kept (words)
+TOK = __import__("re").compile(r"[A-Za-z]+(?:'[A-Za-z]+)?|[0-9]+")            # the reader's words, and numbers
 URL = E("WIKI_URL", GV.URL)
 DEST = E("WIKI_DUMP", "/tmp/vg_wiki/simplewiki-pages-articles.xml.bz2")
 N_TRAIN, N_TEST = int(E("WIKI_TRAIN", 60000)), int(E("WIKI_NTEST", 1000))   # items per kind
@@ -68,18 +84,19 @@ made became become often usually sometimes because while although though since u
 STATS = {}
 
 
-def fetch():
-    """the dump, downloaded once to /tmp (urllib also reads file:// URLs, for local tests)"""
-    if os.path.exists(DEST) and os.path.getsize(DEST) > 0: return DEST, 0.0
-    os.makedirs(os.path.dirname(DEST), exist_ok=True); t0 = time.time()
-    req = urllib.request.Request(URL, headers={"User-Agent": "VEGA-wiki-reading/1.0 (https://github.com/andrewreynolds421-ui/Human-Brain; research)"})
-    with urllib.request.urlopen(req) as r, open(DEST + ".part", "wb") as f:
+def fetch(url=None, dest=None):
+    """the dump (or another file), downloaded once to /tmp (urllib also reads file:// URLs, for local tests)"""
+    url, dest = url or URL, dest or DEST
+    if os.path.exists(dest) and os.path.getsize(dest) > 0: return dest, 0.0
+    os.makedirs(os.path.dirname(dest), exist_ok=True); t0 = time.time()
+    req = urllib.request.Request(url, headers={"User-Agent": "VEGA-wiki-reading/1.0 (https://github.com/andrewreynolds421-ui/Human-Brain; research)"})
+    with urllib.request.urlopen(req) as r, open(dest + ".part", "wb") as f:
         while True:
             b = r.read(1 << 22)
             if not b: break
             f.write(b)
-    os.replace(DEST + ".part", DEST)
-    return DEST, time.time() - t0
+    os.replace(dest + ".part", dest)
+    return dest, time.time() - t0
 
 
 def window(sents, rng, lo, hi, maxw):
@@ -222,6 +239,70 @@ def build_topic(seed=126):
     return out, names, st
 
 
+def squad_paragraph(ctx):
+    """[(sentence words, capitals, (start, end) characters)] of one paragraph, split at . ! ? followed by a space"""
+    out, a = [], 0
+    for m in __import__("re").finditer(r".+?(?:[.!?](?=\s)|$)", ctx, flags=16):     # 16 = re.DOTALL
+        seg = m.group(0); b = m.end()
+        raw = TOK.findall(seg)
+        if raw: out.append(([sys.intern(w.lower()) for w in raw], [w[0].isupper() for w in raw], (m.start(), b)))
+    return out
+
+
+def build_squad(seed=129):
+    """kinds 63-64: (out {train, test} x kinds, capital counts, statistics). One-word answers only; numbers kept."""
+    import json
+    rng = np.random.default_rng(seed); t0 = time.time(); out = {sp: {k: [] for k in (63, 64)} for sp in ("train", "test")}
+    cap, low = collections.Counter(), collections.Counter(); st = {}
+    want = {"train": SQ_TRAIN, "test": SQ_TEST}
+    for sp in ("train", "test"):
+        path, dl = fetch(SQ_URL[sp], f"/tmp/vg_squad/{sp}.json"); data = json.load(open(path, encoding="utf-8"))["data"]
+        paras, nq, n1, nlong = [], 0, 0, 0
+        for art in data:
+            for par in art["paragraphs"]:
+                P = squad_paragraph(par["context"])
+                if not P or sum(len(x[0]) for x in P) > MAXW or max(len(x[0]) for x in P) > SQ_MAXS: nlong += len(par["qas"]); continue
+                for ws, cs, _ in P:
+                    for k in range(1, len(ws)): (cap if cs[k] else low)[ws[k]] += 1
+                S = [x[0] for x in P]; C = [x[1] for x in P]; qs = []
+                for qa in par["qas"]:
+                    nq += 1; a = qa["answers"][0]; aw = [w.lower() for w in TOK.findall(a["text"])]
+                    if len(aw) != 1: continue
+                    j = next((k for k, x in enumerate(P) if x[2][0] <= a["answer_start"] < x[2][1]), None)
+                    if j is None or aw[0] not in S[j]: continue
+                    q = [w.lower() for w in TOK.findall(qa["question"])]
+                    if not q: continue
+                    n1 += 1; p = S[j].index(aw[0]); others = {w for k, t in enumerate(S) if k != j for w in t}
+                    qs.append(dict(sents=S, q=q, ans=(aw[0],), supp=[j], wrec=aw[0] in others, wcap=bool(C[j][p] and p > 0), art=art["title"]))
+                if qs: paras.append((S, C, art["title"], qs))
+        order = rng.permutation(len(paras)); d = out[sp]
+        for i in order:
+            for it in paras[i][3]:
+                if len(d[63]) < want[sp]: d[63].append({k: v for k, v in it.items() if k != "art"})
+        for i in order:                                                            # kind 64: the paragraph and one of another article
+            S, C, title, qs = paras[i]
+            if len(d[64]) >= want[sp]: break
+            it = qs[int(rng.integers(len(qs)))]
+            for _ in range(5):
+                S2, _, t2, _ = paras[int(rng.integers(len(paras)))]
+                if t2 != title and it["ans"][0] not in {w for x in S2 for w in x} and sum(map(len, S)) + sum(map(len, S2)) <= MAXW: break
+            else: continue
+            first = rng.random() < 0.5; off = 0 if first else len(S2)
+            d[64].append(dict({k: v for k, v in it.items() if k != "art"}, sents=S + S2 if first else S2 + S, supp=[it["supp"][0] + off], wpage=(off, off + len(S) - 1)))
+        st[f"squad_{sp}"] = dict(questions=nq, one_word_answers=n1, share_one_word=round(n1 / max(1, nq), 3), paragraphs_used=len(paras),
+                                 questions_on_too_long_paragraphs=nlong, download_s=round(dl, 1))
+        del data
+    for sp in out:
+        for k in out[sp]:
+            its = out[sp][k]
+            if its: st[f"{KINDS[k]}_{sp}"] = dict(n=len(its), sentences=round(float(np.mean([len(i["sents"]) for i in its])), 1),
+                                                 words=round(float(np.mean([sum(map(len, i["sents"])) for i in its])), 1),
+                                                 answer_is_number=round(float(np.mean([i["ans"][0].isdigit() for i in its])), 3),
+                                                 answer_recurs=round(float(np.mean([i["wrec"] for i in its])), 3))
+    st["squad_build_s"] = round(time.time() - t0, 1)
+    return out, cap, low, st
+
+
 def trim(S, C, maxw):
     """the page cut to at most maxw words (at least 3 sentences), or None"""
     k = len(S)
@@ -232,14 +313,17 @@ def trim(S, C, maxw):
 def baselines(its):
     """hand-written yardsticks (NOT VEGA, never trained): the page's most frequent content word not in the question;
     and a string matcher - the sentence sharing most words with the question, and its word the question lacks"""
-    fr = mt = src = 0
+    fr = mt = src = nr = 0
     for it in its:
         qs = set(it["q"]); c = collections.Counter(w for s in it["sents"] for w in s if w not in STOP and len(w) >= 3 and w not in qs)
         fr += bool(c) and c.most_common(1)[0][0] == it["ans"][0]
         j = max(range(len(it["sents"])), key=lambda k: len(qs & set(it["sents"][k])) - 0.01 * len(it["sents"][k])); src += j == it["supp"][0]
         miss = [w for w in it["sents"][j] if w not in qs]; mt += bool(miss) and miss[0] == it["ans"][0]
+        sj = it["sents"][j]; hit = [k for k, w in enumerate(sj) if w in qs and w not in STOP]   # nearest: the content word of that sentence closest to the
+        cand = [(min((abs(k - h) for h in hit), default=99), k) for k, w in enumerate(sj) if w not in qs and w not in STOP]   # question's matched words
+        nr += bool(cand) and sj[min(cand)[1]] == it["ans"][0]
     n = max(1, len(its))
-    return dict(page_most_frequent_word=round(fr / n, 4), matcher_answer=round(mt / n, 4), matcher_source=round(src / n, 4))
+    return dict(page_most_frequent_word=round(fr / n, 4), matcher_answer=round(mt / n, 4), matcher_nearest=round(nr / n, 4), matcher_source=round(src / n, 4))
 
 
 def add(tasks, allc, M):
@@ -247,7 +331,12 @@ def add(tasks, allc, M):
     if not int(E("COPY", 0)): raise ValueError("WIKI_QA needs COPY=1 (answers are copied from the page)")
     clash = set(KINDS) & set(tasks)
     if clash: raise ValueError(f"wiki kinds {sorted(clash)} are already used")
-    out, names, st = (build_topic if TOPIC else build)(int(E("WIKI_SEED", 126)))
+    if CLOZE: out, names, st = (build_topic if TOPIC else build)(int(E("WIKI_SEED", 126)))
+    else: out, names, st = {"train": {}, "test": {}}, set(), {}
+    if SQUAD:                                                                     # Stage 129: real questions (kinds 63-64)
+        so, cap, low, sst = build_squad(int(E("SQUAD_SEED", 129))); st.update(sst)
+        for sp in ("train", "test"): out[sp].update(so[sp])
+        names = set(names) | {w for w in cap if cap[w] > low[w] and not w.isdigit()}
     t0 = time.time(); allw = {w for sp in out for k in out[sp] for it in out[sp][k] for s in it["sents"] + [it["q"]] for w in s}
     V0 = M.V; GV.register(M, sorted(allw))                                      # every word at once
     G = getattr(M, "grown", None); nm = 0
@@ -274,9 +363,9 @@ def add(tasks, allc, M):
               baselines={KINDS[k]: baselines(out["test"][k]) for k in KINDS})
     if TOPIC: st["baselines"].update({g: baselines(v) for g, v in GENERAL.items()})
     STATS.clear(); STATS.update(st)
-    print("wiki reading kinds 61-62:", {k: (len(out["train"][k]), len(out["test"][k])) for k in KINDS}, "(train, test items);",
-          f"{st['articles_read']} articles read, {st['pages_used']} pages used; download {st['download_s']} s, parse {st['parse_s']} s,",
-          f"peak memory {st['rss_mb_after']} MB; answers read as {st['test_answers_read_as']}", flush=True)
+    print("reading kinds:", {k: (len(out["train"][k]), len(out["test"][k])) for k in KINDS}, "(train, test items);",
+          {k: v for k, v in st.items() if k in ("articles_read", "pages_used", "download_s", "parse_s", "rss_mb_after", "squad_train", "squad_test", "squad_build_s")},
+          f"answers read as {st['test_answers_read_as']}", flush=True)
     print("yardsticks on the test pages (hand-written, not VEGA):", st["baselines"], flush=True)
     return tasks, allc
 
