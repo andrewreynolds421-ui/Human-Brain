@@ -1,0 +1,5047 @@
+{
+"stage": "130 VEGA chooses its own lessons",
+"policy": "fixed",
+"block_steps": 64,
+"actions": {
+"1": "real_questions",
+"2": "fill_in_the_blank",
+"3": "stories",
+"4": "review_mistakes"
+},
+"quiz_items": {
+"real_questions": 192,
+"fill_in_the_blank": 192,
+"stories": 189
+},
+"decisions": [
+{
+"step": 0,
+"did": 1,
+"quiz": {
+"real_questions": 0.0885,
+"fill_in_the_blank": 0.599,
+"stories": 0.9947
+},
+"mean": 0.5607,
+"progress": null,
+"reward": null,
+"next": 2,
+"quiz_s": 2.4,
+"choose_s": 0.0,
+"mistakes": 0
+},
+{
+"step": 64,
+"did": 2,
+"quiz": {
+"real_questions": 0.0885,
+"fill_in_the_blank": 0.5938,
+"stories": 0.9947
+},
+"mean": 0.559,
+"progress": -0.00174,
+"reward": 0.0,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 404
+},
+{
+"step": 128,
+"did": 3,
+"quiz": {
+"real_questions": 0.0885,
+"fill_in_the_blank": 0.5938,
+"stories": 1.0
+},
+"mean": 0.5608,
+"progress": 0.00176,
+"reward": 0.087,
+"next": 1,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 447
+},
+{
+"step": 192,
+"did": 1,
+"quiz": {
+"real_questions": 0.1094,
+"fill_in_the_blank": 0.5156,
+"stories": 0.9947
+},
+"mean": 0.5399,
+"progress": -0.02086,
+"reward": -0.696,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 1376
+},
+{
+"step": 256,
+"did": 2,
+"quiz": {
+"real_questions": 0.1094,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9947
+},
+"mean": 0.5781,
+"progress": 0.03819,
+"reward": 1.0,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 1813
+},
+{
+"step": 320,
+"did": 3,
+"quiz": {
+"real_questions": 0.1042,
+"fill_in_the_blank": 0.6198,
+"stories": 1.0
+},
+"mean": 0.5747,
+"progress": -0.00344,
+"reward": -0.311,
+"next": 1,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 1845
+},
+{
+"step": 384,
+"did": 1,
+"quiz": {
+"real_questions": 0.1354,
+"fill_in_the_blank": 0.4896,
+"stories": 1.0
+},
+"mean": 0.5417,
+"progress": -0.03299,
+"reward": -0.673,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 2754
+},
+{
+"step": 448,
+"did": 2,
+"quiz": {
+"real_questions": 0.0885,
+"fill_in_the_blank": 0.5885,
+"stories": 0.9947
+},
+"mean": 0.5573,
+"progress": 0.0156,
+"reward": 0.374,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 512,
+"did": 3,
+"quiz": {
+"real_questions": 0.099,
+"fill_in_the_blank": 0.6094,
+"stories": 0.9947
+},
+"mean": 0.5677,
+"progress": 0.01042,
+"reward": 0.233,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 576,
+"did": 1,
+"quiz": {
+"real_questions": 0.1458,
+"fill_in_the_blank": 0.4792,
+"stories": 0.9947
+},
+"mean": 0.5399,
+"progress": -0.02778,
+"reward": -0.598,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 640,
+"did": 2,
+"quiz": {
+"real_questions": 0.1042,
+"fill_in_the_blank": 0.5104,
+"stories": 0.9894
+},
+"mean": 0.5347,
+"progress": -0.00524,
+"reward": -0.065,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 704,
+"did": 3,
+"quiz": {
+"real_questions": 0.0677,
+"fill_in_the_blank": 0.5052,
+"stories": 0.9947
+},
+"mean": 0.5225,
+"progress": -0.01213,
+"reward": -0.222,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 768,
+"did": 1,
+"quiz": {
+"real_questions": 0.1615,
+"fill_in_the_blank": 0.4167,
+"stories": 0.9788
+},
+"mean": 0.519,
+"progress": -0.00355,
+"reward": -0.002,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 832,
+"did": 2,
+"quiz": {
+"real_questions": 0.1146,
+"fill_in_the_blank": 0.5729,
+"stories": 0.9788
+},
+"mean": 0.5554,
+"progress": 0.03646,
+"reward": 0.885,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 896,
+"did": 3,
+"quiz": {
+"real_questions": 0.1094,
+"fill_in_the_blank": 0.5573,
+"stories": 0.9947
+},
+"mean": 0.5538,
+"progress": -0.00165,
+"reward": -0.029,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 960,
+"did": 1,
+"quiz": {
+"real_questions": 0.1719,
+"fill_in_the_blank": 0.4688,
+"stories": 0.9788
+},
+"mean": 0.5398,
+"progress": -0.01397,
+"reward": -0.32,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1024,
+"did": 2,
+"quiz": {
+"real_questions": 0.1094,
+"fill_in_the_blank": 0.5729,
+"stories": 0.9788
+},
+"mean": 0.5537,
+"progress": 0.01389,
+"reward": 0.369,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1088,
+"did": 3,
+"quiz": {
+"real_questions": 0.0938,
+"fill_in_the_blank": 0.5677,
+"stories": 0.9894
+},
+"mean": 0.5503,
+"progress": -0.00342,
+"reward": -0.074,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1152,
+"did": 1,
+"quiz": {
+"real_questions": 0.1771,
+"fill_in_the_blank": 0.4635,
+"stories": 0.9735
+},
+"mean": 0.5381,
+"progress": -0.01224,
+"reward": -0.297,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1216,
+"did": 2,
+"quiz": {
+"real_questions": 0.125,
+"fill_in_the_blank": 0.5833,
+"stories": 0.9894
+},
+"mean": 0.5659,
+"progress": 0.02786,
+"reward": 0.72,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1280,
+"did": 3,
+"quiz": {
+"real_questions": 0.125,
+"fill_in_the_blank": 0.5938,
+"stories": 0.9947
+},
+"mean": 0.5712,
+"progress": 0.00524,
+"reward": 0.126,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1344,
+"did": 1,
+"quiz": {
+"real_questions": 0.1875,
+"fill_in_the_blank": 0.4844,
+"stories": 0.9735
+},
+"mean": 0.5485,
+"progress": -0.02268,
+"reward": -0.584,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1408,
+"did": 2,
+"quiz": {
+"real_questions": 0.1406,
+"fill_in_the_blank": 0.5469,
+"stories": 0.9788
+},
+"mean": 0.5554,
+"progress": 0.00697,
+"reward": 0.195,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1472,
+"did": 3,
+"quiz": {
+"real_questions": 0.1615,
+"fill_in_the_blank": 0.5469,
+"stories": 0.9894
+},
+"mean": 0.5659,
+"progress": 0.01047,
+"reward": 0.281,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1536,
+"did": 1,
+"quiz": {
+"real_questions": 0.1667,
+"fill_in_the_blank": 0.4635,
+"stories": 0.9841
+},
+"mean": 0.5381,
+"progress": -0.02781,
+"reward": -0.717,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1600,
+"did": 2,
+"quiz": {
+"real_questions": 0.1562,
+"fill_in_the_blank": 0.5885,
+"stories": 0.9788
+},
+"mean": 0.5745,
+"progress": 0.03643,
+"reward": 0.908,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1664,
+"did": 3,
+"quiz": {
+"real_questions": 0.1667,
+"fill_in_the_blank": 0.5729,
+"stories": 0.9788
+},
+"mean": 0.5728,
+"progress": -0.00174,
+"reward": -0.057,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1728,
+"did": 1,
+"quiz": {
+"real_questions": 0.1823,
+"fill_in_the_blank": 0.4792,
+"stories": 0.9841
+},
+"mean": 0.5485,
+"progress": -0.02428,
+"reward": -0.608,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1792,
+"did": 2,
+"quiz": {
+"real_questions": 0.1458,
+"fill_in_the_blank": 0.5833,
+"stories": 0.9735
+},
+"mean": 0.5676,
+"progress": 0.01904,
+"reward": 0.48,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1856,
+"did": 3,
+"quiz": {
+"real_questions": 0.151,
+"fill_in_the_blank": 0.5677,
+"stories": 0.9841
+},
+"mean": 0.5676,
+"progress": 6e-05,
+"reward": -0.005,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1920,
+"did": 1,
+"quiz": {
+"real_questions": 0.1979,
+"fill_in_the_blank": 0.5052,
+"stories": 0.9735
+},
+"mean": 0.5589,
+"progress": -0.00874,
+"reward": -0.229,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 1984,
+"did": 2,
+"quiz": {
+"real_questions": 0.151,
+"fill_in_the_blank": 0.5677,
+"stories": 0.9683
+},
+"mean": 0.5623,
+"progress": 0.00344,
+"reward": 0.091,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2048,
+"did": 3,
+"quiz": {
+"real_questions": 0.125,
+"fill_in_the_blank": 0.5521,
+"stories": 0.9788
+},
+"mean": 0.552,
+"progress": -0.01036,
+"reward": -0.273,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2112,
+"did": 1,
+"quiz": {
+"real_questions": 0.1927,
+"fill_in_the_blank": 0.4792,
+"stories": 0.9841
+},
+"mean": 0.552,
+"progress": 3e-05,
+"reward": 0.008,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2176,
+"did": 2,
+"quiz": {
+"real_questions": 0.1823,
+"fill_in_the_blank": 0.5625,
+"stories": 0.9947
+},
+"mean": 0.5798,
+"progress": 0.02783,
+"reward": 0.736,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2240,
+"did": 3,
+"quiz": {
+"real_questions": 0.1823,
+"fill_in_the_blank": 0.5833,
+"stories": 0.9947
+},
+"mean": 0.5868,
+"progress": 0.00694,
+"reward": 0.169,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2304,
+"did": 1,
+"quiz": {
+"real_questions": 0.2135,
+"fill_in_the_blank": 0.4688,
+"stories": 0.9894
+},
+"mean": 0.5572,
+"progress": -0.02954,
+"reward": -0.786,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2368,
+"did": 2,
+"quiz": {
+"real_questions": 0.1875,
+"fill_in_the_blank": 0.5833,
+"stories": 0.9894
+},
+"mean": 0.5868,
+"progress": 0.02951,
+"reward": 0.755,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2432,
+"did": 3,
+"quiz": {
+"real_questions": 0.1719,
+"fill_in_the_blank": 0.5521,
+"stories": 0.9788
+},
+"mean": 0.5676,
+"progress": -0.01915,
+"reward": -0.506,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2496,
+"did": 1,
+"quiz": {
+"real_questions": 0.224,
+"fill_in_the_blank": 0.5052,
+"stories": 0.9788
+},
+"mean": 0.5693,
+"progress": 0.00174,
+"reward": 0.04,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2560,
+"did": 2,
+"quiz": {
+"real_questions": 0.2031,
+"fill_in_the_blank": 0.5417,
+"stories": 0.9894
+},
+"mean": 0.5781,
+"progress": 0.00874,
+"reward": 0.222,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2624,
+"did": 3,
+"quiz": {
+"real_questions": 0.1823,
+"fill_in_the_blank": 0.5521,
+"stories": 0.9947
+},
+"mean": 0.5764,
+"progress": -0.00171,
+"reward": -0.057,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2688,
+"did": 1,
+"quiz": {
+"real_questions": 0.2135,
+"fill_in_the_blank": 0.4896,
+"stories": 0.9894
+},
+"mean": 0.5642,
+"progress": -0.01218,
+"reward": -0.335,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2752,
+"did": 2,
+"quiz": {
+"real_questions": 0.1615,
+"fill_in_the_blank": 0.5417,
+"stories": 0.9947
+},
+"mean": 0.5659,
+"progress": 0.00176,
+"reward": 0.045,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2816,
+"did": 3,
+"quiz": {
+"real_questions": 0.1667,
+"fill_in_the_blank": 0.5208,
+"stories": 0.9841
+},
+"mean": 0.5572,
+"progress": -0.00874,
+"reward": -0.241,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2880,
+"did": 1,
+"quiz": {
+"real_questions": 0.2083,
+"fill_in_the_blank": 0.4688,
+"stories": 0.9788
+},
+"mean": 0.552,
+"progress": -0.00524,
+"reward": -0.142,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 2944,
+"did": 2,
+"quiz": {
+"real_questions": 0.1979,
+"fill_in_the_blank": 0.6042,
+"stories": 0.9841
+},
+"mean": 0.5954,
+"progress": 0.04343,
+"reward": 1.0,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3008,
+"did": 3,
+"quiz": {
+"real_questions": 0.1615,
+"fill_in_the_blank": 0.5938,
+"stories": 0.9947
+},
+"mean": 0.5833,
+"progress": -0.0121,
+"reward": -0.339,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3072,
+"did": 1,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.526,
+"stories": 0.9894
+},
+"mean": 0.5815,
+"progress": -0.00176,
+"reward": -0.06,
+"next": 2,
+"quiz_s": 2.4,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3136,
+"did": 2,
+"quiz": {
+"real_questions": 0.1979,
+"fill_in_the_blank": 0.5677,
+"stories": 0.9788
+},
+"mean": 0.5815,
+"progress": -6e-05,
+"reward": -0.013,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3200,
+"did": 3,
+"quiz": {
+"real_questions": 0.2031,
+"fill_in_the_blank": 0.5417,
+"stories": 0.963
+},
+"mean": 0.5693,
+"progress": -0.01224,
+"reward": -0.343,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3264,
+"did": 1,
+"quiz": {
+"real_questions": 0.2031,
+"fill_in_the_blank": 0.5365,
+"stories": 0.9788
+},
+"mean": 0.5728,
+"progress": 0.00355,
+"reward": 0.091,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3328,
+"did": 2,
+"quiz": {
+"real_questions": 0.1458,
+"fill_in_the_blank": 0.6042,
+"stories": 0.9735
+},
+"mean": 0.5745,
+"progress": 0.00171,
+"reward": 0.04,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3392,
+"did": 3,
+"quiz": {
+"real_questions": 0.1458,
+"fill_in_the_blank": 0.5781,
+"stories": 0.9735
+},
+"mean": 0.5658,
+"progress": -0.00868,
+"reward": -0.257,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3456,
+"did": 1,
+"quiz": {
+"real_questions": 0.2083,
+"fill_in_the_blank": 0.5312,
+"stories": 0.9735
+},
+"mean": 0.571,
+"progress": 0.00521,
+"reward": 0.157,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3520,
+"did": 2,
+"quiz": {
+"real_questions": 0.1719,
+"fill_in_the_blank": 0.5729,
+"stories": 0.9841
+},
+"mean": 0.5763,
+"progress": 0.00526,
+"reward": 0.153,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3584,
+"did": 3,
+"quiz": {
+"real_questions": 0.1771,
+"fill_in_the_blank": 0.5365,
+"stories": 0.9947
+},
+"mean": 0.5694,
+"progress": -0.00689,
+"reward": -0.226,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3648,
+"did": 1,
+"quiz": {
+"real_questions": 0.2344,
+"fill_in_the_blank": 0.5104,
+"stories": 0.9894
+},
+"mean": 0.5781,
+"progress": 0.00865,
+"reward": 0.252,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3712,
+"did": 2,
+"quiz": {
+"real_questions": 0.151,
+"fill_in_the_blank": 0.6042,
+"stories": 0.9894
+},
+"mean": 0.5815,
+"progress": 0.00347,
+"reward": 0.098,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3776,
+"did": 3,
+"quiz": {
+"real_questions": 0.1771,
+"fill_in_the_blank": 0.5677,
+"stories": 0.9788
+},
+"mean": 0.5745,
+"progress": -0.007,
+"reward": -0.243,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3840,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.5573,
+"stories": 0.9788
+},
+"mean": 0.5936,
+"progress": 0.0191,
+"reward": 0.559,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3904,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6094,
+"stories": 0.9841
+},
+"mean": 0.6145,
+"progress": 0.02086,
+"reward": 0.589,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 3968,
+"did": 3,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.5885,
+"stories": 0.9788
+},
+"mean": 0.6023,
+"progress": -0.01218,
+"reward": -0.426,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4032,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.5521,
+"stories": 0.9735
+},
+"mean": 0.5901,
+"progress": -0.01218,
+"reward": -0.413,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4096,
+"did": 2,
+"quiz": {
+"real_questions": 0.2083,
+"fill_in_the_blank": 0.5729,
+"stories": 0.9735
+},
+"mean": 0.5849,
+"progress": -0.00521,
+"reward": -0.187,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4160,
+"did": 3,
+"quiz": {
+"real_questions": 0.1979,
+"fill_in_the_blank": 0.5781,
+"stories": 0.9841
+},
+"mean": 0.5867,
+"progress": 0.00179,
+"reward": 0.028,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4224,
+"did": 1,
+"quiz": {
+"real_questions": 0.2135,
+"fill_in_the_blank": 0.5677,
+"stories": 0.9683
+},
+"mean": 0.5832,
+"progress": -0.00355,
+"reward": -0.135,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4288,
+"did": 2,
+"quiz": {
+"real_questions": 0.1927,
+"fill_in_the_blank": 0.5729,
+"stories": 0.9735
+},
+"mean": 0.5797,
+"progress": -0.00344,
+"reward": -0.131,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4352,
+"did": 3,
+"quiz": {
+"real_questions": 0.224,
+"fill_in_the_blank": 0.5521,
+"stories": 0.9894
+},
+"mean": 0.5885,
+"progress": 0.00876,
+"reward": 0.254,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4416,
+"did": 1,
+"quiz": {
+"real_questions": 0.1979,
+"fill_in_the_blank": 0.4792,
+"stories": 0.9788
+},
+"mean": 0.552,
+"progress": -0.03651,
+"reward": -1.0,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4480,
+"did": 2,
+"quiz": {
+"real_questions": 0.2188,
+"fill_in_the_blank": 0.5885,
+"stories": 0.9894
+},
+"mean": 0.5989,
+"progress": 0.04693,
+"reward": 1.0,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4544,
+"did": 3,
+"quiz": {
+"real_questions": 0.2031,
+"fill_in_the_blank": 0.5938,
+"stories": 0.9894
+},
+"mean": 0.5954,
+"progress": -0.00347,
+"reward": -0.132,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4608,
+"did": 1,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.5156,
+"stories": 0.9683
+},
+"mean": 0.5745,
+"progress": -0.02094,
+"reward": -0.629,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4672,
+"did": 2,
+"quiz": {
+"real_questions": 0.2188,
+"fill_in_the_blank": 0.5938,
+"stories": 0.9683
+},
+"mean": 0.5936,
+"progress": 0.0191,
+"reward": 0.543,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4736,
+"did": 3,
+"quiz": {
+"real_questions": 0.2083,
+"fill_in_the_blank": 0.5885,
+"stories": 0.9683
+},
+"mean": 0.5884,
+"progress": -0.00521,
+"reward": -0.187,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4800,
+"did": 1,
+"quiz": {
+"real_questions": 0.2188,
+"fill_in_the_blank": 0.5573,
+"stories": 0.9788
+},
+"mean": 0.585,
+"progress": -0.00342,
+"reward": -0.114,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4864,
+"did": 2,
+"quiz": {
+"real_questions": 0.1771,
+"fill_in_the_blank": 0.5938,
+"stories": 0.9894
+},
+"mean": 0.5868,
+"progress": 0.00179,
+"reward": 0.048,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4928,
+"did": 3,
+"quiz": {
+"real_questions": 0.1875,
+"fill_in_the_blank": 0.6042,
+"stories": 0.9788
+},
+"mean": 0.5902,
+"progress": 0.00342,
+"reward": 0.084,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 4992,
+"did": 1,
+"quiz": {
+"real_questions": 0.2135,
+"fill_in_the_blank": 0.5573,
+"stories": 0.9788
+},
+"mean": 0.5832,
+"progress": -0.00694,
+"reward": -0.238,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5056,
+"did": 2,
+"quiz": {
+"real_questions": 0.1927,
+"fill_in_the_blank": 0.5521,
+"stories": 0.9841
+},
+"mean": 0.5763,
+"progress": -0.00692,
+"reward": -0.232,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5120,
+"did": 3,
+"quiz": {
+"real_questions": 0.1927,
+"fill_in_the_blank": 0.5625,
+"stories": 0.9894
+},
+"mean": 0.5815,
+"progress": 0.00524,
+"reward": 0.157,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5184,
+"did": 1,
+"quiz": {
+"real_questions": 0.2344,
+"fill_in_the_blank": 0.5417,
+"stories": 0.9841
+},
+"mean": 0.5867,
+"progress": 0.00518,
+"reward": 0.154,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5248,
+"did": 2,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.6042,
+"stories": 0.9894
+},
+"mean": 0.6076,
+"progress": 0.02086,
+"reward": 0.639,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5312,
+"did": 3,
+"quiz": {
+"real_questions": 0.1927,
+"fill_in_the_blank": 0.6146,
+"stories": 0.9894
+},
+"mean": 0.5989,
+"progress": -0.00868,
+"reward": -0.31,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5376,
+"did": 1,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.5469,
+"stories": 0.9788
+},
+"mean": 0.585,
+"progress": -0.01394,
+"reward": -0.463,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5440,
+"did": 2,
+"quiz": {
+"real_questions": 0.2031,
+"fill_in_the_blank": 0.599,
+"stories": 0.9788
+},
+"mean": 0.5936,
+"progress": 0.00868,
+"reward": 0.281,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5504,
+"did": 3,
+"quiz": {
+"real_questions": 0.1927,
+"fill_in_the_blank": 0.6094,
+"stories": 0.9841
+},
+"mean": 0.5954,
+"progress": 0.00176,
+"reward": 0.034,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5568,
+"did": 1,
+"quiz": {
+"real_questions": 0.224,
+"fill_in_the_blank": 0.5521,
+"stories": 0.9841
+},
+"mean": 0.5867,
+"progress": -0.00868,
+"reward": -0.309,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5632,
+"did": 2,
+"quiz": {
+"real_questions": 0.2188,
+"fill_in_the_blank": 0.5781,
+"stories": 0.9735
+},
+"mean": 0.5901,
+"progress": 0.00342,
+"reward": 0.108,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5696,
+"did": 3,
+"quiz": {
+"real_questions": 0.2031,
+"fill_in_the_blank": 0.5729,
+"stories": 0.9841
+},
+"mean": 0.5867,
+"progress": -0.00342,
+"reward": -0.137,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5760,
+"did": 1,
+"quiz": {
+"real_questions": 0.2188,
+"fill_in_the_blank": 0.5573,
+"stories": 0.9947
+},
+"mean": 0.5903,
+"progress": 0.00353,
+"reward": 0.119,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5824,
+"did": 2,
+"quiz": {
+"real_questions": 0.1823,
+"fill_in_the_blank": 0.5833,
+"stories": 1.0
+},
+"mean": 0.5885,
+"progress": -0.00171,
+"reward": -0.071,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5888,
+"did": 3,
+"quiz": {
+"real_questions": 0.1823,
+"fill_in_the_blank": 0.5938,
+"stories": 0.9841
+},
+"mean": 0.5867,
+"progress": -0.00182,
+"reward": -0.083,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 5952,
+"did": 1,
+"quiz": {
+"real_questions": 0.2344,
+"fill_in_the_blank": 0.5677,
+"stories": 0.9894
+},
+"mean": 0.5972,
+"progress": 0.01044,
+"reward": 0.358,
+"next": 2,
+"quiz_s": 2.4,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6016,
+"did": 2,
+"quiz": {
+"real_questions": 0.2135,
+"fill_in_the_blank": 0.6042,
+"stories": 0.9841
+},
+"mean": 0.6006,
+"progress": 0.00344,
+"reward": 0.094,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6080,
+"did": 3,
+"quiz": {
+"real_questions": 0.2083,
+"fill_in_the_blank": 0.599,
+"stories": 0.9788
+},
+"mean": 0.5954,
+"progress": -0.00524,
+"reward": -0.224,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6144,
+"did": 1,
+"quiz": {
+"real_questions": 0.2344,
+"fill_in_the_blank": 0.5625,
+"stories": 0.9683
+},
+"mean": 0.5884,
+"progress": -0.007,
+"reward": -0.28,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6208,
+"did": 2,
+"quiz": {
+"real_questions": 0.2135,
+"fill_in_the_blank": 0.6042,
+"stories": 0.9735
+},
+"mean": 0.5971,
+"progress": 0.00871,
+"reward": 0.346,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6272,
+"did": 3,
+"quiz": {
+"real_questions": 0.2083,
+"fill_in_the_blank": 0.6146,
+"stories": 0.9894
+},
+"mean": 0.6041,
+"progress": 0.00703,
+"reward": 0.269,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6336,
+"did": 1,
+"quiz": {
+"real_questions": 0.2031,
+"fill_in_the_blank": 0.5521,
+"stories": 0.9947
+},
+"mean": 0.5833,
+"progress": -0.02081,
+"reward": -0.828,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6400,
+"did": 2,
+"quiz": {
+"real_questions": 0.2083,
+"fill_in_the_blank": 0.625,
+"stories": 0.9947
+},
+"mean": 0.6093,
+"progress": 0.02604,
+"reward": 0.973,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6464,
+"did": 3,
+"quiz": {
+"real_questions": 0.2083,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9894
+},
+"mean": 0.6111,
+"progress": 0.00171,
+"reward": 0.036,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6528,
+"did": 1,
+"quiz": {
+"real_questions": 0.2135,
+"fill_in_the_blank": 0.5781,
+"stories": 0.9947
+},
+"mean": 0.5955,
+"progress": -0.0156,
+"reward": -0.608,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6592,
+"did": 2,
+"quiz": {
+"real_questions": 0.1927,
+"fill_in_the_blank": 0.625,
+"stories": 0.9947
+},
+"mean": 0.6041,
+"progress": 0.00868,
+"reward": 0.301,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6656,
+"did": 3,
+"quiz": {
+"real_questions": 0.1927,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9947
+},
+"mean": 0.6163,
+"progress": 0.01215,
+"reward": 0.425,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6720,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9788
+},
+"mean": 0.6179,
+"progress": 0.00165,
+"reward": 0.031,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6784,
+"did": 2,
+"quiz": {
+"real_questions": 0.1823,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9788
+},
+"mean": 0.5971,
+"progress": -0.02083,
+"reward": -0.791,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6848,
+"did": 3,
+"quiz": {
+"real_questions": 0.1823,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9947
+},
+"mean": 0.6024,
+"progress": 0.00529,
+"reward": 0.178,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6912,
+"did": 1,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.5833,
+"stories": 0.9735
+},
+"mean": 0.5953,
+"progress": -0.00705,
+"reward": -0.271,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 6976,
+"did": 2,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9894
+},
+"mean": 0.6128,
+"progress": 0.01744,
+"reward": 0.609,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7040,
+"did": 3,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9894
+},
+"mean": 0.618,
+"progress": 0.00521,
+"reward": 0.175,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7104,
+"did": 1,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.5833,
+"stories": 0.9894
+},
+"mean": 0.6093,
+"progress": -0.00868,
+"reward": -0.325,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7168,
+"did": 2,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9841
+},
+"mean": 0.6197,
+"progress": 0.01039,
+"reward": 0.381,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7232,
+"did": 3,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9894
+},
+"mean": 0.6163,
+"progress": -0.00344,
+"reward": -0.152,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7296,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.5833,
+"stories": 0.9894
+},
+"mean": 0.6058,
+"progress": -0.01042,
+"reward": -0.413,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7360,
+"did": 2,
+"quiz": {
+"real_questions": 0.224,
+"fill_in_the_blank": 0.6146,
+"stories": 0.9894
+},
+"mean": 0.6093,
+"progress": 0.00347,
+"reward": 0.115,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7424,
+"did": 3,
+"quiz": {
+"real_questions": 0.2188,
+"fill_in_the_blank": 0.5885,
+"stories": 0.9788
+},
+"mean": 0.5954,
+"progress": -0.01394,
+"reward": -0.535,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7488,
+"did": 1,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.5677,
+"stories": 0.9788
+},
+"mean": 0.5954,
+"progress": 0.0,
+"reward": -0.012,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7552,
+"did": 2,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.5833,
+"stories": 0.9735
+},
+"mean": 0.5988,
+"progress": 0.00344,
+"reward": 0.123,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7616,
+"did": 3,
+"quiz": {
+"real_questions": 0.2188,
+"fill_in_the_blank": 0.6094,
+"stories": 0.9788
+},
+"mean": 0.6023,
+"progress": 0.0035,
+"reward": 0.103,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7680,
+"did": 1,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.5677,
+"stories": 0.9841
+},
+"mean": 0.5937,
+"progress": -0.00865,
+"reward": -0.416,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7744,
+"did": 2,
+"quiz": {
+"real_questions": 0.2135,
+"fill_in_the_blank": 0.6094,
+"stories": 0.9947
+},
+"mean": 0.6059,
+"progress": 0.01221,
+"reward": 0.577,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7808,
+"did": 3,
+"quiz": {
+"real_questions": 0.2083,
+"fill_in_the_blank": 0.6094,
+"stories": 0.9735
+},
+"mean": 0.5971,
+"progress": -0.00879,
+"reward": -0.46,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7872,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.5781,
+"stories": 0.9735
+},
+"mean": 0.6006,
+"progress": 0.00347,
+"reward": 0.172,
+"next": 2,
+"quiz_s": 2.4,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 7936,
+"did": 2,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9735
+},
+"mean": 0.6144,
+"progress": 0.01389,
+"reward": 0.678,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8000,
+"did": 3,
+"quiz": {
+"real_questions": 0.2135,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9788
+},
+"mean": 0.6093,
+"progress": -0.00518,
+"reward": -0.287,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8064,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.5938,
+"stories": 0.9788
+},
+"mean": 0.6058,
+"progress": -0.00347,
+"reward": -0.195,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8128,
+"did": 2,
+"quiz": {
+"real_questions": 0.2344,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9841
+},
+"mean": 0.6128,
+"progress": 0.00697,
+"reward": 0.329,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8192,
+"did": 3,
+"quiz": {
+"real_questions": 0.2083,
+"fill_in_the_blank": 0.625,
+"stories": 0.9841
+},
+"mean": 0.6058,
+"progress": -0.00694,
+"reward": -0.373,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8256,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.5885,
+"stories": 0.9841
+},
+"mean": 0.6058,
+"progress": -0.0,
+"reward": -0.03,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8320,
+"did": 2,
+"quiz": {
+"real_questions": 0.2188,
+"fill_in_the_blank": 0.6094,
+"stories": 0.9841
+},
+"mean": 0.6041,
+"progress": -0.00174,
+"reward": -0.111,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8384,
+"did": 3,
+"quiz": {
+"real_questions": 0.2083,
+"fill_in_the_blank": 0.5938,
+"stories": 0.9841
+},
+"mean": 0.5954,
+"progress": -0.00868,
+"reward": -0.447,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8448,
+"did": 1,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.5885,
+"stories": 0.9841
+},
+"mean": 0.6093,
+"progress": 0.01389,
+"reward": 0.717,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8512,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.599,
+"stories": 0.9894
+},
+"mean": 0.6145,
+"progress": 0.00524,
+"reward": 0.256,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8576,
+"did": 3,
+"quiz": {
+"real_questions": 0.2708,
+"fill_in_the_blank": 0.6094,
+"stories": 0.9947
+},
+"mean": 0.625,
+"progress": 0.01044,
+"reward": 0.508,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8640,
+"did": 1,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.5729,
+"stories": 0.9894
+},
+"mean": 0.6093,
+"progress": -0.01565,
+"reward": -0.824,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8704,
+"did": 2,
+"quiz": {
+"real_questions": 0.224,
+"fill_in_the_blank": 0.625,
+"stories": 0.9947
+},
+"mean": 0.6146,
+"progress": 0.00524,
+"reward": 0.25,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8768,
+"did": 3,
+"quiz": {
+"real_questions": 0.2135,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9788
+},
+"mean": 0.6093,
+"progress": -0.00529,
+"reward": -0.297,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8832,
+"did": 1,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.5938,
+"stories": 0.9841
+},
+"mean": 0.6058,
+"progress": -0.00344,
+"reward": -0.194,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8896,
+"did": 2,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9788
+},
+"mean": 0.6179,
+"progress": 0.01213,
+"reward": 0.587,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 8960,
+"did": 3,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9788
+},
+"mean": 0.6284,
+"progress": 0.01042,
+"reward": 0.489,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9024,
+"did": 1,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6146,
+"stories": 0.9788
+},
+"mean": 0.6162,
+"progress": -0.01215,
+"reward": -0.633,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9088,
+"did": 2,
+"quiz": {
+"real_questions": 0.2812,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9788
+},
+"mean": 0.6301,
+"progress": 0.01389,
+"reward": 0.638,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9152,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9841
+},
+"mean": 0.6232,
+"progress": -0.00692,
+"reward": -0.366,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9216,
+"did": 1,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.5729,
+"stories": 0.9894
+},
+"mean": 0.6076,
+"progress": -0.0156,
+"reward": -0.756,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9280,
+"did": 2,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.625,
+"stories": 0.9894
+},
+"mean": 0.6145,
+"progress": 0.00694,
+"reward": 0.315,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9344,
+"did": 3,
+"quiz": {
+"real_questions": 0.2188,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9947
+},
+"mean": 0.618,
+"progress": 0.0035,
+"reward": 0.14,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9408,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.5938,
+"stories": 0.9894
+},
+"mean": 0.6111,
+"progress": -0.00697,
+"reward": -0.35,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9472,
+"did": 2,
+"quiz": {
+"real_questions": 0.224,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9947
+},
+"mean": 0.6198,
+"progress": 0.00871,
+"reward": 0.404,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9536,
+"did": 3,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9841
+},
+"mean": 0.6249,
+"progress": 0.00515,
+"reward": 0.217,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9600,
+"did": 1,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6042,
+"stories": 0.9947
+},
+"mean": 0.6215,
+"progress": -0.00342,
+"reward": -0.197,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9664,
+"did": 2,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9947
+},
+"mean": 0.6198,
+"progress": -0.00174,
+"reward": -0.103,
+"next": 3,
+"quiz_s": 2.4,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9728,
+"did": 3,
+"quiz": {
+"real_questions": 0.2344,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9947
+},
+"mean": 0.6163,
+"progress": -0.00347,
+"reward": -0.215,
+"next": 1,
+"quiz_s": 2.4,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9792,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6042,
+"stories": 0.9894
+},
+"mean": 0.6128,
+"progress": -0.0035,
+"reward": -0.205,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9856,
+"did": 2,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9947
+},
+"mean": 0.6371,
+"progress": 0.02433,
+"reward": 1.0,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9920,
+"did": 3,
+"quiz": {
+"real_questions": 0.2344,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9947
+},
+"mean": 0.6232,
+"progress": -0.01389,
+"reward": -0.725,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 9984,
+"did": 1,
+"quiz": {
+"real_questions": 0.2344,
+"fill_in_the_blank": 0.625,
+"stories": 0.9947
+},
+"mean": 0.618,
+"progress": -0.00521,
+"reward": -0.305,
+"next": 2,
+"quiz_s": 2.4,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10048,
+"did": 2,
+"quiz": {
+"real_questions": 0.2344,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9894
+},
+"mean": 0.618,
+"progress": -3e-05,
+"reward": -0.018,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10112,
+"did": 3,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6284,
+"progress": 0.01042,
+"reward": 0.528,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10176,
+"did": 1,
+"quiz": {
+"real_questions": 0.224,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9894
+},
+"mean": 0.6163,
+"progress": -0.01215,
+"reward": -0.672,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10240,
+"did": 2,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9894
+},
+"mean": 0.6215,
+"progress": 0.00521,
+"reward": 0.283,
+"next": 3,
+"quiz_s": 2.5,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10304,
+"did": 3,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9894
+},
+"mean": 0.6163,
+"progress": -0.00521,
+"reward": -0.296,
+"next": 1,
+"quiz_s": 2.4,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10368,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9841
+},
+"mean": 0.6197,
+"progress": 0.00344,
+"reward": 0.193,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10432,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9841
+},
+"mean": 0.6197,
+"progress": 0.0,
+"reward": -0.004,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10496,
+"did": 3,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9894
+},
+"mean": 0.6197,
+"progress": 3e-05,
+"reward": -0.014,
+"next": 1,
+"quiz_s": 2.5,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10560,
+"did": 1,
+"quiz": {
+"real_questions": 0.2812,
+"fill_in_the_blank": 0.5885,
+"stories": 0.9947
+},
+"mean": 0.6215,
+"progress": 0.00176,
+"reward": 0.087,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10624,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9947
+},
+"mean": 0.625,
+"progress": 0.00347,
+"reward": 0.168,
+"next": 3,
+"quiz_s": 2.4,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10688,
+"did": 3,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.599,
+"stories": 0.9947
+},
+"mean": 0.6128,
+"progress": -0.01215,
+"reward": -0.716,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10752,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.5885,
+"stories": 0.9947
+},
+"mean": 0.6111,
+"progress": -0.00174,
+"reward": -0.114,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10816,
+"did": 2,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6094,
+"stories": 0.9947
+},
+"mean": 0.6163,
+"progress": 0.00521,
+"reward": 0.282,
+"next": 3,
+"quiz_s": 2.4,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10880,
+"did": 3,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6146,
+"stories": 0.9947
+},
+"mean": 0.618,
+"progress": 0.00174,
+"reward": 0.072,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 10944,
+"did": 1,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6146,
+"stories": 0.9894
+},
+"mean": 0.6215,
+"progress": 0.00344,
+"reward": 0.184,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11008,
+"did": 2,
+"quiz": {
+"real_questions": 0.2865,
+"fill_in_the_blank": 0.6146,
+"stories": 0.9841
+},
+"mean": 0.6284,
+"progress": 0.00692,
+"reward": 0.372,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11072,
+"did": 3,
+"quiz": {
+"real_questions": 0.276,
+"fill_in_the_blank": 0.6094,
+"stories": 0.9841
+},
+"mean": 0.6232,
+"progress": -0.00521,
+"reward": -0.334,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11136,
+"did": 1,
+"quiz": {
+"real_questions": 0.2812,
+"fill_in_the_blank": 0.625,
+"stories": 0.9788
+},
+"mean": 0.6284,
+"progress": 0.00518,
+"reward": 0.296,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11200,
+"did": 2,
+"quiz": {
+"real_questions": 0.2812,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9841
+},
+"mean": 0.6319,
+"progress": 0.0035,
+"reward": 0.184,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11264,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9841
+},
+"mean": 0.6232,
+"progress": -0.00868,
+"reward": -0.541,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11328,
+"did": 1,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6146,
+"stories": 0.9841
+},
+"mean": 0.6214,
+"progress": -0.00174,
+"reward": -0.115,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11392,
+"did": 2,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.625,
+"stories": 0.9841
+},
+"mean": 0.6232,
+"progress": 0.00174,
+"reward": 0.084,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11456,
+"did": 3,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9735
+},
+"mean": 0.6179,
+"progress": -0.00526,
+"reward": -0.333,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11520,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.625,
+"stories": 0.9841
+},
+"mean": 0.6197,
+"progress": 0.00179,
+"reward": 0.089,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11584,
+"did": 2,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9841
+},
+"mean": 0.6267,
+"progress": 0.00694,
+"reward": 0.384,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11648,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9841
+},
+"mean": 0.6249,
+"progress": -0.00174,
+"reward": -0.128,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11712,
+"did": 1,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9788
+},
+"mean": 0.6214,
+"progress": -0.0035,
+"reward": -0.228,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11776,
+"did": 2,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9735
+},
+"mean": 0.6249,
+"progress": 0.00344,
+"reward": 0.219,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11840,
+"did": 3,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.651,
+"stories": 0.9788
+},
+"mean": 0.6232,
+"progress": -0.00171,
+"reward": -0.132,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11904,
+"did": 1,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9894
+},
+"mean": 0.6284,
+"progress": 0.00526,
+"reward": 0.33,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 11968,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.625,
+"stories": 0.9894
+},
+"mean": 0.6232,
+"progress": -0.00521,
+"reward": -0.364,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12032,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.625,
+"stories": 0.9947
+},
+"mean": 0.625,
+"progress": 0.00176,
+"reward": 0.092,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12096,
+"did": 1,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9947
+},
+"mean": 0.6302,
+"progress": 0.00521,
+"reward": 0.337,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12160,
+"did": 2,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9894
+},
+"mean": 0.6197,
+"progress": -0.01044,
+"reward": -0.696,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12224,
+"did": 3,
+"quiz": {
+"real_questions": 0.224,
+"fill_in_the_blank": 0.625,
+"stories": 0.9894
+},
+"mean": 0.6128,
+"progress": -0.00694,
+"reward": -0.475,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12288,
+"did": 1,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9894
+},
+"mean": 0.6163,
+"progress": 0.00347,
+"reward": 0.268,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12352,
+"did": 2,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6094,
+"stories": 0.9788
+},
+"mean": 0.6093,
+"progress": -0.007,
+"reward": -0.481,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12416,
+"did": 3,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.625,
+"stories": 0.9947
+},
+"mean": 0.6163,
+"progress": 0.00703,
+"reward": 0.511,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12480,
+"did": 1,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9841
+},
+"mean": 0.618,
+"progress": 0.00168,
+"reward": 0.121,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12544,
+"did": 2,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9841
+},
+"mean": 0.6145,
+"progress": -0.00347,
+"reward": -0.256,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12608,
+"did": 3,
+"quiz": {
+"real_questions": 0.2344,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9841
+},
+"mean": 0.618,
+"progress": 0.00347,
+"reward": 0.253,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12672,
+"did": 1,
+"quiz": {
+"real_questions": 0.224,
+"fill_in_the_blank": 0.625,
+"stories": 0.9841
+},
+"mean": 0.611,
+"progress": -0.00694,
+"reward": -0.518,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12736,
+"did": 2,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9841
+},
+"mean": 0.6145,
+"progress": 0.00347,
+"reward": 0.282,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12800,
+"did": 3,
+"quiz": {
+"real_questions": 0.2292,
+"fill_in_the_blank": 0.625,
+"stories": 0.9894
+},
+"mean": 0.6145,
+"progress": 3e-05,
+"reward": 0.013,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12864,
+"did": 1,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9894
+},
+"mean": 0.6163,
+"progress": 0.00174,
+"reward": 0.139,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12928,
+"did": 2,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6146,
+"stories": 0.9894
+},
+"mean": 0.6163,
+"progress": 0.0,
+"reward": 0.0,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 12992,
+"did": 3,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9947
+},
+"mean": 0.6198,
+"progress": 0.0035,
+"reward": 0.259,
+"next": 1,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13056,
+"did": 1,
+"quiz": {
+"real_questions": 0.224,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9947
+},
+"mean": 0.618,
+"progress": -0.00174,
+"reward": -0.123,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13120,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9947
+},
+"mean": 0.6232,
+"progress": 0.00521,
+"reward": 0.502,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13184,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9894
+},
+"mean": 0.6249,
+"progress": 0.00171,
+"reward": 0.153,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13248,
+"did": 1,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.625,
+"stories": 0.9894
+},
+"mean": 0.618,
+"progress": -0.00694,
+"reward": -0.663,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13312,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9894
+},
+"mean": 0.6284,
+"progress": 0.01042,
+"reward": 0.994,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13376,
+"did": 3,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.651,
+"stories": 0.9947
+},
+"mean": 0.6319,
+"progress": 0.0035,
+"reward": 0.321,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13440,
+"did": 1,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9894
+},
+"mean": 0.6249,
+"progress": -0.00697,
+"reward": -0.702,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13504,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6719,
+"stories": 0.9894
+},
+"mean": 0.6371,
+"progress": 0.01215,
+"reward": 1.0,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13568,
+"did": 3,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6771,
+"stories": 0.9947
+},
+"mean": 0.6441,
+"progress": 0.00697,
+"reward": 0.612,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13632,
+"did": 1,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9947
+},
+"mean": 0.6337,
+"progress": -0.01042,
+"reward": -0.97,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13696,
+"did": 2,
+"quiz": {
+"real_questions": 0.2344,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9947
+},
+"mean": 0.6198,
+"progress": -0.01389,
+"reward": -1.0,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13760,
+"did": 3,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9947
+},
+"mean": 0.6232,
+"progress": 0.00347,
+"reward": 0.293,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13824,
+"did": 1,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9947
+},
+"mean": 0.6284,
+"progress": 0.00521,
+"reward": 0.436,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13888,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9894
+},
+"mean": 0.6284,
+"progress": -3e-05,
+"reward": -0.03,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 13952,
+"did": 3,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9894
+},
+"mean": 0.6336,
+"progress": 0.00521,
+"reward": 0.42,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14016,
+"did": 1,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9841
+},
+"mean": 0.6284,
+"progress": -0.00524,
+"reward": -0.482,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14080,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6319,
+"progress": 0.0035,
+"reward": 0.283,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14144,
+"did": 3,
+"quiz": {
+"real_questions": 0.2708,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6371,
+"progress": 0.00521,
+"reward": 0.428,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14208,
+"did": 1,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9947
+},
+"mean": 0.6319,
+"progress": -0.00518,
+"reward": -0.461,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14272,
+"did": 2,
+"quiz": {
+"real_questions": 0.2708,
+"fill_in_the_blank": 0.6667,
+"stories": 0.9947
+},
+"mean": 0.6441,
+"progress": 0.01215,
+"reward": 0.997,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14336,
+"did": 3,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9947
+},
+"mean": 0.6389,
+"progress": -0.00521,
+"reward": -0.459,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14400,
+"did": 1,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9894
+},
+"mean": 0.6302,
+"progress": -0.00871,
+"reward": -0.722,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14464,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6667,
+"stories": 0.9894
+},
+"mean": 0.6371,
+"progress": 0.00694,
+"reward": 0.56,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14528,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6615,
+"stories": 1.0
+},
+"mean": 0.6389,
+"progress": 0.00179,
+"reward": 0.121,
+"next": 1,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14592,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9947
+},
+"mean": 0.6337,
+"progress": -0.00524,
+"reward": -0.454,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14656,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9947
+},
+"mean": 0.6371,
+"progress": 0.00347,
+"reward": 0.259,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14720,
+"did": 3,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6302,
+"progress": -0.00697,
+"reward": -0.594,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14784,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6667,
+"stories": 0.9788
+},
+"mean": 0.6301,
+"progress": -6e-05,
+"reward": -0.01,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14848,
+"did": 2,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9894
+},
+"mean": 0.6232,
+"progress": -0.00689,
+"reward": -0.567,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14912,
+"did": 3,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6284,
+"progress": 0.00521,
+"reward": 0.418,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 14976,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6319,
+"progress": 0.00347,
+"reward": 0.274,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15040,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9947
+},
+"mean": 0.6354,
+"progress": 0.0035,
+"reward": 0.268,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15104,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9947
+},
+"mean": 0.6354,
+"progress": 0.0,
+"reward": -0.012,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15168,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9947
+},
+"mean": 0.625,
+"progress": -0.01042,
+"reward": -0.846,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15232,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6198,
+"stories": 0.9947
+},
+"mean": 0.6232,
+"progress": -0.00174,
+"reward": -0.138,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15296,
+"did": 3,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.625,
+"stories": 0.9894
+},
+"mean": 0.6215,
+"progress": -0.00176,
+"reward": -0.13,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15360,
+"did": 1,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9894
+},
+"mean": 0.6302,
+"progress": 0.00868,
+"reward": 0.697,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15424,
+"did": 2,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9947
+},
+"mean": 0.6337,
+"progress": 0.0035,
+"reward": 0.257,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15488,
+"did": 3,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9841
+},
+"mean": 0.6249,
+"progress": -0.00874,
+"reward": -0.727,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15552,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6354,
+"stories": 0.9841
+},
+"mean": 0.6232,
+"progress": -0.00174,
+"reward": -0.167,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15616,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.625,
+"stories": 0.9841
+},
+"mean": 0.6197,
+"progress": -0.00347,
+"reward": -0.296,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15680,
+"did": 3,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9788
+},
+"mean": 0.6197,
+"progress": -3e-05,
+"reward": -0.005,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15744,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6302,
+"stories": 0.9788
+},
+"mean": 0.6197,
+"progress": 0.0,
+"reward": -0.009,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15808,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9788
+},
+"mean": 0.6266,
+"progress": 0.00694,
+"reward": 0.562,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15872,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9788
+},
+"mean": 0.6318,
+"progress": 0.00521,
+"reward": 0.401,
+"next": 1,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 15936,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.651,
+"stories": 0.9788
+},
+"mean": 0.6266,
+"progress": -0.00521,
+"reward": -0.454,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16000,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9788
+},
+"mean": 0.6232,
+"progress": -0.00347,
+"reward": -0.302,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16064,
+"did": 3,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9788
+},
+"mean": 0.6232,
+"progress": 0.0,
+"reward": -0.011,
+"next": 1,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16128,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9788
+},
+"mean": 0.6232,
+"progress": 0.0,
+"reward": -0.011,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16192,
+"did": 2,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9788
+},
+"mean": 0.6232,
+"progress": 0.0,
+"reward": -0.006,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16256,
+"did": 3,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9841
+},
+"mean": 0.6301,
+"progress": 0.00697,
+"reward": 0.553,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16320,
+"did": 1,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.651,
+"stories": 0.9841
+},
+"mean": 0.6301,
+"progress": 0.0,
+"reward": -0.011,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16384,
+"did": 2,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6667,
+"stories": 0.9841
+},
+"mean": 0.6319,
+"progress": 0.00174,
+"reward": 0.132,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16448,
+"did": 3,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9841
+},
+"mean": 0.6284,
+"progress": -0.00347,
+"reward": -0.308,
+"next": 1,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16512,
+"did": 1,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9788
+},
+"mean": 0.6301,
+"progress": 0.00171,
+"reward": 0.144,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16576,
+"did": 2,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.651,
+"stories": 0.9841
+},
+"mean": 0.6267,
+"progress": -0.00344,
+"reward": -0.288,
+"next": 3,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16640,
+"did": 3,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6302,
+"progress": 0.0035,
+"reward": 0.296,
+"next": 1,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16704,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6284,
+"progress": -0.00174,
+"reward": -0.143,
+"next": 2,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16768,
+"did": 2,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9894
+},
+"mean": 0.6371,
+"progress": 0.00868,
+"reward": 0.798,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16832,
+"did": 3,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6667,
+"stories": 0.9894
+},
+"mean": 0.6388,
+"progress": 0.00174,
+"reward": 0.153,
+"next": 1,
+"quiz_s": 2.0,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16896,
+"did": 1,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6667,
+"stories": 0.9894
+},
+"mean": 0.6336,
+"progress": -0.00521,
+"reward": -0.548,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 16960,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6667,
+"stories": 0.9894
+},
+"mean": 0.6354,
+"progress": 0.00174,
+"reward": 0.15,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17024,
+"did": 3,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9894
+},
+"mean": 0.6336,
+"progress": -0.00174,
+"reward": -0.186,
+"next": 1,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17088,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6319,
+"progress": -0.00174,
+"reward": -0.182,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17152,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6319,
+"progress": 0.0,
+"reward": 0.004,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17216,
+"did": 3,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6319,
+"progress": 0.0,
+"reward": -0.007,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17280,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9841
+},
+"mean": 0.6319,
+"progress": -3e-05,
+"reward": -0.003,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17344,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9894
+},
+"mean": 0.6284,
+"progress": -0.00344,
+"reward": -0.342,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17408,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9894
+},
+"mean": 0.6284,
+"progress": 0.0,
+"reward": 0.007,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17472,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9841
+},
+"mean": 0.6301,
+"progress": 0.00171,
+"reward": 0.226,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17536,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9894
+},
+"mean": 0.6354,
+"progress": 0.00524,
+"reward": 0.602,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17600,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9894
+},
+"mean": 0.6354,
+"progress": 0.0,
+"reward": -0.012,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17664,
+"did": 1,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9841
+},
+"mean": 0.6319,
+"progress": -0.0035,
+"reward": -0.409,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17728,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9841
+},
+"mean": 0.6301,
+"progress": -0.00174,
+"reward": -0.188,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17792,
+"did": 3,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6319,
+"progress": 0.00176,
+"reward": 0.22,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17856,
+"did": 1,
+"quiz": {
+"real_questions": 0.2708,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6371,
+"progress": 0.00521,
+"reward": 0.631,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17920,
+"did": 2,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9894
+},
+"mean": 0.6371,
+"progress": 0.0,
+"reward": -0.017,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 17984,
+"did": 3,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6354,
+"progress": -0.00174,
+"reward": -0.229,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18048,
+"did": 1,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6371,
+"progress": 0.00174,
+"reward": 0.187,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18112,
+"did": 2,
+"quiz": {
+"real_questions": 0.2656,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9894
+},
+"mean": 0.6388,
+"progress": 0.00174,
+"reward": 0.199,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18176,
+"did": 3,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9894
+},
+"mean": 0.6371,
+"progress": -0.00174,
+"reward": -0.241,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18240,
+"did": 1,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9894
+},
+"mean": 0.6371,
+"progress": 0.0,
+"reward": -0.005,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18304,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6319,
+"progress": -0.00521,
+"reward": -0.666,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18368,
+"did": 3,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6319,
+"progress": 0.0,
+"reward": -0.019,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18432,
+"did": 1,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6336,
+"progress": 0.00174,
+"reward": 0.215,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18496,
+"did": 2,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9894
+},
+"mean": 0.6249,
+"progress": -0.00868,
+"reward": -1.0,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18560,
+"did": 3,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6284,
+"progress": 0.00347,
+"reward": 0.489,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18624,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9894
+},
+"mean": 0.6267,
+"progress": -0.00174,
+"reward": -0.224,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18688,
+"did": 2,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6354,
+"progress": 0.00868,
+"reward": 1.0,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18752,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9894
+},
+"mean": 0.6354,
+"progress": 0.0,
+"reward": -0.034,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18816,
+"did": 1,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6336,
+"progress": -0.00174,
+"reward": -0.287,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18880,
+"did": 2,
+"quiz": {
+"real_questions": 0.2448,
+"fill_in_the_blank": 0.6667,
+"stories": 0.9894
+},
+"mean": 0.6336,
+"progress": 0.0,
+"reward": -0.04,
+"next": 3,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 18944,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6719,
+"stories": 0.9894
+},
+"mean": 0.6388,
+"progress": 0.00521,
+"reward": 0.674,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19008,
+"did": 1,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6354,
+"progress": -0.00347,
+"reward": -0.522,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19072,
+"did": 2,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6336,
+"progress": -0.00174,
+"reward": -0.258,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19136,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6562,
+"stories": 0.9894
+},
+"mean": 0.6336,
+"progress": 0.0,
+"reward": -0.021,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19200,
+"did": 1,
+"quiz": {
+"real_questions": 0.2604,
+"fill_in_the_blank": 0.6615,
+"stories": 0.9894
+},
+"mean": 0.6371,
+"progress": 0.00347,
+"reward": 0.478,
+"next": 2,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19264,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6302,
+"progress": -0.00694,
+"reward": -1.0,
+"next": 3,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19328,
+"did": 3,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9894
+},
+"mean": 0.6302,
+"progress": 0.0,
+"reward": -0.02,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19392,
+"did": 1,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6319,
+"progress": 0.00174,
+"reward": 0.223,
+"next": 2,
+"quiz_s": 2.1,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19456,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9894
+},
+"mean": 0.6284,
+"progress": -0.00347,
+"reward": -0.507,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19520,
+"did": 3,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6302,
+"progress": 0.00174,
+"reward": 0.255,
+"next": 1,
+"quiz_s": 2.3,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19584,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9894
+},
+"mean": 0.6284,
+"progress": -0.00174,
+"reward": -0.245,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19648,
+"did": 2,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9894
+},
+"mean": 0.6232,
+"progress": -0.00521,
+"reward": -0.741,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19712,
+"did": 3,
+"quiz": {
+"real_questions": 0.2396,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9894
+},
+"mean": 0.6232,
+"progress": 0.0,
+"reward": 0.02,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19776,
+"did": 1,
+"quiz": {
+"real_questions": 0.2552,
+"fill_in_the_blank": 0.6458,
+"stories": 0.9894
+},
+"mean": 0.6302,
+"progress": 0.00694,
+"reward": 0.971,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19840,
+"did": 2,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6302,
+"progress": 0.0,
+"reward": 0.0,
+"next": 3,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19904,
+"did": 3,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.651,
+"stories": 0.9894
+},
+"mean": 0.6302,
+"progress": 0.0,
+"reward": -0.005,
+"next": 1,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+},
+{
+"step": 19968,
+"did": 1,
+"quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9894
+},
+"mean": 0.6267,
+"progress": -0.00347,
+"reward": -0.494,
+"next": 2,
+"quiz_s": 2.2,
+"choose_s": 0.0,
+"mistakes": 3000
+}
+],
+"restarts": 0,
+"minutes": 60.1,
+"recent_shares": {
+"real_questions": 0.34,
+"fill_in_the_blank": 0.34,
+"stories": 0.32,
+"review_mistakes": 0.0
+},
+"shares": {
+"real_questions": 0.332,
+"fill_in_the_blank": 0.335,
+"stories": 0.332,
+"review_mistakes": 0.0
+},
+"last_quiz": {
+"real_questions": 0.25,
+"fill_in_the_blank": 0.6406,
+"stories": 0.9894
+},
+"mean_progress_per_block": 0.00021,
+"done": true
+}
