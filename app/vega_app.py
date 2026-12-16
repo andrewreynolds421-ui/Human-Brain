@@ -162,8 +162,18 @@ class App:
         self.help = ttk.Label(r, text="", style="Dim.TLabel", wraplength=1040, justify="left"); self.help.pack(fill="x", padx=14, pady=(2, 6))
 
         body = ttk.Frame(r); body.pack(fill="both", expand=True, padx=12)
+        right = ttk.Frame(body, style="Panel.TFrame", width=380); right.pack(side="right", fill="y", padx=(10, 0)); right.pack_propagate(False)
+        self.side_title = ttk.Label(right, text="", style="Panel.TLabel", font=("Segoe UI", 10, "bold")); self.side_title.pack(anchor="w", padx=10, pady=(8, 4))
+        self.side = scrolledtext.ScrolledText(right, width=30, wrap="word", bg="#121820", fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 10), padx=8, pady=6)
+        self.side.pack(fill="both", expand=True, padx=8); self.side.tag_configure("age", foreground="#7b8794")
+        btns = ttk.Frame(right, style="Panel.TFrame"); btns.pack(fill="x", padx=8, pady=8)
+        self.b_clear = ttk.Button(btns, text="Forget all", command=self.clear); self.b_clear.pack(side="left")
+        self.b_day = ttk.Button(btns, text="Next day", command=self.next_day); self.b_day.pack(side="left", padx=6)
+        self.details = tk.BooleanVar(value=True)
+        ttk.Checkbutton(btns, text="Details", variable=self.details).pack(side="left", padx=(6, 0))
+
         left = ttk.Frame(body); left.pack(side="left", fill="both", expand=True)
-        self.chat = scrolledtext.ScrolledText(left, wrap="word", bg=PANEL, fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 11), padx=10, pady=8, state="disabled")
+        self.chat = scrolledtext.ScrolledText(left, width=40, wrap="word", bg=PANEL, fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 11), padx=10, pady=8, state="disabled")
         self.chat.pack(fill="both", expand=True)
         self.chat.tag_configure("you", foreground="#8fbcbb"); self.chat.tag_configure("vega", foreground=ACC)
         self.chat.tag_configure("note", foreground="#7b8794", font=("Segoe UI", 9)); self.chat.tag_configure("err", foreground="#bf616a")
@@ -171,16 +181,6 @@ class App:
         self.entry = tk.Entry(row, bg="#1c2530", fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 12))
         self.entry.pack(side="left", fill="x", expand=True, ipady=6); self.entry.bind("<Return>", lambda e: self.send())
         ttk.Button(row, text="Send", command=self.send).pack(side="left", padx=(6, 0))
-
-        right = ttk.Frame(body, style="Panel.TFrame", width=380); right.pack(side="left", fill="y", padx=(10, 0)); right.pack_propagate(False)
-        self.side_title = ttk.Label(right, text="", style="Panel.TLabel", font=("Segoe UI", 10, "bold")); self.side_title.pack(anchor="w", padx=10, pady=(8, 4))
-        self.side = scrolledtext.ScrolledText(right, wrap="word", bg="#121820", fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 10), padx=8, pady=6)
-        self.side.pack(fill="both", expand=True, padx=8); self.side.tag_configure("age", foreground="#7b8794")
-        btns = ttk.Frame(right, style="Panel.TFrame"); btns.pack(fill="x", padx=8, pady=8)
-        self.b_clear = ttk.Button(btns, text="Forget all", command=self.clear); self.b_clear.pack(side="left")
-        self.b_day = ttk.Button(btns, text="Next day", command=self.next_day); self.b_day.pack(side="left", padx=6)
-        self.details = tk.BooleanVar(value=True)
-        ttk.Checkbutton(btns, text="Details", variable=self.details).pack(side="left", padx=(6, 0))
 
         r.protocol("WM_DELETE_WINDOW", self.close); r.after(100, self.poll); self.test = None
         self.logs = {m: [] for m, _ in MODES}
