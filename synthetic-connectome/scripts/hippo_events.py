@@ -1066,6 +1066,14 @@ def main():
         tw = np.ones(len(T)) / len(T)                                                         # how often each task is practised (--prio changes this)
 
         def task_items(n):
+            if STUDY is not None:                                                             # Stage 130: VEGA chose this block's lessons (scripts/study.py)
+                g_ = STUDY.tasks_now()
+                if g_ is None: return STUDY.review(n)                                         # review its own recent mistakes
+                out = []
+                for k in rng.choice(g_, n):
+                    tr = tasks[T[k]]["train"]; out.append(clutter(augment(tr[int(rng.integers(len(tr)))], T[k])))
+                    if NOVEL: out[-1] = nov_train(out[-1])
+                return out
             if a.mix:                                                                         # interleaved: every question from its own task
                 if TL:                                                                        # Stage 118: all life or all bAbI, each task still drawn at its weight
                     lf = np.array([t > 30 for t in T]); pk = lf if rng.random() < (LIFE_SHARE if LIFE_SHARE and 0 < lf.sum() < len(T) else tw[lf].sum()) else ~lf
@@ -1092,7 +1100,7 @@ def main():
             err = np.array([1 - accuracy(tasks[t][src][:64]) for t in T])
             tw = 0.5 / len(T) + 0.5 * (err + 0.02) / (err + 0.02).sum()
             return err
-        PASS = None
+        PASS = None; STUDY = None
         if os.environ.get("PASSAGES"):
             raw = json.load(gzip.open(os.environ["PASSAGES"], "rt")); PASS = {sp: {b: [passage_item(it) for it in raw[sp][b]] for b in raw[sp]} for sp in raw}
         path = os.path.join(DATA, f"{tag}s{a.seed}.pt"); ck = path + ".ckpt"; start = 0; log = []; t0 = time.time(); last = time.time(); used = 0.0
@@ -1134,11 +1142,27 @@ def main():
                 D_IDS = {id(it) for t_ in [int(x) for x in os.environ.get("DISTILL_TASKS", "17").split(",")] if t_ in tasks for it in tasks[t_]["train"]}
                 D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1))
                 print("teacher:", os.environ["TEACHER"], "stories it teaches:", len(D_IDS), flush=True)
+            STUDY = None
+            if os.environ.get("STUDY"):                                                        # Stage 130: VEGA chooses its own lessons
+                import study as SD
+
+                def judge_lg(lg_, its):                                                        # right or wrong, as the tests mark it
+                    with torch.no_grad():
+                        if COPY: return np.array([p_ == tgt(i) for p_, i in zip(copy_pick(lg_, its)[0], its)])
+                        return lg_.argmax(1).numpy() == np.array([i["y"] for i in its])
+
+                def judge(its):
+                    net.eval(); r_ = []
+                    with torch.no_grad():
+                        for k0 in range(0, len(its), 32): ch = its[k0:k0 + 32]; lg_, _ = net(*batch(ch)); r_.append(judge_lg(lg_, ch))
+                    net.train(); return np.concatenate(r_)
+                STUDY = SD.Study(os.environ["STUDY"], T, tasks, judge, np.random.default_rng(1300 + a.seed), os.path.join(OUT, f"study_{tag}s{a.seed}.json"), a.seed)
             for step in range(start, QUESTIONS // BS):
+                if STUDY is not None: STUDY.decide(step, step / max(1, QUESTIONS // BS))
                 hay_now[0] = int(HAY_TRAIN * min(1.0, step / max(1, QUESTIONS // BS) / float(os.environ.get("HAY_RAMP", 0.5))))   # Stage 113: clutter grows over the first half
                 if time.time() - last > 600:
                     torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), step=step, log=log, rng=rng.bit_generator.state, used=used + time.time() - t0), ck + ".tmp"); os.replace(ck + ".tmp", ck); last = time.time()
-                u = rng.random()
+                u = rng.random() if STUDY is None else 2.0                                        # (Stage 130: every lesson is the planner's)
                 if u < P_WORLD: items = world_batch(rng, BS) if not NOVEL else world_batch(rng, BS, NV[0] if rng.random() < NOVEL_SHARE else None)
                 elif PASS and u < P_WORLD + P_PASS:
                     bd = list(PASS["train"])[int(rng.integers(len(PASS["train"])))]; tr = PASS["train"][bd]; items = [tr[i] for i in rng.choice(len(tr), BS, replace=False)]
@@ -1156,6 +1180,7 @@ def main():
                     net.n_think = torch.from_numpy(np.where(rng.random(len(items)) < 0.5, HOPS, rng.integers(2, HOPS, len(items)))); net.skip = net.n_think < HOPS
                 if TRIAL: net.n_loop = min(TRIAL, max([HOPS] + [len(i.get("supp") or []) + 2 for i in items]))   # Stage 111: room for the longest chain and a retry
                 lg, scs = net(*batch(items)); net.n_loop = None; skipped = net.skip; limit = net.n_think; net.skip = None; net.n_think = None; loss = torch.nn.functional.cross_entropy(lg, torch.tensor([i["y"] for i in items])) if not (COPY or NOVEL) else copy_loss(lg, items)
+                if STUDY is not None: STUDY.saw(items, judge_lg(lg.detach(), items))
                 if TCOPY: loss = teach_copy(lg, items, loss)                                     # Stage 127: the subject, as the small brain answered it
                 if TFILE is not None:                                                            # Stage 112b: same, from the saved answers
                     dix = [j for j, it in enumerate(items) if id(it) in TFILE and (skipped is None or not bool(skipped[j]))]
@@ -1239,6 +1264,7 @@ def main():
                 if (step + 1) % 1000 == 0 or step + 1 == QUESTIONS // BS:
                     log.append(dict(questions=(step + 1) * BS, minutes=round((used + time.time() - t0) / 60, 1), loss=round(float(loss.detach()), 3))); print(log[-1], flush=True)
             torch.save(net.state_dict(), path)
+            if STUDY is not None: STUDY.finish()
             if os.path.exists(ck): os.remove(ck)
         else: net.load_state_dict(fix_keys(torch.load(path)))
         if os.environ.get("EXPORT_MEM"):                                                       # Stage 114: write a life network out for RASPUTIN (numpy, no PyTorch)
