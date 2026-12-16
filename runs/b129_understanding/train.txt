@@ -1,0 +1,30 @@
+built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
+made-up names, e.g. ['droolin', 'prinelle', 'pebroockwick', 'gebeko', 'koowornut', 'kleeg'] (training) ['daffnut', 'sewoolet', 'loopreeffet', 'plitainin', 'pooreepet', 'grepoobin'] (test)
+training with clutter up to 400 sentences; filler to draw from: 35383
+not carried over (size changed): []
+<All keys matched successfully>
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/b125_understanding/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_b125_s0.pt
+/home/claude/synthetic-connectome/scripts/hippo_events.py:1228: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:249.)
+  if ix: loss = loss + ((net.space["delta"][ix] - torch.tensor([np.sum([MOVES[w] for w in items[i]["ans"]], 0) for i in ix], dtype=torch.float32)) ** 2).sum(-1).mean()
+{'questions': 16000, 'minutes': 15.3, 'loss': 1.54}
+{'questions': 32000, 'minutes': 33.6, 'loss': 1.332}
+{'questions': 48000, 'minutes': 51.6, 'loss': 6.463}
+{'questions': 64000, 'minutes': 68.7, 'loss': 5.583}
+task weights [0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045] errors [0.0, 0.05, 0.08, 0.0, 0.02, 0.0, 0.14, 0.02, 0.0, 0.0, 0.0, 0.0, 0.02, 0.05, 0.0, 0.0, 0.08, 0.0, 0.06, 0.0, 0.02, 0.14]
+{'questions': 80000, 'minutes': 86.6, 'loss': 3.082}
+{'questions': 96000, 'minutes': 105.3, 'loss': 0.012}
+{'questions': 112000, 'minutes': 122.7, 'loss': 1.567}
+{'questions': 128000, 'minutes': 140.0, 'loss': 0.008}
+task weights [0.032, 0.053, 0.067, 0.032, 0.039, 0.032, 0.096, 0.039, 0.032, 0.032, 0.032, 0.032, 0.039, 0.053, 0.032, 0.032, 0.067, 0.032, 0.06, 0.032, 0.039, 0.096] errors [0.0, 0.06, 0.06, 0.0, 0.02, 0.0, 0.08, 0.02, 0.0, 0.06, 0.02, 0.02, 0.0, 0.05, 0.0, 0.0, 0.03, 0.0, 0.02, 0.0, 0.0, 0.16]
+{'questions': 144000, 'minutes': 157.4, 'loss': 1.568}
+{'questions': 160000, 'minutes': 174.0, 'loss': 0.802}
+{'questions': 176000, 'minutes': 191.5, 'loss': 0.007}
+{'questions': 192000, 'minutes': 208.3, 'loss': 5.761}
+task weights [0.033, 0.063, 0.063, 0.033, 0.04, 0.033, 0.071, 0.04, 0.033, 0.063, 0.04, 0.04, 0.033, 0.056, 0.033, 0.033, 0.048, 0.033, 0.04, 0.033, 0.033, 0.109] errors [0.0, 0.02, 0.05, 0.0, 0.02, 0.0, 0.03, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.02, 0.0, 0.0, 0.05, 0.0, 0.05, 0.0, 0.0, 0.14]
+{'questions': 208000, 'minutes': 226.7, 'loss': 1.229}
+{'questions': 224000, 'minutes': 244.0, 'loss': 0.351}
+{'questions': 240000, 'minutes': 262.0, 'loss': 4.815}
+{'questions': 256000, 'minutes': 279.6, 'loss': 2.087}
+task weights [0.035, 0.045, 0.065, 0.035, 0.045, 0.035, 0.055, 0.035, 0.035, 0.035, 0.035, 0.035, 0.035, 0.045, 0.035, 0.035, 0.065, 0.035, 0.065, 0.035, 0.035, 0.123] errors [0.0, 0.05, 0.06, 0.02, 0.03, 0.0, 0.09, 0.0, 0.0, 0.0, 0.0, 0.0, 0.03, 0.02, 0.0, 0.02, 0.0, 0.08, 0.0, 0.0, 0.02, 0.06]
+{'questions': 272000, 'minutes': 297.1, 'loss': 1.533}
+{'questions': 288000, 'minutes': 314.9, 'loss': 0.57}
