@@ -1,0 +1,35 @@
+built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
+not carried over (size changed): []
+<All keys matched successfully>
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/s110_babi_s0/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_s110_s0.pt
+/home/claude/synthetic-connectome/scripts/hippo_events.py:833: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:249.)
+  if ix: loss = loss + ((net.space["delta"][ix] - torch.tensor([np.sum([MOVES[w] for w in items[i]["ans"]], 0) for i in ix], dtype=torch.float32)) ** 2).sum(-1).mean()
+{'questions': 16000, 'minutes': 4.6, 'loss': 2.109}
+{'questions': 32000, 'minutes': 9.4, 'loss': 4.256}
+{'questions': 48000, 'minutes': 14.0, 'loss': 4.122}
+{'questions': 64000, 'minutes': 18.7, 'loss': 0.578}
+qa1_single-supporting-fact 1.0 [1.0]
+qa2_two-supporting-facts 1.0 [1.0, 0.995]
+qa3_three-supporting-facts 0.99 [1.0, 1.0, 0.995]
+qa4_two-arg-relations 1.0 [1.0]
+qa5_three-arg-relations 0.995 [0.995]
+qa6_yes-no-questions 0.995 [1.0]
+qa7_counting 0.98 [1.0, 1.0, 0.926, 0.885, 1.0]
+qa8_lists-sets 0.995 [1.0, 0.991, 0.906, 1.0, 0.75]
+qa9_simple-negation 1.0 [1.0]
+qa10_indefinite-knowledge 1.0 [0.995]
+qa11_basic-coreference 1.0 [1.0, 1.0]
+qa12_conjunction 1.0 [1.0]
+qa13_compound-coreference 1.0 [1.0, 1.0]
+qa14_time-reasoning 0.995 [1.0, 0.995]
+qa15_basic-deduction 1.0 [1.0, 1.0]
+qa16_basic-induction 1.0 [1.0, 0.995, 0.995]
+qa17_positional-reasoning 0.965 [1.0, 1.0]
+qa18_size-reasoning 0.99 [0.66, 0.88]
+qa19_path-finding 0.965 [0.78, 0.975]
+qa20_agents-motivations 1.0 [1.0]
+qa21_nested-containers 0.885 [1.0, 1.0, 1.0, 0.987, 1.0]
+speech: {}
+examples: {}
+{'passages': {'1': 0.315, '2': 0.31, '3': 0.265, '4': 0.275, '5': 0.295, '6': 0.31, '7+': 0.285}, 'passages_reader': {'1': 0.435, '2': 0.375, '3': 0.34, '4': 0.38, '5': 0.29, '6': 0.325, '7+': 0.325}, 'passages_both': {'1': 0.445, '2': 0.395, '3': 0.365, '4': 0.365, '5': 0.34, '6': 0.42, '7+': 0.37}, 'passages_most_frequent': {'1': 0.19, '2': 0.3, '3': 0.295, '4': 0.275, '5': 0.27, '6': 0.33, '7+': 0.3}}
+{"seed": 0, "questions": 64000, "tasks": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 1.0, "qa3_three-supporting-facts": 0.99, "qa4_two-arg-relations": 1.0, "qa5_three-arg-relations": 0.995, "qa6_yes-no-questions": 0.995, "qa7_counting": 0.98, "qa8_lists-sets": 0.995, "qa9_simple-negation": 1.0, "qa10_indefinite-knowledge": 1.0, "qa11_basic-coreference": 1.0, "qa12_conjunction": 1.0, "qa13_compound-coreference": 1.0, "qa14_time-reasoning": 0.995, "qa15_basic-deduction": 1.0, "qa16_basic-induction": 1.0, "qa17_positional-reasoning": 0.965, "qa18_size-reasoning": 0.99, "qa19_path-finding": 0.965, "qa20_agents-motivations": 1.0, "qa21_nested-containers": 0.885}, "step_hits": {"qa1_single-supporting-fact": [1.0], "qa2_two-supporting-facts": [1.0, 0.995], "qa3_three-supporting-facts": [1.0, 1.0, 0.995], "qa4_two-arg-relations": [1.0], "qa5_three-arg-relations": [0.995], "qa6_yes-no-questions": [1.0], "qa7_counting": [1.0, 1.0, 0.926, 0.885, 1.0], "qa8_lists-sets": [1.0, 0.991, 0.906, 1.0, 0.75], "qa9_simple-negation": [1.0], "qa10_indefinite-knowledge": [0.995], "qa11_basic-coreference": [1.0, 1.0], "qa12_conjunction": [1.0], "qa13_compound-coreference": [1.0, 1.0], "qa14_time-reasoning": [1.0, 0.995], "qa15_basic-deduction": [1.0, 1.0], "qa16_basic-induction": [1.0, 0.995, 0.995], "qa17_positional-reasoning": [1.0, 1.0], "qa18_size-reasoning": [0.66, 0.88], "qa19_path-finding": [0.78, 0.975], "qa20_agents-motivations": [1.0], "qa21_nested-containers": [1.0, 1.0, 1.0, 0.987, 1.0]}, "config": {"reader": "stage 73", "sup": 1, "roles": true, "sem": false, "space": true, "space_sup": true, "entities": false, "reward": false, "hindsight": false, "passages": true, "one_answer_list": 62, "hops": 5, "tag": "events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_t116_", "n_params": 2689590}, "speech": {}, "speech_examples": {}, "passed_95": 20, "mean_error": 1.17, "recipe": {"wd": 0.0, "sched": "cos", "drop": 0.0, "mix": true, "prio": true, "fade": 0.0, "aug": 0.0, "val": true, "rel": 0, "daystamp": false, "speak": true, "know": true, "monitor": true, "wm": 4, "think": false, "conclude": false, "seq": true}, "val": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 1.0, "qa3_three-supporting-facts": 0.975, "qa4_two-arg-relations": 0.995, "qa5_three-arg-relations": 1.0, "qa6_yes-no-questions": 1.0, "qa7_counting": 0.935, "qa8_lists-sets": 1.0, "qa9_simple-negation": 1.0, "qa10_indefinite-knowledge": 1.0, "qa11_basic-coreference": 1.0, "qa12_conjunction": 1.0, "qa13_compound-coreference": 1.0, "qa14_time-reasoning": 1.0, "qa15_basic-deduction": 1.0, "qa16_basic-induction": 1.0, "qa17_positional-reasoning": 0.99, "qa18_size-reasoning": 0.955, "qa19_path-finding": 0.985, "qa20_agents-motivations": 1.0, "qa21_nested-containers": 1.0}, "val_mean_error": 0.79, "train_sample": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 1.0, "qa3_three-supporting-facts": 1.0, "qa4_two-arg-relations": 1

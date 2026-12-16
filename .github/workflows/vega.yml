@@ -1,0 +1,85 @@
+# VEGA training runs on GitHub's machines: all jobs at once. runs/jobs.json is either a list of jobs (one network per
+# machine, as always) or {"per_machine": k, "jobs": [...]}: k networks side by side on each machine (runs/run_pack.py).
+# Triggered by pushing a change to runs/jobs.json on this branch. Each job unpacks the VEGA bundle (vega-bundle
+# branch: reading networks, bAbI, code), lays this branch's current code over it, trains one network with
+# scripts/hippo_babi.py, and pushes the result + model (or the log, if it failed) to runs/<name>/ here.
+name: vega-runs
+on:
+  push:
+    branches: [vega-runs]
+    paths: [runs/jobs.json]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          d = json.load(open("runs/jobs.json"))
+          js, k = (d, 1) if isinstance(d, list) else (d["jobs"], int(d.get("per_machine", 1)))
+          groups, free = {}, []                                   # entries with the same "machine" label share one machine
+          for j in js: (groups.setdefault(j["machine"], []) if j.get("machine") else free).append(j)
+          sets = list(groups.values()) + [free[i:i + k] for i in range(0, len(free), k)]
+          packs = [dict(name=" + ".join(j["name"] for j in m), members=m) for m in sets]
+          print("jobs=" + json.dumps(packs))
+          PY
+  train:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: libraries
+        run: |
+          mkdir -p /tmp/out; exec > >(tee -a /tmp/out/setup.txt) 2>&1
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy pandas scikit-learn spacy pillow
+          pip install -q https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+      - name: unpack the VEGA bundle at /home/claude, then this branch's code over it
+        run: |
+          exec > >(tee -a /tmp/out/setup.txt) 2>&1; set -x
+          git fetch -q --depth 1 origin vega-bundle && mkdir -p /tmp/b && git archive FETCH_HEAD | tar x -C /tmp/b
+          cd /tmp/b && sha256sum -c vega_hippo_bundle.tar.gz.sha256 --ignore-missing && cat vega_hippo_bundle.tar.gz.part* > b.tgz
+          sudo mkdir -p /home/claude && sudo chown "$USER" /home/claude && tar xzf b.tgz -C / && rm b.tgz
+          cp -r "$GITHUB_WORKSPACE/synthetic-connectome/scripts" "$GITHUB_WORKSPACE/synthetic-connectome/synth" /home/claude/synthetic-connectome/
+      - name: train ${{ matrix.pack.name }}
+        working-directory: /home/claude/synthetic-connectome
+        timeout-minutes: 340
+        env:
+          PACK_JSON: ${{ toJson(matrix.pack.members) }}
+        run: |
+          cp "$GITHUB_WORKSPACE/synthetic-connectome/data/passages.json.gz" "$GITHUB_WORKSPACE/synthetic-connectome/data/semantic_vectors.npz" /home/claude/synthetic-connectome/data/
+          cp -r "$GITHUB_WORKSPACE/synthetic-connectome/data/grades" /home/claude/synthetic-connectome/data/
+          python3 "$GITHUB_WORKSPACE/runs/run_pack.py"          # each job in /tmp/out/<name>, resumed or tested as before
+      - name: push the results (or the logs)
+        if: always()
+        env:
+          PACK_JSON: ${{ toJson(matrix.pack.members) }}
+        run: |
+          names=$(python3 -c 'import json,os;print(" ".join(m["name"] for m in json.loads(os.environ["PACK_JSON"])))')
+          for n in $names; do
+            O="/tmp/out/$n"; D="runs/$n"; mkdir -p "$D"
+            cp "$O"/*.json "$O"/*.pt "$D"/ 2>/dev/null || true
+            rm -f "$D"/*.ckpt; cp "$O"/*.ckpt "$D"/ 2>/dev/null || true          # a run stopped at the time limit continues when relaunched
+            tail -c 200000 /tmp/out/setup.txt > "$D/setup.txt" 2>/dev/null || echo "none" > "$D/setup.txt"
+            tail -c 200000 "$O/train.txt" > "$D/train.txt" 2>/dev/null || echo "none" > "$D/train.txt"
+            cp "$O/exit.txt" "$D/exit.txt" 2>/dev/null || true
+            df -h / > "$D/machine.txt"; nproc >> "$D/machine.txt"; free -m >> "$D/machine.txt"
+            rc=$(head -1 "$O/exit.txt" 2>/dev/null || echo none)
+            if [ "$rc" = "0" ]; then echo success > "$D/status.txt"; elif [ "$rc" = "124" ]; then echo "timed out" > "$D/status.txt"; else echo "failure ($rc, job ${{ job.status }})" > "$D/status.txt"; fi
+          done
+          git config user.name "vega-runs"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runs && git commit -q -m "run ${{ matrix.pack.name }}: ${{ job.status }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin vega-runs && git push -q origin HEAD:vega-runs && break; sleep $((RANDOM % 20 + 5)); done

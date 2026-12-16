@@ -1,0 +1,58 @@
+# VEGA's fixed battery (eval/battery.json), run after every change to main that touches the model, the app or the battery.
+# It fetches the canonical networks from the models-canonical release, tests each one exactly as its training job did
+# (runs/run_pack.py: a network already in runs/<name>/ is tested, not trained), and compares with eval/baseline.json.
+# A drop beyond eval/battery.json's tolerance, or a test that stopped running, fails the check.
+# DRAFT (Dec 2026): not run yet. Setup steps are copied from vega.yml; test time for the three suites is a guess.
+name: vega-eval
+on:
+  push:
+    branches: [main]
+    paths: [synthetic-connectome/**, app/**, eval/**, runs/run_pack.py]
+  pull_request:
+    branches: [main]
+    paths: [synthetic-connectome/**, app/**, eval/**, runs/run_pack.py]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  battery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: libraries
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy pandas scikit-learn spacy pillow
+          pip install -q https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+      - name: the canonical networks (models-canonical release)
+        run: python models/release.py fetch --canonical
+      - name: unpack the VEGA bundle at /home/claude, then this commit's code over it
+        run: |
+          git fetch -q --depth 1 origin vega-bundle && mkdir -p /tmp/b && git archive FETCH_HEAD | tar x -C /tmp/b
+          cd /tmp/b && sha256sum -c vega_hippo_bundle.tar.gz.sha256 --ignore-missing && cat vega_hippo_bundle.tar.gz.part* > b.tgz
+          sudo mkdir -p /home/claude && sudo chown "$USER" /home/claude && tar xzf b.tgz -C / && rm b.tgz
+          cp -r "$GITHUB_WORKSPACE/synthetic-connectome/scripts" "$GITHUB_WORKSPACE/synthetic-connectome/synth" /home/claude/synthetic-connectome/
+          cp "$GITHUB_WORKSPACE/synthetic-connectome/data/passages.json.gz" "$GITHUB_WORKSPACE/synthetic-connectome/data/semantic_vectors.npz" /home/claude/synthetic-connectome/data/
+          cp -r "$GITHUB_WORKSPACE/synthetic-connectome/data/grades" /home/claude/synthetic-connectome/data/
+      - name: test every suite
+        run: |
+          python eval/make_jobs.py --models runs > /tmp/battery_jobs.json
+          export PACK_JSON="$(python -c 'import json;print(json.dumps(json.load(open("/tmp/battery_jobs.json"))["jobs"]))')"
+          RUN_MINUTES=330 python runs/run_pack.py
+          for n in eval_conversation eval_stories eval_reading; do mkdir -p runs/$n; cp /tmp/out/$n/*.json runs/$n/ 2>/dev/null || true; done
+      - name: compare with the baseline
+        run: |
+          python eval/make_baseline.py --prefix eval_ --out battery.json
+          python eval/compare.py eval/baseline.json battery.json --md report.md; rc=$?
+          cat report.md >> "$GITHUB_STEP_SUMMARY"; exit $rc
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vega-battery
+          path: |
+            battery.json
+            report.md
+            /tmp/out/*/train.txt

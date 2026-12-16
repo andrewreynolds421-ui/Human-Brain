@@ -1,0 +1,842 @@
+{
+ "seed": 0,
+ "questions": 480000,
+ "training": [
+  {
+   "questions": 16000,
+   "minutes": 6.9,
+   "loss": 12.625
+  },
+  {
+   "questions": 32000,
+   "minutes": 13.4,
+   "loss": 7.008
+  },
+  {
+   "questions": 48000,
+   "minutes": 20.0,
+   "loss": 5.455
+  },
+  {
+   "questions": 64000,
+   "minutes": 26.7,
+   "loss": 0.38
+  },
+  {
+   "questions": 80000,
+   "minutes": 34.0,
+   "loss": 5.525
+  },
+  {
+   "questions": 96000,
+   "minutes": 41.0,
+   "loss": 4.56
+  },
+  {
+   "questions": 112000,
+   "minutes": 48.0,
+   "loss": 0.148
+  },
+  {
+   "questions": 128000,
+   "minutes": 55.0,
+   "loss": 0.001
+  },
+  {
+   "questions": 144000,
+   "minutes": 62.2,
+   "loss": 0.006
+  },
+  {
+   "questions": 160000,
+   "minutes": 69.1,
+   "loss": 0.001
+  },
+  {
+   "questions": 176000,
+   "minutes": 76.1,
+   "loss": 2.994
+  },
+  {
+   "questions": 192000,
+   "minutes": 83.1,
+   "loss": 0.0
+  },
+  {
+   "questions": 208000,
+   "minutes": 90.3,
+   "loss": 2.371
+  },
+  {
+   "questions": 224000,
+   "minutes": 97.3,
+   "loss": 3.179
+  },
+  {
+   "questions": 240000,
+   "minutes": 104.4,
+   "loss": 2.566
+  },
+  {
+   "questions": 256000,
+   "minutes": 111.4,
+   "loss": 0.0
+  },
+  {
+   "questions": 272000,
+   "minutes": 118.6,
+   "loss": 2.699
+  },
+  {
+   "questions": 288000,
+   "minutes": 125.4,
+   "loss": 0.351
+  },
+  {
+   "questions": 304000,
+   "minutes": 132.7,
+   "loss": 1.642
+  },
+  {
+   "questions": 320000,
+   "minutes": 139.6,
+   "loss": 0.033
+  },
+  {
+   "questions": 336000,
+   "minutes": 147.1,
+   "loss": 2.164
+  },
+  {
+   "questions": 352000,
+   "minutes": 154.2,
+   "loss": 4.217
+  },
+  {
+   "questions": 368000,
+   "minutes": 161.2,
+   "loss": 2.814
+  },
+  {
+   "questions": 384000,
+   "minutes": 168.1,
+   "loss": 1.98
+  },
+  {
+   "questions": 400000,
+   "minutes": 175.5,
+   "loss": 1.805
+  },
+  {
+   "questions": 416000,
+   "minutes": 182.8,
+   "loss": 2.596
+  },
+  {
+   "questions": 432000,
+   "minutes": 189.9,
+   "loss": 3.272
+  },
+  {
+   "questions": 448000,
+   "minutes": 196.8,
+   "loss": 0.065
+  },
+  {
+   "questions": 464000,
+   "minutes": 204.0,
+   "loss": 0.026
+  },
+  {
+   "questions": 480000,
+   "minutes": 210.8,
+   "loss": 3.278
+  }
+ ],
+ "tasks": {
+  "life1_now": 0.8433,
+  "life2_long_ago": 0.4348,
+  "life3_told_once": 0.9946,
+  "life4_changed": 0.9928,
+  "life5_never": 1.0,
+  "dlg41_pronoun": 0.6765,
+  "dlg42_correction": 0.831,
+  "dlg43_yesno": 0.7387,
+  "dlg44_who": 0.8478,
+  "dlg45_what": 0.75,
+  "dlg46_howmany": 0.6207,
+  "dlg47_askback": 0.9,
+  "dlg48_smalltalk": 1.0,
+  "dlg49_where": 0.9344,
+  "dlg50_told": 0.9773
+ },
+ "step_hits": {
+  "life1_now": [
+   0.589
+  ],
+  "life2_long_ago": [
+   0.312
+  ],
+  "life3_told_once": [
+   0.997
+  ],
+  "life4_changed": [
+   0.948
+  ],
+  "dlg41_pronoun": [
+   0.784,
+   0.659,
+   0.143
+  ],
+  "dlg42_correction": [
+   0.958,
+   0.75,
+   1.0
+  ],
+  "dlg43_yesno": [
+   0.73
+  ],
+  "dlg44_who": [
+   0.772
+  ],
+  "dlg45_what": [
+   0.706
+  ],
+  "dlg46_howmany": [
+   0.405,
+   0.182,
+   0.5
+  ],
+  "dlg47_askback": [
+   0.941
+  ],
+  "dlg49_where": [
+   0.82
+  ]
+ },
+ "config": {
+  "reader": "stage 73",
+  "sup": 1,
+  "roles": true,
+  "sem": false,
+  "space": false,
+  "space_sup": false,
+  "entities": false,
+  "reward": false,
+  "hindsight": false,
+  "passages": true,
+  "one_answer_list": 58,
+  "hops": 5,
+  "tag": "events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_d118_dialog_day_",
+  "n_params": 2415795,
+  "life_mix": "",
+  "day_sup": 1.0
+ },
+ "life_by_delay": {
+  "0": {
+   "n": 1363,
+   "acc": 0.9274
+  },
+  "1": {
+   "n": 697,
+   "acc": 0.8737
+  },
+  "2-3": {
+   "n": 821,
+   "acc": 0.821
+  },
+  "4-7": {
+   "n": 965,
+   "acc": 0.7358
+  },
+  "8-14": {
+   "n": 1004,
+   "acc": 0.6783
+  },
+  "15-29": {
+   "n": 878,
+   "acc": 0.746
+  }
+ },
+ "day_head": {
+  "1-1": {
+   "n": 98,
+   "read": 0.91,
+   "abs_err": 0.21
+  },
+  "2-3": {
+   "n": 240,
+   "read": 2.51,
+   "abs_err": 0.5
+  },
+  "4-7": {
+   "n": 405,
+   "read": 6.58,
+   "abs_err": 1.5
+  },
+  "8-14": {
+   "n": 433,
+   "read": 10.74,
+   "abs_err": 2.07
+  },
+  "15-29": {
+   "n": 312,
+   "read": 17.68,
+   "abs_err": 2.51
+  }
+ },
+ "speech": {
+  "life1_now": {
+   "exact": 0.85,
+   "answer_in_sentence": 0.85,
+   "self_read": 0.85,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "life2_long_ago": {
+   "exact": 0.4422,
+   "answer_in_sentence": 0.4422,
+   "self_read": 0.4422,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "life3_told_once": {
+   "exact": 0.996,
+   "answer_in_sentence": 0.996,
+   "self_read": 0.996,
+   "check_right": 0.9946,
+   "consistent": 0.9987
+  },
+  "life4_changed": {
+   "exact": 0.9907,
+   "answer_in_sentence": 0.9907,
+   "self_read": 0.9907,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "life5_never": {
+   "exact": 1.0,
+   "answer_in_sentence": 0.0,
+   "self_read": 1.0,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "dlg41_pronoun": {
+   "exact": 0.6928,
+   "answer_in_sentence": 0.5752,
+   "self_read": 0.6928,
+   "check_right": 0.9542,
+   "consistent": 0.9706
+  },
+  "dlg42_correction": {
+   "exact": 0.8028,
+   "answer_in_sentence": 0.8028,
+   "self_read": 0.8028,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "dlg43_yesno": {
+   "exact": 0.7387,
+   "answer_in_sentence": 0.5405,
+   "self_read": 0.7387,
+   "check_right": 0.991,
+   "consistent": 1.0
+  },
+  "dlg44_who": {
+   "exact": 0.837,
+   "answer_in_sentence": 0.837,
+   "self_read": 0.837,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "dlg45_what": {
+   "exact": 0.7308,
+   "answer_in_sentence": 0.7308,
+   "self_read": 0.7308,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "dlg46_howmany": {
+   "exact": 0.5862,
+   "answer_in_sentence": 0.3103,
+   "self_read": 0.5862,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "dlg47_askback": {
+   "exact": 0.9,
+   "answer_in_sentence": 0.9,
+   "self_read": 0.9,
+   "check_right": 0.9333,
+   "consistent": 0.9833
+  },
+  "dlg48_smalltalk": {
+   "exact": 1.0,
+   "answer_in_sentence": 1.0,
+   "self_read": 1.0,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "dlg49_where": {
+   "exact": 0.918,
+   "answer_in_sentence": 0.918,
+   "self_read": 0.918,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "dlg50_told": {
+   "exact": 0.9864,
+   "answer_in_sentence": 0.9864,
+   "self_read": 0.9864,
+   "check_right": 0.9909,
+   "consistent": 0.9909
+  }
+ },
+ "speech_examples": {
+  "life1_now": [
+   {
+    "q": "where is the bell now",
+    "said": "the bell is in the office now",
+    "want": "the bell is in the office now"
+   },
+   {
+    "q": "where is the bell now",
+    "said": "the bell is in the office now",
+    "want": "the bell is in the office now"
+   },
+   {
+    "q": "where is the bell now",
+    "said": "the bell is in the office now",
+    "want": "the bell is in the office now"
+   },
+   {
+    "q": "where is the cup now",
+    "said": "the cup is in the bedroom now",
+    "want": "the cup is in the bedroom now"
+   }
+  ],
+  "life2_long_ago": [
+   {
+    "q": "where was the coat yesterday",
+    "said": "the coat was in the office yesterday",
+    "want": "the coat was in the office yesterday"
+   },
+   {
+    "q": "where was the bell yesterday",
+    "said": "the bell was in the office yesterday",
+    "want": "the bell was in the office yesterday"
+   },
+   {
+    "q": "where was the coat three days ago",
+    "said": "the coat was in the office three days ago",
+    "want": "the coat was in the office three days ago"
+   },
+   {
+    "q": "where was the doll three days ago",
+    "said": "the doll was in the office three days ago",
+    "want": "the doll was in the office three days ago"
+   }
+  ],
+  "life3_told_once": [
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   },
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   },
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   },
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   }
+  ],
+  "life4_changed": [
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   },
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   },
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   },
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   }
+  ],
+  "life5_never": [
+   {
+    "q": "what is paul s dog called",
+    "said": "i do not know",
+    "want": "i do not know"
+   },
+   {
+    "q": "what is george s horse called",
+    "said": "i do not know",
+    "want": "i do not know"
+   },
+   {
+    "q": "what is henry s cat called",
+    "said": "i do not know",
+    "want": "i do not know"
+   },
+   {
+    "q": "what is james s cat called",
+    "said": "i do not know",
+    "want": "i do not know"
+   }
+  ],
+  "dlg41_pronoun": [
+   {
+    "q": "where does she live",
+    "said": "she lives in the hall",
+    "want": "she lives in the hall"
+   },
+   {
+    "q": "is it in the yard",
+    "said": "yes it is in the yard",
+    "want": "yes it is in the yard"
+   },
+   {
+    "q": "how many things does she have",
+    "said": "she has one thing",
+    "want": "she has nothing"
+   },
+   {
+    "q": "where is it now",
+    "said": "it is in the kitchen now",
+    "want": "it is in the kitchen now"
+   }
+  ],
+  "dlg42_correction": [
+   {
+    "q": "what is in the hall",
+    "said": "the doll is in the hall",
+    "want": "the doll is in the hall"
+   },
+   {
+    "q": "what is in the school",
+    "said": "the doll is in the school",
+    "want": "the doll is in the school"
+   },
+   {
+    "q": "is the ball in the hall",
+    "said": "yes the ball is in the hall",
+    "want": "no the ball is not in the hall"
+   },
+   {
+    "q": "is the ball in the garden",
+    "said": "no the ball is not in the garden",
+    "want": "yes the ball is in the garden"
+   }
+  ],
+  "dlg43_yesno": [
+   {
+    "q": "is the hat in the school",
+    "said": "yes the hat is in the school",
+    "want": "yes the hat is in the school"
+   },
+   {
+    "q": "does paul have the ball",
+    "said": "no paul does not have the ball",
+    "want": "no paul does not have the ball"
+   },
+   {
+    "q": "does anna live in the school",
+    "said": "no anna does not live in the school",
+    "want": "no anna does not live in the school"
+   },
+   {
+    "q": "is james in the kitchen",
+    "said": "yes james is in the kitchen",
+    "want": "yes james is in the kitchen"
+   }
+  ],
+  "dlg44_who": [
+   {
+    "q": "who has the key now",
+    "said": "nobody has the key now",
+    "want": "nobody has the key now"
+   },
+   {
+    "q": "who gave the doll to john",
+    "said": "paul gave the doll to john",
+    "want": "paul gave the doll to john"
+   },
+   {
+    "q": "who gave the apple to george",
+    "said": "henry gave the apple to george",
+    "want": "henry gave the apple to george"
+   },
+   {
+    "q": "who is in the yard",
+    "said": "sarah is in the yard",
+    "want": "sarah is in the yard"
+   }
+  ],
+  "dlg45_what": [
+   {
+    "q": "what does mary have",
+    "said": "mary has nothing",
+    "want": "mary has nothing"
+   },
+   {
+    "q": "what did anna give to sarah",
+    "said": "anna gave the cup to sarah",
+    "want": "anna gave the cup to sarah"
+   },
+   {
+    "q": "what is in the school",
+    "said": "the hat is in the school",
+    "want": "the hat is in the school"
+   },
+   {
+    "q": "what did tom give to john",
+    "said": "tom gave the key to john",
+    "want": "tom gave the key to john"
+   }
+  ],
+  "dlg46_howmany": [
+   {
+    "q": "how many things are in the garden",
+    "said": "there are two things in the garden",
+    "want": "there are two things in the garden"
+   },
+   {
+    "q": "how many things does john have",
+    "said": "john has one thing",
+    "want": "john has nothing"
+   },
+   {
+    "q": "how many things are in the kitchen",
+    "said": "there are two things in the kitchen",
+    "want": "there are three things in the kitchen"
+   },
+   {
+    "q": "how many things does george have",
+    "said": "george has one thing",
+    "want": "george has one thing"
+   }
+  ],
+  "dlg47_askback": [
+   {
+    "q": "is he in the kitchen",
+    "said": "which one do you mean",
+    "want": "which one do you mean"
+   },
+   {
+    "q": "where is he now",
+    "said": "which one do you mean",
+    "want": "which one do you mean"
+   },
+   {
+    "q": "does she live in the garden",
+    "said": "which one do you mean",
+    "want": "which one do you mean"
+   },
+   {
+    "q": "is she in the barn",
+    "said": "which one do you mean",
+    "want": "which one do you mean"
+   }
+  ],
+  "dlg48_smalltalk": [
+   {
+    "q": "hi",
+    "said": "hello",
+    "want": "hello"
+   },
+   {
+    "q": "hello there",
+    "said": "hello",
+    "want": "hello"
+   },
+   {
+    "q": "goodbye",
+    "said": "goodbye",
+    "want": "goodbye"
+   },
+   {
+    "q": "goodbye",
+    "said": "goodbye",
+    "want": "goodbye"
+   }
+  ],
+  "dlg49_where": [
+   {
+    "q": "where is the doll now",
+    "said": "the doll is in the garden now",
+    "want": "the doll is in the garden now"
+   },
+   {
+    "q": "where is the key now",
+    "said": "the key is in the yard now",
+    "want": "the key is in the yard now"
+   },
+   {
+    "q": "where is mary now",
+    "said": "mary is in the school now",
+    "want": "mary is in the school now"
+   },
+   {
+    "q": "where is sarah now",
+    "said": "sarah is in the barn now",
+    "want": "sarah is in the barn now"
+   }
+  ],
+  "dlg50_told": [
+   {
+    "q": "no the doll is in the hall",
+    "said": "i will remember that",
+    "want": "i will remember that"
+   },
+   {
+    "q": "actually the book is in the school",
+    "said": "i will remember that",
+    "want": "i will remember that"
+   },
+   {
+    "q": "actually the doll is in the school",
+    "said": "i will remember that",
+    "want": "i will remember that"
+   },
+   {
+    "q": "actually the ball is in the garden",
+    "said": "i will remember that",
+    "want": "i will remember that"
+   }
+  ]
+ },
+ "passed_95": 5,
+ "mean_error": 16.39,
+ "recipe": {
+  "wd": 0.0,
+  "sched": "cos",
+  "drop": 0.0,
+  "mix": true,
+  "prio": true,
+  "fade": 0.0,
+  "aug": 0.0,
+  "val": true,
+  "rel": 0,
+  "daystamp": true,
+  "speak": true,
+  "know": true,
+  "monitor": true,
+  "wm": 0,
+  "think": false,
+  "conclude": false,
+  "seq": true
+ },
+ "val": {
+  "life1_now": 0.8355,
+  "life2_long_ago": 0.4519,
+  "life3_told_once": 1.0,
+  "life4_changed": 0.9993,
+  "life5_never": 1.0,
+  "dlg41_pronoun": 0.7237,
+  "dlg42_correction": 0.8624,
+  "dlg43_yesno": 0.7765,
+  "dlg44_who": 0.8958,
+  "dlg45_what": 0.8077,
+  "dlg46_howmany": 0.6292,
+  "dlg47_askback": 0.8947,
+  "dlg48_smalltalk": 1.0,
+  "dlg49_where": 0.8515,
+  "dlg50_told": 0.9875
+ },
+ "val_mean_error": 15.23,
+ "train_sample": {
+  "life1_now": 0.9033,
+  "life2_long_ago": 0.4867,
+  "life3_told_once": 0.9967,
+  "life4_changed": 0.98,
+  "life5_never": 1.0,
+  "dlg41_pronoun": 0.8467,
+  "dlg42_correction": 0.9467,
+  "dlg43_yesno": 0.95,
+  "dlg44_who": 0.9133,
+  "dlg45_what": 0.9633,
+  "dlg46_howmany": 0.9167,
+  "dlg47_askback": 0.9867,
+  "dlg48_smalltalk": 1.0,
+  "dlg49_where": 0.96,
+  "dlg50_told": 0.9967
+ },
+ "task_weights": {
+  "life1_now": 0.0595,
+  "life2_long_ago": 0.148,
+  "life3_told_once": 0.0374,
+  "life4_changed": 0.0374,
+  "life5_never": 0.0374,
+  "dlg41_pronoun": 0.1101,
+  "dlg42_correction": 0.0595,
+  "dlg43_yesno": 0.0816,
+  "dlg44_who": 0.0532,
+  "dlg45_what": 0.069,
+  "dlg46_howmany": 0.1132,
+  "dlg47_askback": 0.0563,
+  "dlg48_smalltalk": 0.0374,
+  "dlg49_where": 0.0627,
+  "dlg50_told": 0.0374
+ },
+ "world": {
+  "same": 0.999,
+  "held_names": 0.937,
+  "held_objects_places": 0.883,
+  "long": 0.991
+ },
+ "passages": {
+  "1": 0.341,
+  "2": 0.332,
+  "3": 0.31,
+  "4": 0.35,
+  "5": 0.2833,
+  "6": 0.3133,
+  "7+": 0.3167
+ },
+ "passages_reader": {
+  "1": 0.4215,
+  "2": 0.4139,
+  "3": 0.36,
+  "4": 0.38,
+  "5": 0.28,
+  "6": 0.32,
+  "7+": 0.3133
+ },
+ "passages_both": {
+  "1": 0.4828,
+  "2": 0.4549,
+  "3": 0.4733,
+  "4": 0.4333,
+  "5": 0.3933,
+  "6": 0.3533,
+  "7+": 0.3533
+ },
+ "passages_most_frequent": {
+  "1": 0.1762,
+  "2": 0.2869,
+  "3": 0.2967,
+  "4": 0.2833,
+  "5": 0.2367,
+  "6": 0.3233,
+  "7+": 0.2733
+ }
+}

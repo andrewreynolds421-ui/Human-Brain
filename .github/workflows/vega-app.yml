@@ -1,0 +1,115 @@
+# The VEGA app (app/): a desktop window for talking to VEGA's trained networks, built for Windows and Linux.
+# Triggered by pushing a change under app/ on this branch. (macOS: see the matrix note.) Steps: gather the networks (app/assemble.py), build one
+# package per system with PyInstaller (app/build.py), check every package by asking each network one question
+# (VEGA --check), take screenshots of the window on Linux, and publish the packages as a GitHub release.
+name: vega-app
+on:
+  push:
+    branches: [vega-runs]
+    paths: ["app/**", ".github/workflows/vega-app.yml"]
+permissions:
+  contents: write
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: the reader (VEGA bundle) and the networks
+        run: |
+          git fetch -q --depth 1 origin vega-bundle && mkdir -p /tmp/b && git archive FETCH_HEAD | tar x -C /tmp/b
+          cd /tmp/b && sha256sum -c vega_hippo_bundle.tar.gz.sha256 --ignore-missing && cat vega_hippo_bundle.tar.gz.part* > b.tgz
+          tar xzf b.tgz home/claude/models/day_night/year4_cycle/books/awake_s0.pt && rm b.tgz
+          cd "$GITHUB_WORKSPACE" && pip install -q numpy && python app/assemble.py --reader /tmp/b/home/claude/models/day_night/year4_cycle/books/awake_s0.pt --out vega
+      - uses: actions/upload-artifact@v4
+        with: {name: vega-data, path: vega, retention-days: 7}
+
+  build:
+    needs: gather
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, pkg: VEGA-windows, torch: "--index-url https://download.pytorch.org/whl/cpu"}
+          # macOS (macos-14) is left out: on 16 Dec its jobs were cancelled without ever getting a machine
+          - {os: ubuntu-22.04, pkg: VEGA-linux, torch: "--index-url https://download.pytorch.org/whl/cpu"}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: app}
+      - uses: actions/download-artifact@v4
+        with: {name: vega-data, path: vega}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: libraries
+        run: |
+          pip install -q torch ${{ matrix.torch }}
+          pip install -q numpy pyinstaller
+      - name: build
+        run: python app/build.py --data vega
+      - name: check the package (each network answers one question)
+        timeout-minutes: 20
+        run: |
+          case "${{ runner.os }}" in
+            Windows) EXE=dist/VEGA/VEGA.exe ;;
+            macOS)   EXE=dist/VEGA.app/Contents/MacOS/VEGA ;;
+            *)       EXE=dist/VEGA/VEGA ;;
+          esac
+          "$EXE" --check "$PWD/check.json" || true
+          cat check.json; python -c "import json,sys; sys.exit(0 if json.load(open('check.json'))['ok'] else 1)"
+      - name: worker logs (if the check failed)
+        if: failure()
+        run: cat ~/.vega/worker_*.log || true
+      - name: package
+        run: |
+          mkdir -p out
+          case "${{ runner.os }}" in
+            Windows) (cd dist && 7z a -tzip -mx=5 "../out/${{ matrix.pkg }}.zip" VEGA > /dev/null) ;;
+            macOS)   (cd dist && ditto -c -k --keepParent VEGA.app "../out/${{ matrix.pkg }}.zip") ;;
+            *)       (cd dist && tar czf "../out/${{ matrix.pkg }}.tar.gz" VEGA) ;;
+          esac
+          ls -la out; cp check.json "out/${{ matrix.pkg }}-check.json"
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.pkg }}", path: out, retention-days: 7}
+
+  screenshots:
+    needs: gather
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: app}
+      - uses: actions/download-artifact@v4
+        with: {name: vega-data, path: vega}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: the window, run through its self-test under a virtual screen
+        timeout-minutes: 20
+        run: |
+          sudo apt-get install -y -q xvfb python3-tk > /dev/null
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy pillow
+          xvfb-run -s "-screen 0 1280x800x24" python app/vega_app.py --data vega --selftest shots
+          ls -la shots; cat shots/transcript.txt
+      - name: keep the screenshots on branch vega-app-shots (to look at them without downloading artifacts)
+        run: |
+          cd shots && git init -q && git checkout -q -b vega-app-shots && git add . && git -c user.name=vega-app -c user.email=vega-app@users.noreply.github.com commit -qm "VEGA app screenshots ($GITHUB_SHA)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" vega-app-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: vega-app-screenshots, path: shots, retention-days: 7}
+
+  release:
+    needs: build
+    if: always()                 # a system whose package failed (or got no machine) is left out; Windows must be there
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: pkgs, pattern: VEGA-*, merge-multiple: true}
+      - name: publish
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          ls -la pkgs; test -f pkgs/VEGA-windows.zip; TAG="vega-app-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$TAG" pkgs/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VEGA app ($(date -u "+%d %b %Y"))" \
+            --notes "A window for talking to VEGA's trained networks (conversation, stories, reading). Unzip and run VEGA. See app/README.md."
