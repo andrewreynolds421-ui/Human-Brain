@@ -92,12 +92,17 @@ jobs:
           pip install -q numpy pillow
           xvfb-run -s "-screen 0 1280x800x24" python app/vega_app.py --data vega --selftest shots
           ls -la shots; cat shots/transcript.txt
+      - name: keep the screenshots on branch vega-app-shots (to look at them without downloading artifacts)
+        run: |
+          cd shots && git init -q && git checkout -q -b vega-app-shots && git add . && git -c user.name=vega-app -c user.email=vega-app@users.noreply.github.com commit -qm "VEGA app screenshots ($GITHUB_SHA)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" vega-app-shots
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: vega-app-screenshots, path: shots, retention-days: 7}
 
   release:
     needs: build
+    if: always()                 # a system whose package failed (or got no machine) is left out; Windows must be there
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -105,6 +110,6 @@ jobs:
       - name: publish
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          ls -la pkgs; TAG="vega-app-$(date -u +%Y%m%d-%H%M)"
+          ls -la pkgs; test -f pkgs/VEGA-windows.zip; TAG="vega-app-$(date -u +%Y%m%d-%H%M)"
           gh release create "$TAG" pkgs/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VEGA app ($(date -u "+%d %b %Y"))" \
             --notes "A window for talking to VEGA's trained networks (conversation, stories, reading). Unzip and run VEGA. See app/README.md on the vega-runs branch."
