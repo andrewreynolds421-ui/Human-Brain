@@ -23,6 +23,7 @@ import urllib.request
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MAN = os.path.join(ROOT, "models", "MANIFEST.json")
 REPO = "andrewreynolds421-ui/Human-Brain"
+STAGE = os.path.join(ROOT, "models", ".upload")
 
 
 def canonical():
@@ -50,10 +51,31 @@ def manifest():
 
 
 def upload(go):
-    for e in json.load(open(MAN)):
-        src = os.path.join(ROOT, "runs", e["run"], e["file"]); cmd = ["gh", "release", "upload", e["release"], f"{src}#{e['asset']}", "--repo", REPO, "--clobber"]
-        print(("" if go else "(dry run) ") + " ".join(cmd))
-        if go: subprocess.run(cmd, check=True)
+    """Create the releases if missing and upload every network not already there (safe to run again)."""
+    man = json.load(open(MAN))
+    for rel in sorted({e["release"] for e in man}):
+        have = subprocess.run(["gh", "release", "view", rel, "--repo", REPO, "--json", "assets", "-q", ".assets[].name"],
+                              capture_output=True, text=True)
+        if have.returncode != 0:
+            cmd = ["gh", "release", "create", rel, "--repo", REPO, "--target", os.environ.get("RELEASE_TARGET", "main"),
+                   "--title", f"VEGA trained networks: {rel.split('-', 1)[1]}",
+                   "--notes", "Trained VEGA networks. Listed with checksums in models/MANIFEST.json; "
+                              "fetch with `python models/release.py fetch`. Assets are named <run>__<file>."]
+            print(("" if go else "(dry run) ") + " ".join(cmd), flush=True)
+            if go: subprocess.run(cmd, check=True)
+            names = set()
+        else:
+            names = set(have.stdout.split())
+        todo = [e for e in man if e["release"] == rel and e["asset"] not in names]
+        print(f"{rel}: {len(names)} already there, {len(todo)} to upload", flush=True)
+        for i in range(0, len(todo), 20):                                    # 20 files per gh call
+            batch = []                                                       # gh names an asset after its file: link <run>__<file>
+            for e in todo[i:i + 20]:
+                ln = os.path.join(STAGE, e["asset"]); os.makedirs(STAGE, exist_ok=True)
+                if not os.path.lexists(ln): os.symlink(os.path.join(ROOT, "runs", e["run"], e["file"]), ln)
+                batch.append(ln)
+            print(("" if go else "(dry run) ") + f"upload {i + len(batch)}/{len(todo)}", flush=True)
+            if go: subprocess.run(["gh", "release", "upload", rel, *batch, "--repo", REPO], check=True)
 
 
 def fetch(runs):

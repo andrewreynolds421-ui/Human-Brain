@@ -1,0 +1,36 @@
+# Upload VEGA's trained networks to the models-canonical and models-archive releases (models/MANIFEST.json says
+# which file goes where, with its checksum). Starts only when the label "upload-models" is added to a pull request
+# (or by hand once this file is on main). The networks come from the vega-runs branch, where they were committed.
+# Files already uploaded are skipped, so it can be started again after a failure.
+name: upload-models
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'upload-models'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: the networks from vega-runs
+        run: |
+          git fetch -q --depth 1 origin vega-runs
+          git archive FETCH_HEAD runs | tar x --wildcards 'runs/*/*.pt'
+          ls runs/*/*.pt | wc -l; du -sh runs
+      - name: check every file against the manifest
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          bad = [e["asset"] for e in json.load(open("models/MANIFEST.json"))
+                 if hashlib.sha256(open(f"runs/{e['run']}/{e['file']}", "rb").read()).hexdigest() != e["sha256"]]
+          print(len(bad), "mismatches", bad[:5]); raise SystemExit(1 if bad else 0)
+          PY
+      - name: upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TARGET: ${{ github.event.repository.default_branch }}
+        run: python3 models/release.py upload --go
