@@ -160,6 +160,7 @@ COPY = bool(int(os.environ.get("COPY", 0)))           # the answer may be any st
                                                       # list by a learned gate (shut at the start: a warm start answers as before); speech gets a copy switch
 NOVEL = bool(int(os.environ.get("NOVEL", 0)))         # people and pets get made-up names the reader never read: in training (NOVEL_SHARE of lives / stories) and a test
 NOVEL_SHARE = float(os.environ.get("NOVEL_SHARE", 0.5))
+WIKI_QA = bool(int(os.environ.get("WIKI_QA", 0)))     # Stage 126: kinds 61-62 - real Simple English Wikipedia pages, cloze questions answered by copying (scripts/wiki_qa.py)
 _CP = [None]                                          # Stage 120: (ids of the stored words, which of them the answer list holds), set by batch(), read by forward
 
 
@@ -696,7 +697,7 @@ def main():
     if LIFE_MIX and (LIFE or a.entities): ap.error("LIFE_MIX joins life to bAbI: not with LIFE, and not with --entities (its cells read the dense word x event matrix)")
     if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
     ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
-    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + (f"lifemix{LIFE_MIX}_" if LIFE_MIX else "") + ("daysup_" if DAY_SUP else "") + ("dayrec_" if DAY_RECALL else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + ("think_" if a.think else "") + ("conclude_" if a.conclude else "") + ("seq_" if a.seq else "") + ("ponder_" if a.ponder else "") + ("chain_" if os.environ.get("CHAIN_DIR") else "") + (f"h{HOPS}_" if HOPS != 3 else "") + os.environ.get("EV_TAG", "")
+    os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + (f"lifemix{LIFE_MIX}_" if LIFE_MIX else "") + ("daysup_" if DAY_SUP else "") + ("dayrec_" if DAY_RECALL else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + ("think_" if a.think else "") + ("conclude_" if a.conclude else "") + ("seq_" if a.seq else "") + ("ponder_" if a.ponder else "") + ("chain_" if os.environ.get("CHAIN_DIR") else "") + (f"h{HOPS}_" if HOPS != 3 else "") + ("wiki_" if WIKI_QA else "") + os.environ.get("EV_TAG", "")
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -910,6 +911,7 @@ def main():
         if os.environ.get("DIALOG"):                                                            # Stage 118: practice conversations about each life (scripts/dialog.py)
             import dialog as DLG; tasks, allc = DLG.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)
         if os.environ.get("QKINDS"): import qkinds as QK; tasks, allc = QK.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 120: kinds 51-57
+        if WIKI_QA: import wiki_qa as WQ; tasks, allc = WQ.add(tasks, allc, M); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 126: kinds 61-62
         if NOVEL:                                                                               # Stage 120: made-up names for people and pets
             import zlib, life as LF
             NV = [novel_names(400, 0, set(M.itos)), novel_names(200, 1, set(M.itos))]          # training names, test names (the reader read none of them)
@@ -1215,6 +1217,7 @@ def main():
             ET = [int(x) for x in os.environ["EVAL_TASKS"].split(",")] if os.environ.get("EVAL_TASKS") else T   # Stage 111: quick checks test these tasks only
             with torch.no_grad():
                 for t in ET:
+                    if WIKI_QA and t in WQ.KINDS: continue                                      # (Stage 126: copied answers have no list index)
                     its = tasks[t]["test"][:NT]; L = {n: [] for n in range(1, NM + 1)}; Y = []; HIT = []; HS = []
                     for k0 in range(0, len(its), 32):
                         ch = its[k0:k0 + 32]; bt = batch(ch); Y.append(np.array([i["y"] for i in ch]))
@@ -1334,11 +1337,18 @@ def main():
                     for sn, g, d in zip(it["sents"], net.space["gate"][0].tolist(), net.space["d"][0].tolist()): print(f"    gate {g:.2f} d ({d[0]:+.2f}, {d[1]:+.2f})  {' '.join(sn)}")
             raise SystemExit
         out = dict(seed=a.seed, questions=QUESTIONS, training=log, tasks={}, step_hits={},
-                   config=dict(reader=os.path.basename(os.environ.get("BIG_READER", "") or os.environ.get("STORY_READER", "")) or "stage 73", sup=a.sup, roles=ROLES, sem=SEM, space=SPACE, space_sup=SPACE_SUP, entities=ENTITIES, reward=REWARD, hindsight=HINDSIGHT, passages=bool(PASS), one_answer_list=len(allc), hops=HOPS, tag=tag, n_params=sum(p.numel() for p in net.parameters()), **(dict(life_mix=LIFE_MIX, day_sup=DAY_SUP) if LIFE_MIX or DAY_SUP else {}), **(dict(day_recall=1) if DAY_RECALL else {}), **(dict(copy=int(COPY), novel=int(NOVEL)) if COPY or NOVEL else {})))
+                   config=dict(reader=os.path.basename(os.environ.get("BIG_READER", "") or os.environ.get("STORY_READER", "")) or "stage 73", sup=a.sup, roles=ROLES, sem=SEM, space=SPACE, space_sup=SPACE_SUP, entities=ENTITIES, reward=REWARD, hindsight=HINDSIGHT, passages=bool(PASS), one_answer_list=len(allc), hops=HOPS, tag=tag, n_params=sum(p.numel() for p in net.parameters()), **(dict(life_mix=LIFE_MIX, day_sup=DAY_SUP) if LIFE_MIX or DAY_SUP else {}), **(dict(day_recall=1) if DAY_RECALL else {}), **(dict(copy=int(COPY), novel=int(NOVEL)) if COPY or NOVEL else {}), **(dict(wiki_qa=1) if WIKI_QA else {})))
         for t in T:
             hops = []; acc = accuracy(tasks[t]["test"][:NT], hops); out["tasks"][tasks[t]["name"]] = round(acc, 4)
             if hops: out["step_hits"][tasks[t]["name"]] = [round(float(np.mean([h[j] for h in hops if len(h) > j])), 3) for j in range(max(map(len, hops)))]   # does recall step j land on supporting sentence j?
             print(tasks[t]["name"], round(acc, 4), out["step_hits"].get(tasks[t]["name"]), flush=True)
+        if WIKI_QA:                                                                           # Stage 126: reading real pages - right, source right, right page
+            def wq_run(ch):
+                lg_, scs_ = net(*batch(ch)); p_, c_ = copy_pick(lg_, ch); w_ = net.cp["wid"]; g_ = net.cp["g"].reshape(-1)
+                pk = torch.zeros(len(ch), int(w_.max()) + 1).scatter_add(1, w_, net.cp["p"] * (w_ > 0)).argmax(1)
+                return [dict(right=a_ == tgt(i), copied=bool(c), first=int(scs_[0][k].argmax()), gate=float(g_[k]), pointer=(M.itos[int(j)],) == tgt(i),
+                             oov=M.stoi[i["ans"][0]] >= M.V) for k, (a_, c, i, j) in enumerate(zip(p_, c_.tolist(), ch, pk))]
+            out["wiki"] = WQ.evaluate({tasks[t]["name"]: tasks[t]["test"][:NT] for t in T if t in WQ.KINDS}, wq_run, net); out["wiki"]["build"] = WQ.STATS
         if LIFE or TL:                                                                        # Stage 100: how recall holds up with time
             import stage100 as S100
             allt = [it for t in (TL or T) for it in tasks[t]["test"][:NT] if it["kind"] != "never"]
@@ -1361,7 +1371,7 @@ def main():
             out["thoughts"], out["thought_examples"] = {}, {}
             net.eval()
             for t in T:
-                its = [it for it in tasks[t]["test"][:NT][:320] if it.get("supp")]
+                its = [it for it in tasks[t]["test"][:NT][:320] if it.get("supp") and not (WIKI_QA and t in WQ.KINDS)]   # (Stage 126: no page text in the outputs)
                 if not its: continue
                 right = [[] for _ in range(HOPS)]; ex = []; cright = []
                 with torch.no_grad():
