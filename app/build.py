@@ -1,0 +1,23 @@
+"""Build the VEGA app for this computer's system with PyInstaller (one folder, no console window).
+
+    python app/build.py --data vega        # vega: the folder made by app/assemble.py
+
+The workers import the project's scripts from vega/code at run time, so PyInstaller does not see their imports:
+every standard-library module they import is listed here as a hidden import.
+"""
+import argparse, ast, glob, os, subprocess, sys
+
+ap = argparse.ArgumentParser(); ap.add_argument("--data", required=True); a = ap.parse_args()
+data = os.path.abspath(a.data); here = os.path.dirname(os.path.abspath(__file__))
+mods = set()
+for f in glob.glob(os.path.join(data, "code", "*.py")):
+    for n in ast.walk(ast.parse(open(f, encoding="utf-8").read())):
+        if isinstance(n, ast.Import): mods |= {x.name.split(".")[0] for x in n.names}
+        elif isinstance(n, ast.ImportFrom) and n.module and not n.level: mods.add(n.module.split(".")[0])
+hidden = sorted(m for m in mods if m in sys.stdlib_module_names) + ["numpy", "torch"]
+cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir", "--windowed", "--name", "VEGA",
+       "--add-data", f"{data}{os.pathsep}vega", "--exclude-module", "PIL", "--exclude-module", "matplotlib"]
+for m in hidden: cmd += ["--hidden-import", m]
+cmd.append(os.path.join(here, "vega_app.py"))
+print(" ".join(cmd), flush=True)
+raise SystemExit(subprocess.call(cmd))

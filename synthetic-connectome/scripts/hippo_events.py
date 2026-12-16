@@ -958,6 +958,13 @@ def main():
                             if sp and len(sp) <= HOPS: hops.append([int(scs[j][i].argmax()) == sp[j] for j in range(len(sp))])
             net.train(); return float(np.concatenate(hit).mean())
 
+        if os.environ.get("CHAT"):                                                              # Stage 128b: talk to VEGA (scripts/vega_chat.py) - no lessons, no tests
+            sd0 = fix_keys(torch.load(os.environ["CHAT"], map_location="cpu")); own = net.state_dict()
+            miss = [k for k in own if k not in sd0]; bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape]
+            if miss or bad: raise SystemExit(f"CHAT: this network does not match its settings (missing {miss[:5]}, size changed {bad[:5]})")
+            net.load_state_dict(sd0, strict=False); net.eval()
+            import vega_chat as VC
+            VC.serve(dict(net=net, M=M, torch=torch, batch=batch, copy_pick=copy_pick if COPY else None, fill_of=fill_of if COPY else None, speak=SPEAK)); raise SystemExit
         NT = int(os.environ.get("EV_NTEST", 0)) or None                                        # smoke tests: fewer test items
         if LIFE:                                                                              # Stage 100: VEGA's life (scripts/stage100.py)
             import stage100 as S100
@@ -991,6 +998,8 @@ def main():
             import dialog as DLG; tasks, allc = DLG.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)
         if os.environ.get("QKINDS"): import qkinds as QK; tasks, allc = QK.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 120: kinds 51-57
         if WIKI_QA: import wiki_qa as WQ; tasks, allc = WQ.add(tasks, allc, M); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 126: kinds 61-62
+        if os.environ.get("CHAT_EXPORT"):                                                       # Stage 128b: the answer list, for vega_chat (WIKI_QA does not change it)
+            json.dump([list(c) for c in allc], open(os.environ["CHAT_EXPORT"], "w")); print("answer list:", len(allc), "->", os.environ["CHAT_EXPORT"], flush=True); raise SystemExit
         if NOVEL:                                                                               # Stage 120: made-up names for people and pets
             import zlib, life as LF
             NV = [novel_names(400, 0, set(M.itos)), novel_names(200, 1, set(M.itos))]          # training names, test names (the reader read none of them)
@@ -1609,6 +1618,8 @@ def main():
         json.dump(out, open(os.path.join(OUT, f"{tag}s{a.seed}.json"), "w"), indent=1); print(json.dumps({k: v for k, v in out.items() if k != "training"})[:3000], flush=True)
         raise SystemExit
 
+    if os.environ.get("CHAT") or os.environ.get("CHAT_EXPORT"):                                  # Stage 128b: the reader straight from its word list (no books needed)
+        import grow_vocab as GV_; run(GV_.load_reader(a.seed), None, None, a.seed, {}); return
     GM.evaluate = run; OO.DATA = "/home/claude/models/day_night/year4_cycle"; OO.OUT = "/tmp/hippo_scratch"; os.makedirs(OO.OUT, exist_ok=True)
     OO.run(argparse.Namespace(cond="books", seed=a.seed))
 
