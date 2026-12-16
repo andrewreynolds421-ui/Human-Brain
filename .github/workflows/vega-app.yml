@@ -1,5 +1,5 @@
-# The VEGA app (app/): a desktop window for talking to VEGA's trained networks, built for Windows, macOS and Linux.
-# Triggered by pushing a change under app/ on this branch. Steps: gather the networks (app/assemble.py), build one
+# The VEGA app (app/): a desktop window for talking to VEGA's trained networks, built for Windows and Linux.
+# Triggered by pushing a change under app/ on this branch. (macOS: see the matrix note.) Steps: gather the networks (app/assemble.py), build one
 # package per system with PyInstaller (app/build.py), check every package by asking each network one question
 # (VEGA --check), take screenshots of the window on Linux, and publish the packages as a GitHub release.
 name: vega-app
@@ -32,7 +32,7 @@ jobs:
       matrix:
         include:
           - {os: windows-latest, pkg: VEGA-windows, torch: "--index-url https://download.pytorch.org/whl/cpu"}
-          - {os: macos-14, pkg: VEGA-macos-apple-silicon, torch: ""}
+          # macOS (macos-14) is left out: on 16 Dec its jobs were cancelled without ever getting a machine
           - {os: ubuntu-22.04, pkg: VEGA-linux, torch: "--index-url https://download.pytorch.org/whl/cpu"}
     runs-on: ${{ matrix.os }}
     defaults: {run: {shell: bash}}

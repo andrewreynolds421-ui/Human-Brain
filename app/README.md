@@ -11,7 +11,6 @@ Download the newest **VEGA app** release of this repository (Releases, tag `vega
 | System | File | Start it |
 |---|---|---|
 | Windows 10 / 11 | `VEGA-windows.zip` | Unzip, open the `VEGA` folder, run `VEGA.exe`. If Windows SmartScreen warns about an unknown publisher: More info, then Run anyway. |
-| Mac (Apple silicon) | `VEGA-macos-apple-silicon.zip` | Unzip, right-click `VEGA.app`, Open, then Open again (the app is not signed by Apple). |
 | Linux | `VEGA-linux.tar.gz` | `tar xzf VEGA-linux.tar.gz && ./VEGA/VEGA` |
 
 Each network takes a few seconds to wake the first time its tab is opened. It needs about 1 GB of memory per tab
@@ -35,7 +34,7 @@ and (conversation) how sure it is that it was told anything about the question.
 * `app/vega_app.py`: the window. Each tab's network runs in its own process, because each was trained with its own switches.
 * `app/assemble.py`: gathers the networks, the reader, the answer lists (`app/answers_*.json`, made with `CHAT_EXPORT`) and the code.
 * `app/build.py`: PyInstaller, one folder per system.
-* `.github/workflows/vega-app.yml`: builds Windows, Mac and Linux packages, checks each by asking every network one
+* `.github/workflows/vega-app.yml`: builds Windows and Linux packages (a Mac build is in the file's history; GitHub gave it no machine), checks each by asking every network one
   question, takes screenshots of the window, and publishes a release. It runs when anything under `app/` changes.
 
 To use a newer network, change its `run` in `vega_chat.NETS` and push a change under `app/`.

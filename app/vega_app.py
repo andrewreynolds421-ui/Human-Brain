@@ -149,7 +149,7 @@ class App:
         st.configure("TFrame", background=BG); st.configure("Panel.TFrame", background=PANEL)
         st.configure("TLabel", background=BG, foreground=FG); st.configure("Panel.TLabel", background=PANEL, foreground=FG)
         st.configure("Dim.TLabel", background=BG, foreground="#7b8794")
-        st.configure("TButton", background="#222b36", foreground=FG, borderwidth=0, padding=(10, 5)); st.map("TButton", background=[("active", "#2d3845")])
+        st.configure("TButton", background="#222b36", foreground=FG, borderwidth=0, padding=(8, 5)); st.map("TButton", background=[("active", "#2d3845")])
         st.configure("Mode.TButton", padding=(16, 7)); st.configure("On.TButton", background=ACC, foreground="#111", padding=(16, 7)); st.map("On.TButton", background=[("active", ACC)])
         st.configure("TCheckbutton", background=BG, foreground=FG); st.map("TCheckbutton", background=[("active", BG)])
 
@@ -172,15 +172,15 @@ class App:
         self.entry.pack(side="left", fill="x", expand=True, ipady=6); self.entry.bind("<Return>", lambda e: self.send())
         ttk.Button(row, text="Send", command=self.send).pack(side="left", padx=(6, 0))
 
-        right = ttk.Frame(body, style="Panel.TFrame", width=330); right.pack(side="left", fill="y", padx=(10, 0)); right.pack_propagate(False)
+        right = ttk.Frame(body, style="Panel.TFrame", width=380); right.pack(side="left", fill="y", padx=(10, 0)); right.pack_propagate(False)
         self.side_title = ttk.Label(right, text="", style="Panel.TLabel", font=("Segoe UI", 10, "bold")); self.side_title.pack(anchor="w", padx=10, pady=(8, 4))
         self.side = scrolledtext.ScrolledText(right, wrap="word", bg="#121820", fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 10), padx=8, pady=6)
-        self.side.pack(fill="both", expand=True, padx=8)
+        self.side.pack(fill="both", expand=True, padx=8); self.side.tag_configure("age", foreground="#7b8794")
         btns = ttk.Frame(right, style="Panel.TFrame"); btns.pack(fill="x", padx=8, pady=8)
         self.b_clear = ttk.Button(btns, text="Forget all", command=self.clear); self.b_clear.pack(side="left")
         self.b_day = ttk.Button(btns, text="Next day", command=self.next_day); self.b_day.pack(side="left", padx=6)
         self.details = tk.BooleanVar(value=True)
-        ttk.Checkbutton(btns, text="Details", variable=self.details).pack(side="right")
+        ttk.Checkbutton(btns, text="Details", variable=self.details).pack(side="left", padx=(6, 0))
 
         r.protocol("WM_DELETE_WINDOW", self.close); r.after(100, self.poll); self.test = None
         self.logs = {m: [] for m, _ in MODES}
@@ -201,15 +201,15 @@ class App:
     def show_side(self):
         s = self.side; s.configure(state="normal"); s.delete("1.0", "end")
         if self.mode == "conversation":
-            self.side_title.configure(text=f"What VEGA has been told  (today: {self.store.today():%d %b})")
+            self.side_title.configure(text=f"VEGA's memory  (today is {self.store.today():%a %d %b})")
             today = self.store.today()
             for x in self.store.d["conversation"][-200:]:
                 ago = (today - dt.date.fromisoformat(x["day"])).days
-                s.insert("end", f"{'today' if ago == 0 else str(ago) + 'd ago':>8}  {x['w']}\n")
+                s.insert("end", ("today" if ago == 0 else f"{ago} day{'s' if ago > 1 else ''} ago") + ":  ", "age"); s.insert("end", x["w"] + "\n")
             s.configure(state="disabled")
         elif self.mode == "stories":
             self.side_title.configure(text="The story so far")
-            for i, x in enumerate(self.store.d["stories"]): s.insert("end", f"{i + 1:>3}  {x}\n")
+            for i, x in enumerate(self.store.d["stories"]): s.insert("end", f"{i + 1}.  ", "age"); s.insert("end", x + "\n")
             s.configure(state="disabled")
         else:
             self.side_title.configure(text="The page (paste it here)")
