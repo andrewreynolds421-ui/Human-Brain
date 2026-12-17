@@ -22,7 +22,10 @@ bat = json.load(open(os.path.join(HERE, "battery.json")))
 m = {}
 for suite, s in bat["suites"].items():
     d = os.path.join(a.runs_dir, a.prefix + suite if a.prefix else s["model"])
-    m.update({f"{suite}/{k}": v for k, v in scoreboard(d).items()})
+    try:
+        m.update({f"{suite}/{k}": v for k, v in scoreboard(d).items()})
+    except SystemExit as e:                                                # a suite that produced no result: its metrics show as missing
+        print("no result:", e)
 sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE).stdout.strip()
 json.dump(dict(commit=sha, made=datetime.date.today().isoformat(),
                models={k: s["model"] for k, s in bat["suites"].items()}, metrics=m), open(a.out, "w"), indent=1, sort_keys=True)

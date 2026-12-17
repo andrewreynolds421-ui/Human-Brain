@@ -8,7 +8,7 @@ network and a new test per stage. This folder is that battery.
 | `battery.json` | the suites: which network, the exact switches it was trained with, and what each suite measures. Also the tolerance and the tests still to wire in (`planned`). |
 | `baseline.json` | the numbers to beat, one per metric (180 today). |
 | `scoreboard.py` | one run folder -> flat `{metric: value}` (per-task accuracy, mean error, made-up names, held-out world, real-book passages, Wikipedia, spoken answers, thinking until sure). |
-| `make_jobs.py` | puts each suite's network in `runs/eval_<suite>/` and writes the jobs; `runs/run_pack.py` then tests instead of trains. |
+| `make_jobs.py` | writes each suite as a test-only job: its original training job with `questions=0` and the network as `INIT_PT` (how `q129_before` tested w130 in 13 minutes). |
 | `make_baseline.py` | merges the suites' scoreboards into one file (the baseline, or a battery result). |
 | `compare.py` | battery result vs baseline: markdown report, exit 1 if anything fell by more than the tolerance or stopped running. |
 
