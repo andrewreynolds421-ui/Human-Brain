@@ -127,3 +127,62 @@ Results (`results/s1_wired_run2/`, 4 seeds each):
    S1 network is the next experiment for chaining.
 
 Cost: 40 networks, about 2 h 20 min on 4 CPU cores, no GPU.
+
+# Run 3: the wired cortex with VEGA's hippocampus (night of 16-17 Dec 2026)
+
+Andrew asked to plug the hippocampus in and train overnight. `scripts/wired_hippo.py` attaches the Stage 81
+data-wired hippocampus (`scripts/hippo_wired.py`, unchanged) to the S1 cortex on the shortcut-free chains
+(chain2). Each sentence is shown for 2 steps and written as one event; then 12 thinking steps, each a recall
+whose content goes back into the cortex. The answer is read from 9/46d L5E as before. 8,000 batches, scored
+at the best check-set point. Every wiring gets the same hippocampus. Files: `results/s1_wired_run3/`.
+
+**Result in one line:** the hippocampus can chain, but no wired cortex could use it. H01, rewired and
+shuffled cortices stayed at guessing level. Only the unconstrained cortex passed on even 1-link answers.
+
+## What was found, in order
+
+1. **First hookup (cortex writes the memories, cortex cues, cortex answers), seed 0:** H01 24.7 %, matched
+   rewire 24.7 %, shuffled 14.3 %, unconstrained 14.3 % (guessing among the 4 places is 25 %, chance 14 %).
+2. **The hookup itself was wrong.** Even with the cortex bypassed for storing and cueing, 1-link questions
+   failed. A stand-alone check (`scripts/analysis/s1_hippo_chain_check.py`) found two causes:
+   * the hippocampus side was trained at the cortex's learning rate (3e-3); at Stage 81's 1e-3 it answers 1-link
+     questions at 100 % (now `HIPPO_LR`);
+   * keys and contents were in different codes, so a recalled container could not be used as the next cue. With
+     ONE word code for every word (`--store_from words`) and each recall used as the next cue, the hippocampus
+     alone chains: 1 link 100 %, 2 links 88 %, 3 links 83 % after 3,000 batches
+     (`hippo_chain_check_identity.txt`).
+3. **Shared-code version** (memories in the word code; the cortex sends the first cue from the question, then
+   each recall is the next cue; the cortex gives the answer), seeds 0 and 1:
+
+| Cortex | 1 link | 2 links | 3 links | All |
+|---|---|---|---|---|
+| H01 | 30 / 23 % | 25 / 23 % | 25 / 25 % | 26.8 / 23.6 % |
+| Matched rewire | 26 / 27 % | 24 / 20 % | 26 / 23 % | 25.5 / 23.6 % |
+| Shuffled | 15 / 15 % | 13 / 13 % | 14 / 14 % | 14.3 / 14.3 % |
+| Unconstrained | **97 / 100 %** | 26 / 13 % | 21 / 13 % | 47.6 / 42.0 % |
+| *Reference: hippocampus cues and answers itself (cortex bypassed)* | 100 / 100 % | 36 / **100 %** | 35 / **100 %** | 57.1 / **100 %** |
+
+(seed 0 / seed 1)
+
+## What it means
+
+* **The bottleneck is the cortex, not the memory.** Inside the full setup the hippocampus answered every
+  question correctly on seed 1 when it cued itself and its last recall was read directly.
+* **The wired cortices cannot pass recalled content on.** The answer has to travel from 46d L4E (where recalls
+  enter) to 9/46d L5E (where answers are read). H01 and the rewired cortex manage this for 8 trained patterns
+  (delayed recall, runs 1-2) but not for the 7 places here. Neither can send a useful first cue either. Wiring
+  makes no difference here: H01 and matched rewire are the same.
+* **The unconstrained cortex relays one recall but cannot pick the last one.** It answers 1-link questions at
+  97-100 % and then guesses. To answer a 3-link question it has to keep the final place and ignore the two
+  containers recalled before it. The reference does this by taking the strongest answer from any recall step.
+
+## Next steps
+
+1. Return recalled content where it can reach the read-out, for example into 9/46d L2/3 as well as 46d L4E.
+   The hippocampus projects back to many association areas, so this is anatomically reasonable (ASSUMED until
+   sourced).
+2. Give the cortex a "stop" signal or a recall-by-recall read-out, as the reference has.
+3. Before the hippocampus is blamed again: seed 0's reference chained only 36 % at 2-3 links, so the memory
+   side is also seed-sensitive. Run more seeds.
+
+Cost: about 6 h on 4 CPU cores, no GPU.
