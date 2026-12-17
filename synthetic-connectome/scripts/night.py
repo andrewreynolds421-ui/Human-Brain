@@ -152,8 +152,13 @@ class Night:
         split = torch.nn.Linear(G.split.in_features, 2 + n0 + k)
         with torch.no_grad():
             emb.weight[:1 + n0] = G.emb.weight; emb.weight[1 + n0:] = G.unk                       # a new word reads exactly as <unk> until it is learned
-            split.weight[:2 + n0] = G.split.weight; split.weight[2 + n0:] = 0
-            split.bias[:2 + n0] = G.split.bias; split.bias[2 + n0:] = torch.log(torch.tensor([float(cnt[i]) for i in new]))   # (ASSUMED prior: how often met today)
+            # the new words take their share of "still unknown" (how often each was met today, among all still-unknown words
+            # met today) with the same weights as that class: every probability the reader gives stays EXACTLY as before
+            # (Stage 132 first runs: a free prior here raised the loss on unseen pages before every night)
+            tot = float(sum(cnt.values())); f = min(0.99, sum(cnt[i] for i in new) / max(1.0, tot)); c = torch.tensor([float(cnt[i]) for i in new])
+            split.weight[:2 + n0] = G.split.weight; split.weight[2 + n0:] = G.split.weight[0]
+            split.bias[:2 + n0] = G.split.bias; split.bias[0] = G.split.bias[0] + float(np.log(1 - f))
+            split.bias[2 + n0:] = G.split.bias[0] + torch.log(f * c / c.sum())
         G.emb, G.split = emb, split
         for j, i in enumerate(new): G.words.append(self.M.itos[i]); G.lut[i] = 1 + n0 + j
         return k
