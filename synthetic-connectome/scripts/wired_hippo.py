@@ -63,6 +63,7 @@ class CortexHippo(nn.Module):
         n = int(sel.sum())
         self.key, self.val, self.cue = nn.Linear(n, E), nn.Linear(n, E), nn.Linear(n, E)
         self.key_in, self.val_in = nn.Linear(code_dim, E), nn.Linear(code_dim, E)
+        self.words = nn.Linear(code_dim, E)                   # store_from "words": ONE code for every word
         self.cue_in, self.cue_rec, self.ans_rec = nn.Linear(code_dim, E), nn.Linear(E, E), nn.Linear(E, n_out)
         self.core = hw.build_core(torch, E, seed, mode="wired")
 
@@ -98,7 +99,10 @@ class CortexHippo(nn.Module):
             for k in range(READ_STEPS):
                 x, r = step(x, torch.cat([story_in[s], pad], 1))
             if self.hippo:
-                if self.store_from == "input":
+                if self.store_from == "words":                  # key and content in the same word code, so a
+                    kk = self.words(story_in[s][:, :self.D])    # recalled container is itself the next cue
+                    vv = self.words(story_in[s][:, self.D:2 * self.D])
+                elif self.store_from == "input":
                     kk, vv = self.key_in(story_in[s][:, :self.D]), self.val_in(story_in[s][:, self.D:2 * self.D])
                 else:
                     e = r[:, self.ec_units]
@@ -108,17 +112,24 @@ class CortexHippo(nn.Module):
             x, r = step(x, torch.cat([q_in, pad], 1))
         go = torch.zeros(B, n0)
         go[:, -1] = 1
+        rec_logits = []
         for k in range(THINK):
             x, r = step(x, torch.cat([go, rec], 1))
             if self.hippo:
                 if self.cue_from == "input":                    # cue = the item, then whatever was recalled last
                     cue = self.cue_in(q_in[:, :self.D]) if k == 0 else self.cue_rec(rec)
+                elif self.cue_from == "cortex_then_recall":     # the cortex asks once; then each recall is the next cue
+                    cue = self.cue(r[:, self.ec_units]) if k == 0 else rec_raw
+                elif self.cue_from == "words_then_recall":      # reference: the item's word code, then recall
+                    cue = self.words(q_in[:, :self.D]) if k == 0 else rec_raw
                 else:
                     cue = self.cue(r[:, self.ec_units])
                 rec, _ = self.core.recall(mem, cue)
+                rec_raw = rec
+                rec_logits.append(self.ans_rec(rec))
                 rec = torch.tanh(rec)                            # bounded return to cortex (ASSUMED)
-        if self.answer_from == "recall":
-            return self.ans_rec(rec)
+        if self.answer_from == "recall":                    # the answer can come from any recall step
+            return torch.logsumexp(torch.stack(rec_logits), 0)
         return c.V(r[:, c.out_units])
 
 
@@ -150,7 +161,7 @@ def make_batch(chain, rng, B, depths):
 
 
 def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, batch=32, eval_every=500, log=print,
-        store_from="cortex", depths=None, cue_from="cortex", answer_from="cortex", tag=""):
+        store_from="cortex", depths=None, cue_from="cortex", answer_from="cortex", tag="", pretrain=False):
     torch.manual_seed(seed)
     torch.set_num_threads(int(os.environ.get("WS_THREADS", "1")))
     torch.set_flush_denormal(True)
@@ -160,6 +171,9 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
     model = CortexHippo(wiring, chain.D, chain.n_out, seed, hippo=hippo, store_from=store_from,
                         cue_from=cue_from, answer_from=answer_from)
     lr = 1e-3 if condition == "free" else (lr or 3e-3)
+    if pretrain:                                            # as Stage 81: CA1 -> subiculum -> EC V learns to invert
+        g = torch.Generator().manual_seed(seed)             # EC III -> CA1, so recalled content comes back readable
+        log(f"pretrain {hw.pretrain_loop(torch, model.core, F.normalize(torch.randn(2000, E, generator=g), dim=-1), steps=1500, seed=seed)}")
     hip = [p for n, p in model.named_parameters() if not n.startswith("ctx.")]
     opt = torch.optim.Adam([dict(params=model.ctx.parameters(), lr=lr),
                             dict(params=hip, lr=HIPPO_LR)])         # the hippocampus side at Stage 81's rate
@@ -209,7 +223,7 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
                wiring=wiring.stats(), trained_numbers=sum(p.numel() for p in model.parameters()),
                train_s=round(train_s, 1), build_s=round(t1 - t0, 1))
     os.makedirs(out_dir, exist_ok=True)
-    res.update(store_from=store_from, cue_from=cue_from, answer_from=answer_from)
+    res.update(store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain)
     path = os.path.join(out_dir, f"s1h_{condition}{'' if hippo else '_nohippo'}{tag}_s{seed}.json")
     json.dump(res, open(path, "w"), indent=1)
     log(f"wrote {path}: test {res['test_accuracy']:.3f} {by_depth}")
@@ -227,8 +241,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=8000)
     ap.add_argument("--no_hippo", action="store_true")
-    ap.add_argument("--store_from", default="cortex", choices=("cortex", "input"))
-    ap.add_argument("--cue_from", default="cortex", choices=("cortex", "input"))
+    ap.add_argument("--store_from", default="cortex", choices=("cortex", "input", "words"))
+    ap.add_argument("--cue_from", default="cortex", choices=("cortex", "input", "cortex_then_recall", "words_then_recall"))
+    ap.add_argument("--pretrain", action="store_true", help="Stage 81's read-out loop pre-training first")
     ap.add_argument("--answer_from", default="cortex", choices=("cortex", "recall"))
     ap.add_argument("--tag", default="")
     ap.add_argument("--depths", type=int, nargs="*", default=None, help="diagnostic: train and check on these only")
@@ -240,7 +255,8 @@ def main():
     a = ap.parse_args()
     if not a.all:
         run(a.condition, a.seed, a.steps, hippo=not a.no_hippo, out_dir=a.out, store_from=a.store_from,
-            depths=tuple(a.depths) if a.depths else None, cue_from=a.cue_from, answer_from=a.answer_from, tag=a.tag)
+            depths=tuple(a.depths) if a.depths else None, cue_from=a.cue_from, answer_from=a.answer_from, tag=a.tag,
+            pretrain=a.pretrain)
         return
     todo = [(c, s, a.steps, not a.no_hippo, a.out) for s in a.seeds for c in a.conditions
             if not os.path.exists(os.path.join(a.out, f"s1h_{c}{'_nohippo' if a.no_hippo else ''}_s{s}.json"))]
