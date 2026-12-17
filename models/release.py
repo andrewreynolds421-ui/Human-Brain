@@ -5,11 +5,17 @@
     python models/release.py upload [--go]     # upload each file to its release (dry run unless --go; needs gh)
     python models/release.py fetch RUN [RUN..] # download those runs' networks back into runs/<run>/ (checks sha256)
     python models/release.py fetch --canonical # the networks the app and eval/battery.json use
+    python models/release.py fetch-jobs FILE   # everything the jobs in FILE (jobs.json format) start from or resume
+    python models/release.py upload-run NAME   # (training workflow) a finished job's networks and checkpoint -> releases,
+                                               # listed in runs/NAME/models.json, which is committed instead of the files
 
 Two releases:
   models-canonical   the networks the app ships and the battery tests (eval/battery.json suites + what they need).
                      Replaced (new tag models-canonical-<date>) whenever the app moves to a newer network.
   models-archive     every other finished network, so any old job's INIT_PT can be restored with `fetch`.
+  models-checkpoints the checkpoint of a job stopped at the time limit, so the next round resumes it.
+Networks trained before main existed are listed in models/MANIFEST.json; each later run lists its own in
+runs/<run>/models.json (one small file per run, so jobs finishing together never edit the same file).
 Asset names are <run>__<file> because one release cannot hold two files with the same name.
 """
 import glob
@@ -78,8 +84,54 @@ def upload(go):
             if go: subprocess.run(["gh", "release", "upload", rel, *batch, "--repo", REPO], check=True)
 
 
+def entries():
+    man = json.load(open(MAN))
+    for f in sorted(glob.glob(os.path.join(ROOT, "runs", "*", "models.json"))):
+        man += json.load(open(f))
+    return man
+
+
+def ensure_release(rel):
+    """Create the release if it does not exist; return the names of the assets it holds."""
+    have = subprocess.run(["gh", "release", "view", rel, "--repo", REPO, "--json", "assets", "-q", ".assets[].name"],
+                          capture_output=True, text=True)
+    if have.returncode == 0: return set(have.stdout.split())
+    subprocess.run(["gh", "release", "create", rel, "--repo", REPO, "--target", os.environ.get("RELEASE_TARGET", "main"),
+                    "--title", f"VEGA trained networks: {rel.split('-', 1)[1]}",
+                    "--notes", "Trained VEGA networks, listed with checksums in models/MANIFEST.json and runs/*/models.json; "
+                               "fetch with `python models/release.py fetch`. Assets are named <run>__<file>."], check=True)
+    return set()
+
+
+def upload_run(name):
+    """Upload runs/<name>/*.pt to models-archive and *.ckpt to models-checkpoints; write runs/<name>/models.json."""
+    d = os.path.join(ROOT, "runs", name); os.makedirs(STAGE, exist_ok=True); out = []
+    for pat, rel in (("*.pt", "models-archive"), ("*.ckpt", "models-checkpoints")):
+        have = ensure_release(rel)
+        for old in [n for n in have if n.startswith(name + "__") and rel == "models-checkpoints"]:
+            subprocess.run(["gh", "release", "delete-asset", rel, old, "--repo", REPO, "--yes"], check=True)   # a newer checkpoint, or none
+        for p in sorted(glob.glob(os.path.join(d, pat))):
+            f = os.path.basename(p); e = dict(run=name, file=f, bytes=os.path.getsize(p), sha256=sha(p), release=rel, asset=f"{name}__{f}")
+            ln = os.path.join(STAGE, e["asset"])
+            if not os.path.lexists(ln): os.symlink(p, ln)
+            subprocess.run(["gh", "release", "upload", rel, ln, "--repo", REPO, "--clobber"], check=True); out.append(e)
+    if out: json.dump(out, open(os.path.join(d, "models.json"), "w"), indent=1)
+    elif os.path.exists(os.path.join(d, "models.json")): os.remove(os.path.join(d, "models.json"))
+    print(name, ":", len(out), "files uploaded")
+
+
+def fetch_jobs(path):
+    """Fetch every run a jobs file refers to ($GITHUB_WORKSPACE/runs/<run>/...) and each job's own files (resume / test)."""
+    d = json.load(open(path)); js = d if isinstance(d, list) else d["jobs"]
+    runs = {j["name"] for j in js}
+    for j in js:
+        import re
+        runs |= set(re.findall(r"runs/([A-Za-z0-9_.-]+)/", j.get("env", "")))
+    fetch(sorted(runs))
+
+
 def fetch(runs):
-    man = json.load(open(MAN)); can = canonical()
+    man = entries(); can = canonical()
     want = [e for e in man if (f"{e['run']}/{e['file']}" in can if runs == ["--canonical"] else e["run"] in runs)]
     for e in want:
         dst = os.path.join(ROOT, "runs", e["run"], e["file"]); os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -92,4 +144,5 @@ def fetch(runs):
 
 if __name__ == "__main__":
     cmd, rest = sys.argv[1], sys.argv[2:]
-    {"manifest": lambda: manifest(), "upload": lambda: upload("--go" in rest), "fetch": lambda: fetch(rest)}[cmd]()
+    {"manifest": lambda: manifest(), "upload": lambda: upload("--go" in rest), "fetch": lambda: fetch(rest),
+     "fetch-jobs": lambda: fetch_jobs(rest[0]), "upload-run": lambda: upload_run(rest[0])}[cmd]()

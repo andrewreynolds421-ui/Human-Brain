@@ -1,11 +1,11 @@
 # The VEGA app (app/): a desktop window for talking to VEGA's trained networks, built for Windows and Linux.
-# Triggered by pushing a change under app/ on this branch. (macOS: see the matrix note.) Steps: gather the networks (app/assemble.py), build one
+# Triggered by pushing a change under app/ on main. (macOS: see the matrix note.) Steps: gather the networks (app/assemble.py), build one
 # package per system with PyInstaller (app/build.py), check every package by asking each network one question
 # (VEGA --check), take screenshots of the window on Linux, and publish the packages as a GitHub release.
 name: vega-app
 on:
   push:
-    branches: [vega-runs]
+    branches: [main]
     paths: ["app/**", ".github/workflows/vega-app.yml"]
 permissions:
   contents: write
@@ -21,7 +21,9 @@ jobs:
           git fetch -q --depth 1 origin vega-bundle && mkdir -p /tmp/b && git archive FETCH_HEAD | tar x -C /tmp/b
           cd /tmp/b && sha256sum -c vega_hippo_bundle.tar.gz.sha256 --ignore-missing && cat vega_hippo_bundle.tar.gz.part* > b.tgz
           tar xzf b.tgz home/claude/models/day_night/year4_cycle/books/awake_s0.pt && rm b.tgz
-          cd "$GITHUB_WORKSPACE" && pip install -q numpy && python app/assemble.py --reader /tmp/b/home/claude/models/day_night/year4_cycle/books/awake_s0.pt --out vega
+          cd "$GITHUB_WORKSPACE" && pip install -q numpy
+          python models/release.py fetch v119_grow_vocab_s0 $(python -c 'import sys;sys.path.insert(0,"synthetic-connectome/scripts");import vega_chat as V;print(" ".join(v["run"] for v in V.NETS.values()))')
+          python app/assemble.py --reader /tmp/b/home/claude/models/day_night/year4_cycle/books/awake_s0.pt --out vega
       - uses: actions/upload-artifact@v4
         with: {name: vega-data, path: vega, retention-days: 7}
 

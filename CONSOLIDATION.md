@@ -38,11 +38,11 @@ Andrew's word and are easy to change.
 | # | step | undoable? | who |
 |---|---|---|---|
 | 1 | Andrew reviews this draft (charter added 16 Dec) | yes | Andrew |
-| 2 | Push the work branch and open a PR into `main` (so the diff can be read on GitHub) | yes | Claude, on Andrew's go |
-| 3 | Create releases `models-canonical`, `models-archive`; `python models/release.py upload --go` (3.8 GB, ~513 uploads) | yes (assets can be deleted) | Claude, on Andrew's go |
-| 4 | Point the training workflow at `main`: results JSON committed to `runs/<name>/`, the `.pt` uploaded to `models-archive` and added to the manifest instead of committed; a `fetch` step before jobs that use `INIT_PT`; `vega-app.yml` fetches canonical networks before `app/assemble.py` | yes | Claude |
+| 2 | ✓ Pushed; PR 1 open | yes | done 16 Dec |
+| 3 | ✓ Releases `models-canonical` (4) and `models-archive` (509) uploaded by the upload-models workflow, every checksum matched | yes | done 16 Dec |
+| 4 | ✓ (in PR 1, untested until a job runs on main) Point the training workflow at `main`: results JSON committed to `runs/<name>/`, the `.pt` uploaded to `models-archive` and added to the manifest instead of committed; a `fetch` step before jobs that use `INIT_PT`; `vega-app.yml` fetches canonical networks before `app/assemble.py` | yes | Claude |
 | 5 | Land on `main` as a clean snapshot (decided by Andrew, 16 Dec) | hard to undo cleanly | Claude, on Andrew's go |
-| 6 | First battery run on `main`; compare by hand with the baseline; if they agree, its numbers become the baseline | yes | Claude |
+| 6 | ✓ First battery run (on PR 1, 17 Dec): 180 of 180 metrics within tolerance of the baseline, 17-26 minutes per suite | yes | done |
 | 7 | Freeze `vega-runs` as the archive of the full history (no more training pushes there) | yes | Claude |
 | 8 | Later, separately: delete the 53 `stage81*` branches and other stale ones (their results are in `runs/`) | **no** | Andrew decides |
 | 9 | Later: update `warmind-backend`'s stale (Nov 27) VEGA reader from the canonical networks | yes | separate thread |

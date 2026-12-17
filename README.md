@@ -50,7 +50,8 @@ fields: `name`, `script`, `flags`, `seed`, `questions`, `env` (extra variables).
 puts k jobs side by side on one machine (`runs/run_pack.py`). A job whose `runs/<name>/` already holds its network is
 tested, not trained; a job stopped at the time limit resumes from its checkpoint when pushed again.
 
-A job that starts from an earlier network (`INIT_PT=runs/<run>/...pt`) needs that network fetched first:
+Networks and checkpoints a job makes go to releases, listed in `runs/<name>/models.json`; any network a job starts
+from (`INIT_PT=$GITHUB_WORKSPACE/runs/<run>/...pt`) is fetched back automatically. Locally:
 `python models/release.py fetch <run>`.
 
 ## Trained networks

@@ -1,12 +1,14 @@
-# VEGA training runs on GitHub's machines: all jobs at once. runs/jobs.json is either a list of jobs (one network per
+# VEGA training runs on GitHub's machines: all jobs at once. On main, trained networks and checkpoints go to GitHub
+# releases (models/release.py upload-run), not into git; each run's runs/<name>/models.json lists them, and the
+# networks a job starts from (INIT_PT, BIG_VOCAB, ... under runs/) are fetched back before it runs. runs/jobs.json is either a list of jobs (one network per
 # machine, as always) or {"per_machine": k, "jobs": [...]}: k networks side by side on each machine (runs/run_pack.py).
 # Triggered by pushing a change to runs/jobs.json on this branch. Each job unpacks the VEGA bundle (vega-bundle
 # branch: reading networks, bAbI, code), lays this branch's current code over it, trains one network with
-# scripts/hippo_babi.py, and pushes the result + model (or the log, if it failed) to runs/<name>/ here.
+# scripts/hippo_babi.py, and pushes the result (or the log, if it failed) to runs/<name>/ here.
 name: vega-runs
 on:
   push:
-    branches: [vega-runs]
+    branches: [main]
     paths: [runs/jobs.json]
 permissions:
   contents: write
@@ -31,6 +33,7 @@ jobs:
           PY
   train:
     needs: plan
+    if: needs.plan.outputs.jobs != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -47,6 +50,11 @@ jobs:
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q numpy pandas scikit-learn spacy pillow
           pip install -q https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+      - name: the networks these jobs start from or resume (releases)
+        env:
+          PACK_JSON: ${{ toJson(matrix.pack.members) }}
+        run: |
+          echo "$PACK_JSON" > /tmp/pack.json && python3 models/release.py fetch-jobs /tmp/pack.json
       - name: unpack the VEGA bundle at /home/claude, then this branch's code over it
         run: |
           exec > >(tee -a /tmp/out/setup.txt) 2>&1; set -x
@@ -67,12 +75,14 @@ jobs:
         if: always()
         env:
           PACK_JSON: ${{ toJson(matrix.pack.members) }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           names=$(python3 -c 'import json,os;print(" ".join(m["name"] for m in json.loads(os.environ["PACK_JSON"])))')
           for n in $names; do
             O="/tmp/out/$n"; D="runs/$n"; mkdir -p "$D"
             cp "$O"/*.json "$O"/*.pt "$D"/ 2>/dev/null || true
             rm -f "$D"/*.ckpt; cp "$O"/*.ckpt "$D"/ 2>/dev/null || true          # a run stopped at the time limit continues when relaunched
+            python3 models/release.py upload-run "$n"                            # .pt / .ckpt -> releases, listed in $D/models.json (git ignores the files)
             tail -c 200000 /tmp/out/setup.txt > "$D/setup.txt" 2>/dev/null || echo "none" > "$D/setup.txt"
             tail -c 200000 "$O/train.txt" > "$D/train.txt" 2>/dev/null || echo "none" > "$D/train.txt"
             cp "$O/exit.txt" "$D/exit.txt" 2>/dev/null || true
@@ -82,4 +92,4 @@ jobs:
           done
           git config user.name "vega-runs"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add runs && git commit -q -m "run ${{ matrix.pack.name }}: ${{ job.status }}"
-          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin vega-runs && git push -q origin HEAD:vega-runs && break; sleep $((RANDOM % 20 + 5)); done
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done
