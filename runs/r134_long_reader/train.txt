@@ -1,0 +1,403 @@
+data: {'books': 168, 'held_books': 6, 'train_sentences': 461208, 'train_words': 7387301, 'held_passages': 300, 'held_sentences': 2000, 'secs': 5}
+before: {'sentences': 4.689657324102802, 'ctx0': 4.761207707355871, 'ctx1': 5.063295904840811, 'ctx2': 5.245129151146937, 'ctx4': 5.387000983135397, 'ctx99': 5.480731092568984, 'context_gain': -0.7195233852131127, 'step': 0, 'secs': 0}
+/home/runner/work/Human-Brain/Human-Brain/synthetic-connectome/scripts/long_reader.py:134: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  return float(loss)
+step 200  train loss 5.011  64 s
+step 400  train loss 4.750  115 s
+step 600  train loss 4.727  167 s
+step 800  train loss 4.699  218 s
+step 1000  train loss 4.673  269 s
+step 1200  train loss 4.645  320 s
+step 1400  train loss 4.638  371 s
+step 1600  train loss 4.631  422 s
+step 1800  train loss 4.617  473 s
+step 2000  train loss 4.598  525 s
+check: {'sentences': 4.593104461871375, 'ctx0': 4.623757035114599, 'ctx1': 4.605847803134362, 'ctx2': 4.603737877839429, 'ctx4': 4.604659512022288, 'ctx99': 4.6080012148573015, 'context_gain': 0.01575582025729716, 'step': 2000, 'secs': 537}
+step 2200  train loss 4.614  588 s
+step 2400  train loss 4.604  639 s
+step 2600  train loss 4.580  691 s
+step 2800  train loss 4.603  742 s
+step 3000  train loss 4.547  793 s
+step 3200  train loss 4.566  844 s
+step 3400  train loss 4.549  894 s
+step 3600  train loss 4.588  945 s
+step 3800  train loss 4.564  997 s
+step 4000  train loss 4.535  1049 s
+check: {'sentences': 4.572761853774015, 'ctx0': 4.602587388603433, 'ctx1': 4.573556408090255, 'ctx2': 4.569307452159447, 'ctx4': 4.567776434152298, 'ctx99': 4.569935220485448, 'context_gain': 0.03265216811798499, 'step': 4000, 'secs': 1061}
+step 4200  train loss 4.528  1112 s
+step 4400  train loss 4.541  1163 s
+step 4600  train loss 4.552  1213 s
+step 4800  train loss 4.548  1265 s
+step 5000  train loss 4.520  1316 s
+step 5200  train loss 4.541  1367 s
+step 5400  train loss 4.515  1419 s
+step 5600  train loss 4.500  1471 s
+step 5800  train loss 4.491  1522 s
+step 6000  train loss 4.510  1574 s
+check: {'sentences': 4.56804510559544, 'ctx0': 4.5945280062305605, 'ctx1': 4.560385686243805, 'ctx2': 4.554906560871512, 'ctx4': 4.552851847842084, 'ctx99': 4.55433073624702, 'context_gain': 0.04019726998354045, 'step': 6000, 'secs': 1586}
+step 6200  train loss 4.505  1638 s
+step 6400  train loss 4.492  1689 s
+step 6600  train loss 4.486  1740 s
+step 6800  train loss 4.526  1790 s
+step 7000  train loss 4.482  1842 s
+step 7200  train loss 4.528  1892 s
+step 7400  train loss 4.523  1942 s
+step 7600  train loss 4.493  1994 s
+step 7800  train loss 4.504  2045 s
+step 8000  train loss 4.503  2096 s
+check: {'sentences': 4.565778880703553, 'ctx0': 4.587919755057529, 'ctx1': 4.552136868538756, 'ctx2': 4.546427571799113, 'ctx4': 4.5435501003119185, 'ctx99': 4.54459645803936, 'context_gain': 0.04332329701816917, 'step': 8000, 'secs': 2108}
+step 8200  train loss 4.471  2160 s
+step 8400  train loss 4.478  2211 s
+step 8600  train loss 4.473  2263 s
+step 8800  train loss 4.479  2315 s
+step 9000  train loss 4.472  2367 s
+step 9200  train loss 4.518  2416 s
+step 9400  train loss 4.486  2469 s
+step 9600  train loss 4.431  2521 s
+step 9800  train loss 4.463  2574 s
+step 10000  train loss 4.460  2626 s
+check: {'sentences': 4.5618613241164665, 'ctx0': 4.584216922726872, 'ctx1': 4.545191344922455, 'ctx2': 4.53843836735144, 'ctx4': 4.5347207260716615, 'ctx99': 4.534844031365599, 'context_gain': 0.04937289136127365, 'step': 10000, 'secs': 2639}
+step 10200  train loss 4.471  2690 s
+step 10400  train loss 4.460  2743 s
+step 10600  train loss 4.455  2795 s
+step 10800  train loss 4.447  2848 s
+step 11000  train loss 4.467  2900 s
+step 11200  train loss 4.447  2953 s
+step 11400  train loss 4.464  3004 s
+step 11600  train loss 4.448  3057 s
+step 11800  train loss 4.475  3108 s
+step 12000  train loss 4.422  3162 s
+check: {'sentences': 4.5626741753140045, 'ctx0': 4.583309647848123, 'ctx1': 4.5434529798933605, 'ctx2': 4.536849969913598, 'ctx4': 4.533034318154968, 'ctx99': 4.533250884454227, 'context_gain': 0.05005876339389559, 'step': 12000, 'secs': 3173}
+step 12200  train loss 4.432  3227 s
+step 12400  train loss 4.424  3279 s
+step 12600  train loss 4.465  3330 s
+step 12800  train loss 4.431  3383 s
+step 13000  train loss 4.414  3437 s
+step 13200  train loss 4.451  3490 s
+step 13400  train loss 4.400  3543 s
+step 13600  train loss 4.410  3596 s
+step 13800  train loss 4.410  3649 s
+step 14000  train loss 4.431  3702 s
+check: {'sentences': 4.559523081425814, 'ctx0': 4.580865355312794, 'ctx1': 4.540523125663605, 'ctx2': 4.534103501436354, 'ctx4': 4.530027350395019, 'ctx99': 4.5307623259632575, 'context_gain': 0.05010302934953614, 'step': 14000, 'secs': 3714}
+step 14200  train loss 4.454  3767 s
+step 14400  train loss 4.445  3819 s
+step 14600  train loss 4.429  3872 s
+step 14800  train loss 4.418  3923 s
+step 15000  train loss 4.451  3975 s
+step 15200  train loss 4.409  4029 s
+step 15400  train loss 4.438  4081 s
+step 15600  train loss 4.417  4134 s
+step 15800  train loss 4.415  4186 s
+step 16000  train loss 4.402  4237 s
+check: {'sentences': 4.5633153440336445, 'ctx0': 4.580249435715244, 'ctx1': 4.540602633915328, 'ctx2': 4.5338052871072545, 'ctx4': 4.529924231798721, 'ctx99': 4.530154858561396, 'context_gain': 0.05009457715384791, 'step': 16000, 'secs': 4250}
+step 16200  train loss 4.439  4303 s
+step 16400  train loss 4.410  4355 s
+step 16600  train loss 4.416  4408 s
+step 16800  train loss 4.410  4459 s
+step 17000  train loss 4.424  4510 s
+step 17200  train loss 4.390  4563 s
+step 17400  train loss 4.417  4615 s
+step 17600  train loss 4.409  4667 s
+step 17800  train loss 4.397  4720 s
+step 18000  train loss 4.394  4773 s
+check: {'sentences': 4.561254750320327, 'ctx0': 4.578710706025651, 'ctx1': 4.537054331043148, 'ctx2': 4.530694069567541, 'ctx4': 4.526989343191936, 'ctx99': 4.527823019373703, 'context_gain': 0.050887686651948094, 'step': 18000, 'secs': 4785}
+step 18200  train loss 4.382  4837 s
+step 18400  train loss 4.384  4890 s
+step 18600  train loss 4.436  4941 s
+step 18800  train loss 4.397  4994 s
+step 19000  train loss 4.410  5046 s
+step 19200  train loss 4.426  5098 s
+step 19400  train loss 4.406  5150 s
+step 19600  train loss 4.403  5202 s
+step 19800  train loss 4.406  5255 s
+step 20000  train loss 4.389  5308 s
+check: {'sentences': 4.561693880837206, 'ctx0': 4.5781537258204725, 'ctx1': 4.534929254236548, 'ctx2': 4.52741488836344, 'ctx4': 4.522621387048955, 'ctx99': 4.522372173363905, 'context_gain': 0.05578155245656724, 'step': 20000, 'secs': 5321}
+step 20200  train loss 4.404  5373 s
+step 20400  train loss 4.385  5424 s
+step 20600  train loss 4.393  5477 s
+step 20800  train loss 4.377  5531 s
+step 21000  train loss 4.418  5583 s
+step 21200  train loss 4.391  5635 s
+step 21400  train loss 4.408  5688 s
+step 21600  train loss 4.407  5740 s
+step 21800  train loss 4.419  5793 s
+step 22000  train loss 4.365  5846 s
+check: {'sentences': 4.560193988569893, 'ctx0': 4.575565818938663, 'ctx1': 4.532948422215091, 'ctx2': 4.525345357301348, 'ctx4': 4.521103754837902, 'ctx99': 4.521427154121925, 'context_gain': 0.05413866481673768, 'step': 22000, 'secs': 5858}
+step 22200  train loss 4.382  5911 s
+step 22400  train loss 4.410  5963 s
+step 22600  train loss 4.438  6013 s
+step 22800  train loss 4.422  6066 s
+step 23000  train loss 4.384  6118 s
+step 23200  train loss 4.398  6171 s
+step 23400  train loss 4.396  6224 s
+step 23600  train loss 4.383  6276 s
+step 23800  train loss 4.415  6327 s
+step 24000  train loss 4.385  6380 s
+check: {'sentences': 4.560241135002253, 'ctx0': 4.574983742167649, 'ctx1': 4.531643894772537, 'ctx2': 4.523898169518004, 'ctx4': 4.520109000988134, 'ctx99': 4.520727145975198, 'context_gain': 0.0542565961924506, 'step': 24000, 'secs': 6392}
+step 24200  train loss 4.412  6444 s
+step 24400  train loss 4.390  6497 s
+step 24600  train loss 4.347  6551 s
+step 24800  train loss 4.380  6603 s
+step 25000  train loss 4.382  6656 s
+step 25200  train loss 4.375  6710 s
+step 25400  train loss 4.364  6763 s
+step 25600  train loss 4.376  6816 s
+step 25800  train loss 4.374  6869 s
+step 26000  train loss 4.364  6920 s
+check: {'sentences': 4.559852519536593, 'ctx0': 4.575985225312979, 'ctx1': 4.5308405206102345, 'ctx2': 4.522392858018909, 'ctx4': 4.517425202519296, 'ctx99': 4.5171430137782425, 'context_gain': 0.05884221153473668, 'step': 26000, 'secs': 6933}
+step 26200  train loss 4.380  6986 s
+step 26400  train loss 4.365  7039 s
+step 26600  train loss 4.391  7091 s
+step 26800  train loss 4.362  7144 s
+step 27000  train loss 4.376  7195 s
+step 27200  train loss 4.366  7248 s
+step 27400  train loss 4.353  7301 s
+step 27600  train loss 4.377  7354 s
+step 27800  train loss 4.353  7407 s
+step 28000  train loss 4.378  7460 s
+check: {'sentences': 4.560797208369909, 'ctx0': 4.576537854940719, 'ctx1': 4.53159966058005, 'ctx2': 4.522732112866978, 'ctx4': 4.517863466265741, 'ctx99': 4.517640620471875, 'context_gain': 0.05889723446884432, 'step': 28000, 'secs': 7473}
+step 28200  train loss 4.340  7524 s
+step 28400  train loss 4.377  7577 s
+step 28600  train loss 4.367  7629 s
+step 28800  train loss 4.350  7681 s
+step 29000  train loss 4.364  7733 s
+step 29200  train loss 4.359  7786 s
+step 29400  train loss 4.346  7837 s
+step 29600  train loss 4.365  7890 s
+step 29800  train loss 4.385  7942 s
+step 30000  train loss 4.348  7994 s
+check: {'sentences': 4.562271734580319, 'ctx0': 4.576639245939182, 'ctx1': 4.531195343389887, 'ctx2': 4.521869419587164, 'ctx4': 4.517162134066247, 'ctx99': 4.516743949447656, 'context_gain': 0.05989529649152647, 'step': 30000, 'secs': 8007}
+step 30200  train loss 4.330  8059 s
+step 30400  train loss 4.372  8110 s
+step 30600  train loss 4.356  8163 s
+step 30800  train loss 4.374  8215 s
+step 31000  train loss 4.359  8267 s
+step 31200  train loss 4.358  8319 s
+step 31400  train loss 4.360  8371 s
+step 31600  train loss 4.363  8422 s
+step 31800  train loss 4.322  8475 s
+step 32000  train loss 4.357  8528 s
+check: {'sentences': 4.560135105029949, 'ctx0': 4.575973212564241, 'ctx1': 4.531072374927675, 'ctx2': 4.522278524212649, 'ctx4': 4.517886424106058, 'ctx99': 4.5176513272667025, 'context_gain': 0.05832188529753868, 'step': 32000, 'secs': 8541}
+step 32200  train loss 4.293  8595 s
+step 32400  train loss 4.328  8648 s
+step 32600  train loss 4.355  8700 s
+step 32800  train loss 4.310  8752 s
+step 33000  train loss 4.404  8804 s
+step 33200  train loss 4.361  8856 s
+step 33400  train loss 4.331  8908 s
+step 33600  train loss 4.337  8960 s
+step 33800  train loss 4.331  9012 s
+step 34000  train loss 4.362  9065 s
+check: {'sentences': 4.5618056392826105, 'ctx0': 4.577365039733825, 'ctx1': 4.532720604634857, 'ctx2': 4.523564281580579, 'ctx4': 4.518880011851409, 'ctx99': 4.518763172654516, 'context_gain': 0.058601867079308256, 'step': 34000, 'secs': 9078}
+step 34200  train loss 4.353  9130 s
+step 34400  train loss 4.358  9182 s
+step 34600  train loss 4.353  9234 s
+step 34800  train loss 4.369  9285 s
+step 35000  train loss 4.316  9337 s
+step 35200  train loss 4.342  9390 s
+step 35400  train loss 4.330  9442 s
+step 35600  train loss 4.368  9494 s
+step 35800  train loss 4.324  9547 s
+step 36000  train loss 4.316  9599 s
+check: {'sentences': 4.564019017800372, 'ctx0': 4.576507682946487, 'ctx1': 4.531041650923163, 'ctx2': 4.521635739175897, 'ctx4': 4.516950761827207, 'ctx99': 4.516062359807439, 'context_gain': 0.06044532313904849, 'step': 36000, 'secs': 9610}
+step 36200  train loss 4.350  9663 s
+step 36400  train loss 4.339  9715 s
+step 36600  train loss 4.356  9767 s
+step 36800  train loss 4.371  9819 s
+step 37000  train loss 4.353  9871 s
+step 37200  train loss 4.283  9922 s
+step 37400  train loss 4.351  9974 s
+step 37600  train loss 4.363  10026 s
+step 37800  train loss 4.324  10078 s
+step 38000  train loss 4.313  10130 s
+check: {'sentences': 4.563294023968255, 'ctx0': 4.577242555223561, 'ctx1': 4.53080998386116, 'ctx2': 4.5208567588427995, 'ctx4': 4.516122990044392, 'ctx99': 4.515075954384626, 'context_gain': 0.06216660083893544, 'step': 38000, 'secs': 10143}
+step 38200  train loss 4.340  10194 s
+step 38400  train loss 4.349  10246 s
+step 38600  train loss 4.366  10297 s
+step 38800  train loss 4.335  10350 s
+step 39000  train loss 4.324  10403 s
+step 39200  train loss 4.325  10457 s
+step 39400  train loss 4.335  10508 s
+step 39600  train loss 4.341  10562 s
+step 39800  train loss 4.343  10616 s
+step 40000  train loss 4.363  10668 s
+check: {'sentences': 4.564064351574804, 'ctx0': 4.577896708662435, 'ctx1': 4.530729258970515, 'ctx2': 4.521379670789794, 'ctx4': 4.517007307979484, 'ctx99': 4.516749812580824, 'context_gain': 0.0611468960816115, 'step': 40000, 'secs': 10680}
+step 40200  train loss 4.328  10734 s
+step 40400  train loss 4.349  10785 s
+step 40600  train loss 4.321  10837 s
+step 40800  train loss 4.354  10889 s
+step 41000  train loss 4.358  10941 s
+step 41200  train loss 4.331  10993 s
+step 41400  train loss 4.329  11045 s
+step 41600  train loss 4.317  11096 s
+step 41800  train loss 4.382  11148 s
+step 42000  train loss 4.330  11200 s
+check: {'sentences': 4.564660756670618, 'ctx0': 4.575555212374664, 'ctx1': 4.528576671003869, 'ctx2': 4.51935404636693, 'ctx4': 4.51480576027396, 'ctx99': 4.5144383220156055, 'context_gain': 0.06111689035905865, 'step': 42000, 'secs': 11213}
+step 42200  train loss 4.294  11267 s
+step 42400  train loss 4.331  11319 s
+step 42600  train loss 4.330  11372 s
+step 42800  train loss 4.295  11423 s
+step 43000  train loss 4.277  11477 s
+step 43200  train loss 4.319  11530 s
+step 43400  train loss 4.330  11582 s
+step 43600  train loss 4.268  11636 s
+step 43800  train loss 4.369  11686 s
+step 44000  train loss 4.291  11739 s
+check: {'sentences': 4.567673350397283, 'ctx0': 4.578815707984967, 'ctx1': 4.532985293018495, 'ctx2': 4.523821471179695, 'ctx4': 4.518873296025217, 'ctx99': 4.518714534328735, 'context_gain': 0.06010117365623202, 'step': 44000, 'secs': 11752}
+step 44200  train loss 4.342  11804 s
+step 44400  train loss 4.341  11857 s
+step 44600  train loss 4.317  11909 s
+step 44800  train loss 4.326  11960 s
+step 45000  train loss 4.350  12010 s
+step 45200  train loss 4.290  12064 s
+step 45400  train loss 4.321  12117 s
+step 45600  train loss 4.301  12171 s
+step 45800  train loss 4.294  12224 s
+step 46000  train loss 4.276  12277 s
+check: {'sentences': 4.568061575469949, 'ctx0': 4.5799027098010985, 'ctx1': 4.5331230977681685, 'ctx2': 4.523211338704011, 'ctx4': 4.517900144209591, 'ctx99': 4.517147135191203, 'context_gain': 0.06275557460989578, 'step': 46000, 'secs': 12289}
+step 46200  train loss 4.342  12341 s
+step 46400  train loss 4.347  12393 s
+step 46600  train loss 4.339  12444 s
+step 46800  train loss 4.292  12497 s
+step 47000  train loss 4.318  12549 s
+step 47200  train loss 4.332  12600 s
+step 47400  train loss 4.288  12653 s
+step 47600  train loss 4.316  12706 s
+step 47800  train loss 4.305  12757 s
+step 48000  train loss 4.311  12810 s
+check: {'sentences': 4.5676996271444645, 'ctx0': 4.5793506643074045, 'ctx1': 4.530195437993209, 'ctx2': 4.520454193469999, 'ctx4': 4.5148843739138735, 'ctx99': 4.514692267494416, 'context_gain': 0.06465839681298835, 'step': 48000, 'secs': 12823}
+step 48200  train loss 4.310  12875 s
+step 48400  train loss 4.294  12926 s
+step 48600  train loss 4.341  12977 s
+step 48800  train loss 4.322  13030 s
+step 49000  train loss 4.339  13081 s
+step 49200  train loss 4.339  13133 s
+step 49400  train loss 4.285  13184 s
+step 49600  train loss 4.267  13236 s
+step 49800  train loss 4.316  13288 s
+step 50000  train loss 4.327  13339 s
+check: {'sentences': 4.566395057912322, 'ctx0': 4.578662610753312, 'ctx1': 4.5304375471018625, 'ctx2': 4.520714249900853, 'ctx4': 4.515576835733685, 'ctx99': 4.514278568994896, 'context_gain': 0.06438404175841672, 'step': 50000, 'secs': 13352}
+step 50200  train loss 4.299  13404 s
+step 50400  train loss 4.328  13455 s
+step 50600  train loss 4.308  13506 s
+step 50800  train loss 4.283  13558 s
+step 51000  train loss 4.327  13610 s
+step 51200  train loss 4.309  13663 s
+step 51400  train loss 4.338  13714 s
+step 51600  train loss 4.306  13766 s
+step 51800  train loss 4.333  13817 s
+step 52000  train loss 4.331  13869 s
+check: {'sentences': 4.5677374732798715, 'ctx0': 4.577481717844063, 'ctx1': 4.529671126196564, 'ctx2': 4.519441342351384, 'ctx4': 4.513851872094748, 'ctx99': 4.512362300588211, 'context_gain': 0.06511941725585224, 'step': 52000, 'secs': 13881}
+step 52200  train loss 4.329  13933 s
+step 52400  train loss 4.327  13984 s
+step 52600  train loss 4.287  14037 s
+step 52800  train loss 4.270  14088 s
+step 53000  train loss 4.284  14140 s
+step 53200  train loss 4.325  14192 s
+step 53400  train loss 4.305  14245 s
+step 53600  train loss 4.302  14298 s
+step 53800  train loss 4.329  14350 s
+step 54000  train loss 4.302  14401 s
+check: {'sentences': 4.57044409307905, 'ctx0': 4.579941243876836, 'ctx1': 4.531376124748967, 'ctx2': 4.520950612939007, 'ctx4': 4.515388198242421, 'ctx99': 4.51379213734677, 'context_gain': 0.0661491065300659, 'step': 54000, 'secs': 14413}
+step 54200  train loss 4.340  14464 s
+step 54400  train loss 4.314  14516 s
+step 54600  train loss 4.282  14568 s
+step 54800  train loss 4.295  14620 s
+step 55000  train loss 4.337  14670 s
+step 55200  train loss 4.277  14721 s
+step 55400  train loss 4.317  14772 s
+step 55600  train loss 4.321  14824 s
+step 55800  train loss 4.331  14874 s
+step 56000  train loss 4.308  14925 s
+check: {'sentences': 4.568010903139323, 'ctx0': 4.577861056749347, 'ctx1': 4.530331855202793, 'ctx2': 4.520160899905447, 'ctx4': 4.514815767470464, 'ctx99': 4.513659418015439, 'context_gain': 0.06420163873390816, 'step': 56000, 'secs': 14937}
+step 56200  train loss 4.286  14989 s
+step 56400  train loss 4.312  15040 s
+step 56600  train loss 4.319  15090 s
+step 56800  train loss 4.325  15142 s
+step 57000  train loss 4.341  15192 s
+step 57200  train loss 4.341  15244 s
+step 57400  train loss 4.318  15294 s
+step 57600  train loss 4.325  15345 s
+step 57800  train loss 4.283  15397 s
+step 58000  train loss 4.288  15449 s
+check: {'sentences': 4.566108105237398, 'ctx0': 4.5775982325577775, 'ctx1': 4.529659355828271, 'ctx2': 4.519445572737595, 'ctx4': 4.5139030876413075, 'ctx99': 4.512605077356603, 'context_gain': 0.06499315520117488, 'step': 58000, 'secs': 15462}
+step 58200  train loss 4.344  15513 s
+step 58400  train loss 4.313  15565 s
+step 58600  train loss 4.292  15615 s
+step 58800  train loss 4.290  15668 s
+step 59000  train loss 4.275  15720 s
+step 59200  train loss 4.272  15773 s
+step 59400  train loss 4.297  15824 s
+step 59600  train loss 4.266  15876 s
+step 59800  train loss 4.311  15926 s
+step 60000  train loss 4.343  15977 s
+check: {'sentences': 4.569272865991996, 'ctx0': 4.580910540226472, 'ctx1': 4.532497971427032, 'ctx2': 4.522508350161795, 'ctx4': 4.517422154201923, 'ctx99': 4.51621435515297, 'context_gain': 0.06469618507350194, 'step': 60000, 'secs': 15989}
+step 60200  train loss 4.295  16041 s
+step 60400  train loss 4.263  16093 s
+step 60600  train loss 4.258  16145 s
+step 60800  train loss 4.300  16196 s
+step 61000  train loss 4.280  16248 s
+step 61200  train loss 4.286  16301 s
+step 61400  train loss 4.283  16353 s
+step 61600  train loss 4.298  16406 s
+step 61800  train loss 4.296  16458 s
+step 62000  train loss 4.324  16508 s
+check: {'sentences': 4.568927379175458, 'ctx0': 4.580544692153034, 'ctx1': 4.532857447328407, 'ctx2': 4.5221047574327375, 'ctx4': 4.516939019849852, 'ctx99': 4.5156908182154885, 'context_gain': 0.06485387393754571, 'step': 62000, 'secs': 16521}
+step 62200  train loss 4.262  16573 s
+step 62400  train loss 4.285  16625 s
+step 62600  train loss 4.268  16679 s
+step 62800  train loss 4.257  16731 s
+step 63000  train loss 4.282  16782 s
+step 63200  train loss 4.283  16833 s
+step 63400  train loss 4.250  16885 s
+step 63600  train loss 4.293  16937 s
+step 63800  train loss 4.325  16988 s
+step 64000  train loss 4.308  17039 s
+check: {'sentences': 4.568698588238516, 'ctx0': 4.578809472796986, 'ctx1': 4.529626443021811, 'ctx2': 4.519165536503312, 'ctx4': 4.512972940972221, 'ctx99': 4.511316585735697, 'context_gain': 0.06749288706128898, 'step': 64000, 'secs': 17051}
+step 64200  train loss 4.265  17102 s
+step 64400  train loss 4.340  17153 s
+step 64600  train loss 4.283  17205 s
+step 64800  train loss 4.295  17257 s
+step 65000  train loss 4.276  17309 s
+step 65200  train loss 4.285  17361 s
+step 65400  train loss 4.294  17412 s
+step 65600  train loss 4.327  17463 s
+step 65800  train loss 4.274  17515 s
+step 66000  train loss 4.296  17567 s
+check: {'sentences': 4.569476514820909, 'ctx0': 4.577733888572494, 'ctx1': 4.528795991672443, 'ctx2': 4.518792927361412, 'ctx4': 4.513213511297882, 'ctx99': 4.511745166057339, 'context_gain': 0.0659887225151552, 'step': 66000, 'secs': 17580}
+step 66200  train loss 4.258  17632 s
+step 66400  train loss 4.284  17684 s
+step 66600  train loss 4.273  17735 s
+step 66800  train loss 4.263  17788 s
+step 67000  train loss 4.278  17840 s
+step 67200  train loss 4.267  17893 s
+step 67400  train loss 4.280  17946 s
+step 67600  train loss 4.264  17998 s
+step 67800  train loss 4.268  18050 s
+step 68000  train loss 4.309  18102 s
+check: {'sentences': 4.570938640476684, 'ctx0': 4.5801042330843735, 'ctx1': 4.530782835311773, 'ctx2': 4.520596181726236, 'ctx4': 4.514576926896568, 'ctx99': 4.51288798880443, 'context_gain': 0.0672162442799431, 'step': 68000, 'secs': 18114}
+step 68200  train loss 4.295  18165 s
+step 68400  train loss 4.289  18218 s
+step 68600  train loss 4.268  18271 s
+step 68800  train loss 4.272  18322 s
+step 69000  train loss 4.278  18375 s
+step 69200  train loss 4.326  18426 s
+step 69400  train loss 4.282  18479 s
+step 69600  train loss 4.290  18529 s
+step 69800  train loss 4.277  18578 s
+step 70000  train loss 4.265  18629 s
+check: {'sentences': 4.57367032765492, 'ctx0': 4.581841267530688, 'ctx1': 4.533893375923028, 'ctx2': 4.5240508139565945, 'ctx4': 4.5181135686173635, 'ctx99': 4.516597137996964, 'context_gain': 0.06524412953372405, 'step': 70000, 'secs': 18641}
+step 70200  train loss 4.291  18692 s
+step 70400  train loss 4.263  18745 s
+step 70600  train loss 4.261  18796 s
+step 70800  train loss 4.266  18849 s
+step 71000  train loss 4.322  18898 s
+step 71200  train loss 4.269  18950 s
+step 71400  train loss 4.276  19002 s
+step 71600  train loss 4.251  19055 s
+step 71800  train loss 4.255  19108 s
+step 72000  train loss 4.276  19160 s
+check: {'sentences': 4.572498161176219, 'ctx0': 4.582052171821185, 'ctx1': 4.5333319675307155, 'ctx2': 4.522952337357604, 'ctx4': 4.516799483301692, 'ctx99': 4.515402606190256, 'context_gain': 0.06664956563092872, 'step': 72000, 'secs': 19173}
+after: {'sentences': 4.570963951698333, 'ctx0': 4.582201075439375, 'ctx1': 4.532883071636264, 'ctx2': 4.522108873787374, 'ctx4': 4.5160854640272605, 'ctx99': 4.514833402511838, 'context_gain': 0.06736767292753676, 'step': 72105, 'secs': 19212, 'final': True}
+summary: {'context_gain_before': -0.7195233852131127, 'context_gain_after': 0.06736767292753676, 'sentences_before': 4.689657324102802, 'sentences_after': 4.570963951698333, 'sentence_guard_ok': True}
