@@ -151,8 +151,10 @@ shuffled cortices stayed at guessing level. Only the unconstrained cortex passed
      ONE word code for every word (`--store_from words`) and each recall used as the next cue, the hippocampus
      alone chains: 1 link 100 %, 2 links 88 %, 3 links 83 % after 3,000 batches
      (`hippo_chain_check_identity.txt`).
-3. **Shared-code version** (memories in the word code; the cortex sends the first cue from the question, then
-   each recall is the next cue; the cortex gives the answer), seeds 0 and 1:
+3. **Shared-code version** (memories in the word code; the cortex sends the cue on every thinking step and
+   gives the answer), seeds 0 and 1. *Correction, 17 Dec: an earlier version of this note said the cortex sent
+   only the first cue and each recall was the next cue. The runs used `--cue_from cortex` (a cue from the cortex
+   on every step; see `cue_from` in each result file). Run 4 tests the recall-as-next-cue version.*
 
 | Cortex | 1 link | 2 links | 3 links | All |
 |---|---|---|---|---|
@@ -170,7 +172,7 @@ shuffled cortices stayed at guessing level. Only the unconstrained cortex passed
   question correctly on seed 1 when it cued itself and its last recall was read directly.
 * **The wired cortices cannot pass recalled content on.** The answer has to travel from 46d L4E (where recalls
   enter) to 9/46d L5E (where answers are read). H01 and the rewired cortex manage this for 8 trained patterns
-  (delayed recall, runs 1-2) but not for the 7 places here. Neither can send a useful first cue either. Wiring
+  (delayed recall, runs 1-2) but not for the 7 places here. Neither learned to send useful cues either, and in these runs the cortex had to make every cue itself. Wiring
   makes no difference here: H01 and matched rewire are the same.
 * **The unconstrained cortex relays one recall but cannot pick the last one.** It answers 1-link questions at
   97-100 % and then guesses. To answer a 3-link question it has to keep the final place and ignore the two

@@ -59,13 +59,31 @@ class CortexHippo(nn.Module):
         self.ctx = WiredRNN(wiring, n_in, n_out)
         k = {p: i for i, p in enumerate(wiring.pops)}
         sel = np.isin(wiring.pop_of, [k["L23E"], k["L5E"]])
+        if os.environ.get("EC_ALL"):                            # run 4 option: every excitatory unit -> entorhinal
+            sel = np.isin(wiring.pop_of, [k["L23E"], k["L4E"], k["L5E"], k["L6E"]])
         self.register_buffer("ec_units", torch.tensor(np.nonzero(sel)[0]))
+        # run 4 (cortex fixes): recalled content also enters 9/46d L2/3E (ASSUMED: hippocampal output reaches many
+        # association areas through entorhinal deep layers); and the answer may come at any thinking step
+        b_units = np.nonzero((wiring.area_of == 1) & (wiring.pop_of == k["L23E"]))[0]
+        self.register_buffer("ret_units", torch.tensor(b_units))
+        self.ret = nn.Linear(E, len(b_units), bias=False)
+        self.return_both, self.answer_any = False, False
         n = int(sel.sum())
         self.key, self.val, self.cue = nn.Linear(n, E), nn.Linear(n, E), nn.Linear(n, E)
         self.key_in, self.val_in = nn.Linear(code_dim, E), nn.Linear(code_dim, E)
         self.words = nn.Linear(code_dim, E)                   # store_from "words": ONE code for every word
         self.cue_in, self.cue_rec, self.ans_rec = nn.Linear(code_dim, E), nn.Linear(E, E), nn.Linear(E, n_out)
         self.core = hw.build_core(torch, E, seed, mode="wired")
+        self.gru = None
+        if os.environ.get("CTX_GRU"):                       # control: a standard GRU (as VEGA's reader) as the cortex
+            H = int(os.environ["CTX_GRU"])
+            self.gru = nn.GRUCell(n_in + E, H)
+            self.register_buffer("ec_units", torch.arange(H))
+            self.key, self.val, self.cue = nn.Linear(H, E), nn.Linear(H, E), nn.Linear(H, E)
+            self.ret, self.V_g = nn.Identity(), nn.Linear(H, n_out)
+
+    def read(self, r):
+        return self.V_g(r) if self.gru is not None else self.ctx.V(r[:, self.ctx.out_units])
 
     def forward(self, story_in, n_sent, q_in, silence=None):
         """story_in (S, B, n_in0) one row per sentence (right-aligned, zero rows before a story starts), n_sent (B,),
@@ -75,20 +93,30 @@ class CortexHippo(nn.Module):
         W = c.weight()
         alpha = torch.sigmoid(c.alpha_logit)[c.group]
         b = c.bias[c.group]
-        x = torch.zeros(B, c.N)
+        x = torch.zeros(B, c.N if self.gru is None else self.gru.hidden_size)
         rec = torch.zeros(B, E)
         mem = self.core.new_memory(B) if self.hippo else None
 
-        def step(x, u):
-            r = F.softplus(x)
+        if os.environ.get("RATE_FN") == "bounded":              # rates saturate (0..1), like a maximum firing rate
+            act = lambda v: torch.tanh(F.softplus(v))
+        else:
+            act = F.softplus
+
+        def step(x, u, extra=None):
+            if self.gru is not None:
+                h = self.gru(torch.cat([u, extra if extra is not None else torch.zeros(B, E)], 1), x)
+                return h, h
+            r = act(x)
             if silence is not None:
                 r = r * silence
             inp = torch.zeros(B, c.N).index_add(1, c.in_units, c.U(u))
+            if extra is not None:
+                inp = inp.index_add(1, self.ret_units, extra)
             drive = r @ W.T + b + inp
             if self.training and c.noise:
                 drive = drive + c.noise * torch.randn_like(drive)
             x = x + alpha * (-x + drive)
-            r = F.softplus(x)
+            r = act(x)
             if silence is not None:
                 r = r * silence
             return x, r
@@ -108,18 +136,25 @@ class CortexHippo(nn.Module):
                     e = r[:, self.ec_units]
                     kk, vv = self.key(e), self.val(e)
                 self.core.store(mem, kk, vv, present)
-        for k in range(2):
+        if os.environ.get("Q_RESET"):                           # diagnostic: clear the cortex before the question
+            x = torch.zeros_like(x)
+        for k in range(int(os.environ.get("Q_STEPS", "2"))):
             x, r = step(x, torch.cat([q_in, pad], 1))
         go = torch.zeros(B, n0)
         go[:, -1] = 1
         rec_logits = []
+        out_logits = []
         for k in range(THINK):
-            x, r = step(x, torch.cat([go, rec], 1))
+            x, r = step(x, torch.cat([go, rec], 1), self.ret(rec) if self.return_both else None)
+            out_logits.append(self.read(r))
             if self.hippo:
                 if self.cue_from == "input":                    # cue = the item, then whatever was recalled last
                     cue = self.cue_in(q_in[:, :self.D]) if k == 0 else self.cue_rec(rec)
                 elif self.cue_from == "cortex_then_recall":     # the cortex asks once; then each recall is the next cue
                     cue = self.cue(r[:, self.ec_units]) if k == 0 else rec_raw
+                    if k == 0:                                  # run 4: the cortex should reinstate the entorhinal
+                        tgt = self.words(q_in[:, :self.D]).detach()   # pattern the item had when it was stored
+                        self.aux_loss = (1 - F.cosine_similarity(cue, tgt, dim=-1)).mean()
                 elif self.cue_from == "words_then_recall":      # reference: the item's word code, then recall
                     cue = self.words(q_in[:, :self.D]) if k == 0 else rec_raw
                 else:
@@ -130,7 +165,9 @@ class CortexHippo(nn.Module):
                 rec = torch.tanh(rec)                            # bounded return to cortex (ASSUMED)
         if self.answer_from == "recall":                    # the answer can come from any recall step
             return torch.logsumexp(torch.stack(rec_logits), 0)
-        return c.V(r[:, c.out_units])
+        if self.answer_any:                                  # the answer may come at any thinking step
+            return torch.logsumexp(torch.stack(out_logits), 0)
+        return self.read(r)
 
 
 def make_batch(chain, rng, B, depths):
@@ -161,7 +198,8 @@ def make_batch(chain, rng, B, depths):
 
 
 def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, batch=32, eval_every=500, log=print,
-        store_from="cortex", depths=None, cue_from="cortex", answer_from="cortex", tag="", pretrain=False):
+        store_from="cortex", depths=None, cue_from="cortex", answer_from="cortex", tag="", pretrain=False,
+        return_both=False, answer_any=False, cue_aux=0.0, mastery=False):
     torch.manual_seed(seed)
     torch.set_num_threads(int(os.environ.get("WS_THREADS", "1")))
     torch.set_flush_denormal(True)
@@ -170,6 +208,8 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
     wiring = Wiring(n_per_area=500, condition=condition, seed=seed, data=data)
     model = CortexHippo(wiring, chain.D, chain.n_out, seed, hippo=hippo, store_from=store_from,
                         cue_from=cue_from, answer_from=answer_from)
+    model.return_both, model.answer_any = return_both, answer_any
+    model.ctx.noise = float(os.environ.get("CTX_NOISE", model.ctx.noise))
     lr = 1e-3 if condition == "free" else (lr or 3e-3)
     if pretrain:                                            # as Stage 81: CA1 -> subiculum -> EC V learns to invert
         g = torch.Generator().manual_seed(seed)             # EC III -> CA1, so recalled content comes back readable
@@ -180,12 +220,17 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
     rng_train, rng_val = np.random.default_rng(1_000 + seed), np.random.default_rng(9_999)
     val = [make_batch(chain, rng_val, 256, depths or (0, 1, 2)) for _ in range(2)]
     curve, best_va, best_state, best_step = [], -1.0, None, None
+    m_stage = 0
     t1 = time.time()
     for step in range(1, steps + 1):
         model.train()
-        stage = min(2, 3 * (step - 1) // steps)                 # 1 link, then up to 2, then up to 3
+        if mastery:                                          # next lesson when the check set says this one is learned
+            stage = max(m_stage, 0 if step <= steps // 2 else (1 if step <= 3 * steps // 4 else 2))
+        else:
+            stage = min(2, 3 * (step - 1) // steps)             # 1 link, then up to 2, then up to 3
         st, q, y, _ = make_batch(chain, rng_train, batch, depths or tuple(range(stage + 1)))
-        loss = F.cross_entropy(model(st, None, q), y)
+        model.aux_loss = torch.zeros(())
+        loss = F.cross_entropy(model(st, None, q), y) + cue_aux * model.aux_loss
         opt.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -193,7 +238,14 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
         if step % eval_every == 0 or step == steps:
             model.eval()
             with torch.no_grad():
-                va = float(torch.cat([(model(s, None, qq).argmax(1) == yy).float() for s, qq, yy, _ in val]).mean())
+                oks = [(model(s, None, qq).argmax(1) == yy).float() for s, qq, yy, _ in val]
+                va = float(torch.cat(oks).mean())
+                if mastery and m_stage < 2:
+                    dd = np.concatenate([d for _, _, _, d in val])
+                    cur = float(torch.cat(oks)[torch.tensor(dd == m_stage)].mean())
+                    if cur >= 0.9:
+                        m_stage += 1
+                        log(f"mastered {m_stage} link(s) at step {step} ({cur:.3f}); next lesson")
             curve.append([step, round(va, 4)])
             if va > best_va:
                 best_va, best_step = va, step
@@ -223,7 +275,9 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
                wiring=wiring.stats(), trained_numbers=sum(p.numel() for p in model.parameters()),
                train_s=round(train_s, 1), build_s=round(t1 - t0, 1))
     os.makedirs(out_dir, exist_ok=True)
-    res.update(store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain)
+    res.update(env={k: os.environ.get(k) for k in ("EC_ALL", "Q_STEPS", "CTX_NOISE", "CTX_GRU", "RATE_FN", "Q_RESET")}, store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain,
+               return_both=return_both, answer_any=answer_any, cue_aux=cue_aux,
+               mastery=mastery)
     path = os.path.join(out_dir, f"s1h_{condition}{'' if hippo else '_nohippo'}{tag}_s{seed}.json")
     json.dump(res, open(path, "w"), indent=1)
     log(f"wrote {path}: test {res['test_accuracy']:.3f} {by_depth}")
@@ -244,6 +298,11 @@ def main():
     ap.add_argument("--store_from", default="cortex", choices=("cortex", "input", "words"))
     ap.add_argument("--cue_from", default="cortex", choices=("cortex", "input", "cortex_then_recall", "words_then_recall"))
     ap.add_argument("--pretrain", action="store_true", help="Stage 81's read-out loop pre-training first")
+    ap.add_argument("--return_both", action="store_true", help="recalls also enter 9/46d L2/3E")
+    ap.add_argument("--answer_any", action="store_true", help="answer from any thinking step")
+    ap.add_argument("--mastery", action="store_true", help="move to longer chains when the check set is >= 90 %%")
+    ap.add_argument("--cue_aux", type=float, default=0.0,
+                    help="weight of the reinstatement signal: first cue should match the item's stored code")
     ap.add_argument("--answer_from", default="cortex", choices=("cortex", "recall"))
     ap.add_argument("--tag", default="")
     ap.add_argument("--depths", type=int, nargs="*", default=None, help="diagnostic: train and check on these only")
@@ -256,7 +315,8 @@ def main():
     if not a.all:
         run(a.condition, a.seed, a.steps, hippo=not a.no_hippo, out_dir=a.out, store_from=a.store_from,
             depths=tuple(a.depths) if a.depths else None, cue_from=a.cue_from, answer_from=a.answer_from, tag=a.tag,
-            pretrain=a.pretrain)
+            pretrain=a.pretrain, return_both=a.return_both, answer_any=a.answer_any, cue_aux=a.cue_aux,
+            mastery=a.mastery)
         return
     todo = [(c, s, a.steps, not a.no_hippo, a.out) for s in a.seeds for c in a.conditions
             if not os.path.exists(os.path.join(a.out, f"s1h_{c}{'_nohippo' if a.no_hippo else ''}_s{s}.json"))]
