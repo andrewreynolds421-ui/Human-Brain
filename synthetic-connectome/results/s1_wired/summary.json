@@ -1,0 +1,258 @@
+{
+ "chain/h01": {
+  "n": 4,
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "acc_mean": 0.478,
+  "acc_min": 0.47,
+  "acc_max": 0.487,
+  "acc_each": [
+   0.481,
+   0.47,
+   0.474,
+   0.487
+  ],
+  "silenced_mean": 0.263,
+  "reached_90": 0,
+  "batches_to_90": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "by_depth": {
+   "1 recalls": 0.464,
+   "2 recalls": 0.479,
+   "3 recalls": 0.49
+  },
+  "synapses": 48408,
+  "pathways_with_synapses": 221,
+  "trained_inside_network": 624
+ },
+ "chain/rewire": {
+  "n": 4,
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "acc_mean": 0.486,
+  "acc_min": 0.48,
+  "acc_max": 0.494,
+  "acc_each": [
+   0.486,
+   0.48,
+   0.482,
+   0.494
+  ],
+  "silenced_mean": 0.291,
+  "reached_90": 0,
+  "batches_to_90": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "by_depth": {
+   "1 recalls": 0.471,
+   "2 recalls": 0.492,
+   "3 recalls": 0.493
+  },
+  "synapses": 48408,
+  "pathways_with_synapses": 556,
+  "trained_inside_network": 624
+ },
+ "chain/shuffle": {
+  "n": 4,
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "acc_mean": 0.224,
+  "acc_min": 0.128,
+  "acc_max": 0.334,
+  "acc_each": [
+   0.29,
+   0.128,
+   0.145,
+   0.334
+  ],
+  "silenced_mean": 0.179,
+  "reached_90": 0,
+  "batches_to_90": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "by_depth": {
+   "1 recalls": 0.207,
+   "2 recalls": 0.23,
+   "3 recalls": 0.235
+  },
+  "synapses": 59138,
+  "pathways_with_synapses": 223,
+  "trained_inside_network": 624
+ },
+ "chain/free": {
+  "n": 4,
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "acc_mean": 0.209,
+  "acc_min": 0.128,
+  "acc_max": 0.433,
+  "acc_each": [
+   0.128,
+   0.128,
+   0.145,
+   0.433
+  ],
+  "silenced_mean": 0.179,
+  "reached_90": 0,
+  "batches_to_90": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "by_depth": {
+   "1 recalls": 0.197,
+   "2 recalls": 0.21,
+   "3 recalls": 0.218
+  },
+  "synapses": 999000,
+  "pathways_with_synapses": null,
+  "trained_inside_network": 1000048
+ },
+ "recall/h01": {
+  "n": 4,
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "acc_mean": 0.723,
+  "acc_min": 0.522,
+  "acc_max": 0.982,
+  "acc_each": [
+   0.588,
+   0.797,
+   0.522,
+   0.982
+  ],
+  "silenced_mean": 0.148,
+  "reached_90": 4,
+  "batches_to_90": [
+   3750,
+   2750,
+   3750,
+   3000
+  ],
+  "by_depth": {},
+  "synapses": 48408,
+  "pathways_with_synapses": 221,
+  "trained_inside_network": 624
+ },
+ "recall/rewire": {
+  "n": 4,
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "acc_mean": 1.0,
+  "acc_min": 1.0,
+  "acc_max": 1.0,
+  "acc_each": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "silenced_mean": 0.162,
+  "reached_90": 4,
+  "batches_to_90": [
+   1000,
+   1250,
+   1000,
+   1250
+  ],
+  "by_depth": {},
+  "synapses": 48408,
+  "pathways_with_synapses": 556,
+  "trained_inside_network": 624
+ },
+ "recall/shuffle": {
+  "n": 4,
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "acc_mean": 0.125,
+  "acc_min": 0.122,
+  "acc_max": 0.13,
+  "acc_each": [
+   0.124,
+   0.123,
+   0.13,
+   0.122
+  ],
+  "silenced_mean": 0.124,
+  "reached_90": 0,
+  "batches_to_90": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "by_depth": {},
+  "synapses": 59138,
+  "pathways_with_synapses": 223,
+  "trained_inside_network": 624
+ },
+ "recall/free": {
+  "n": 4,
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "acc_mean": 0.342,
+  "acc_min": 0.122,
+  "acc_max": 1.0,
+  "acc_each": [
+   0.124,
+   0.123,
+   1.0,
+   0.122
+  ],
+  "silenced_mean": 0.16,
+  "reached_90": 1,
+  "batches_to_90": [
+   null,
+   null,
+   3250,
+   null
+  ],
+  "by_depth": {},
+  "synapses": 999000,
+  "pathways_with_synapses": null,
+  "trained_inside_network": 1000048
+ }
+}
