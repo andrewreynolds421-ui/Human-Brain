@@ -1,0 +1,133 @@
+{
+ "study": "S1 run 3: wired cortex + data-wired hippocampus (side study)",
+ "condition": "h01",
+ "hippocampus": true,
+ "seed": 0,
+ "task": "chain2",
+ "steps": 8000,
+ "batch": 32,
+ "lr": 0.003,
+ "scored_at": "best check-set point, step 6500",
+ "test_accuracy": 0.2192,
+ "test_trials": 2048,
+ "accuracy_by_depth": {
+  "1 recalls": 0.3744,
+  "2 recalls": 0.1355,
+  "3 recalls": 0.1483
+ },
+ "accuracy_10pct_cortex_silenced": 0.1724,
+ "curve": [
+  [
+   500,
+   0.1387
+  ],
+  [
+   1000,
+   0.1641
+  ],
+  [
+   1500,
+   0.1699
+  ],
+  [
+   2000,
+   0.168
+  ],
+  [
+   2500,
+   0.1719
+  ],
+  [
+   3000,
+   0.1758
+  ],
+  [
+   3500,
+   0.1992
+  ],
+  [
+   4000,
+   0.2168
+  ],
+  [
+   4500,
+   0.1777
+  ],
+  [
+   5000,
+   0.2168
+  ],
+  [
+   5500,
+   0.2227
+  ],
+  [
+   6000,
+   0.2031
+  ],
+  [
+   6500,
+   0.2324
+  ],
+  [
+   7000,
+   0.1738
+  ],
+  [
+   7500,
+   0.2129
+  ],
+  [
+   8000,
+   0.207
+  ]
+ ],
+ "wiring": {
+  "condition": "h01",
+  "seed": 0,
+  "units": 1000,
+  "synapses": 48559,
+  "density": 0.0486,
+  "sizes": {
+   "L23E": 125,
+   "L23F": 26,
+   "L23N": 42,
+   "L4E": 120,
+   "L4F": 12,
+   "L4N": 20,
+   "L5E": 62,
+   "L5F": 7,
+   "L5N": 12,
+   "L6E": 64,
+   "L6F": 4,
+   "L6N": 6
+  },
+  "rewired_edges_per_edge": 0.0,
+  "inter_p": {
+   "ff": 0.05,
+   "fb": 0.1540816326530612
+  },
+  "pathway_params": 576,
+  "pop_params": 48,
+  "n_pop": 12
+ },
+ "trained_numbers": 1385375,
+ "train_s": 2385.5,
+ "build_s": 39.1,
+ "env": {
+  "EC_ALL": null,
+  "Q_STEPS": null,
+  "CTX_NOISE": null,
+  "CTX_GRU": null,
+  "RATE_FN": "bounded",
+  "Q_RESET": "1"
+ },
+ "store_from": "words",
+ "cue_from": "cortex_then_recall",
+ "answer_from": "cortex",
+ "pretrain": true,
+ "return_both": true,
+ "answer_any": true,
+ "cue_aux": 1.0,
+ "mastery": true
+}

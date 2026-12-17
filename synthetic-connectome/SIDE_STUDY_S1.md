@@ -188,3 +188,64 @@ shuffled cortices stayed at guessing level. Only the unconstrained cortex passed
    side is also seed-sensitive. Run more seeds.
 
 Cost: about 6 h on 4 CPU cores, no GPU.
+
+# Run 4: fixing the cortex (17 Dec 2026)
+
+Andrew: "Let's try and fix the cortex." The GPU-free diagnosis ran on spare seed 100 (`/tmp` pilots, settings
+recorded in each result's `env`); the reported run is seeds 0-3 in `results/s1_wired_run4/`.
+
+## Diagnosis
+
+* **Hookup is fine.** A standard GRU (256 units, as VEGA's reader) in place of the cortex did both of the
+  cortex's jobs at 100 % on 1-link questions: sending the first cue, and passing the recalled answer on.
+* **Wiring is not the cause.** The H01 and unconstrained rate cortices failed in the same way. The rate cortex's
+  dynamics were the cause.
+* **Passing the answer on** failed because rates grew without bound. With saturating rates (tanh of softplus,
+  0-1, like a maximum firing rate: `RATE_FN=bounded`), H01 passed it on at 99.8 % (was ~30 %).
+* **The first cue** stalled at ~62 % whatever was changed: no training noise, cue read from every excitatory
+  layer, 5 steps to read the question, or a cleared cortex. Trained directly to reproduce the item's stored code,
+  the H01 cortex reached a perfect cue (cosine 1.0) in 500 batches. So it could make the cue; learning only from
+  the final answer never taught it to.
+* **Saturating rates fill up during the story.** With them, H01 and matched rewire stopped learning unless
+  activity was cleared before the question.
+
+## The three fixes (all ASSUMED design choices, labelled in `scripts/wired_hippo.py`)
+
+1. Saturating firing rates (`RATE_FN=bounded`).
+2. A reinstatement signal (`--cue_aux 1`): the cortex's first cue should match the code the item had when it
+   was stored. That code is what the cortex itself sent to the hippocampus while reading, so it gives away no
+   answer.
+3. A pause that clears cortical activity between reading and the question (`Q_RESET=1`).
+
+Also: recalls enter 9/46d L2/3E as well as 46d L4E (`--return_both`), the answer may come at any thinking step
+(`--answer_any`), the cortex cues once and each recall is the next cue (`--cue_from cortex_then_recall`), and
+lessons move to longer chains only at 90 % on the check set, or at 50 % / 75 % of the batches (`--mastery`).
+
+## Results (8,000 batches, best check-set point, seeds 0 / 1 / 2 / 3)
+
+| Cortex | 1 link | 2 links | 3 links |
+|---|---|---|---|
+| H01 | 37 / **100** / **98** / **100** % | 14 / 15 / 15 / 15 % | 15 / 13 / 15 / 13 % |
+| Matched rewire | **100** / 68 / **100** / **100** % | 13 / 13 / 13 / 13 % | 15 / 15 / 14 / 14 % |
+| Shuffled | 30 / 15 / 27 / 15 % | 13 % | 14 % |
+| Unconstrained | 17 / 42 / 46 / 17 % | 14-16 % | 12-15 % |
+
+1. **1-link questions are fixed for the wired cortices.** H01 and matched rewire answer them through the
+   hippocampus on 3 of 4 seeds each. Before run 4, no rate cortex did.
+2. **Here the H01 degree structure clearly helps.** Both cortices that keep H01's in-degrees, out-degrees and
+   signs beat the shuffled table and the unconstrained network on every seed. H01's own partners still do not
+   beat the matched rewire.
+3. **Chains of 2-3 links are not fixed.** Every network sits at 12-16 %, below the 25 % that guessing among the
+   story's places would give. The cortex reports a place, but not the one at the end of the chain. The likeliest
+   reason: on a 2-link question the first recall is a container, and the cortex has to ignore it and wait for the
+   next recall. The answer-at-any-step read-out lets the first recall's guess win. Only the hippocampus-alone
+   reference (run 3) has chained.
+
+## Next
+
+* Give the cortex a way to say "not yet": a read-out that is trained to stay silent until the recall is a place.
+  This is a per-step target, a known method for this kind of multi-step answer.
+* Or read the answer from the hippocampus once the cortex has sent its cue (the run-3 reference). The cortex's
+  part would then be the question, not the answer.
+
+Cost: about 6 h on 4 CPU cores including the pilots, no GPU.
