@@ -15,7 +15,7 @@ before every task are in [`CHARTER.md`](CHARTER.md).
 ## Where VEGA stands (17 Dec 2026, Stage 132)
 
 Numbers are on test items never used in training. The app's reading tab and the fixed battery
-([`eval/`](eval/)) use `o133_read_night` from 17 Dec; the battery's other suites still test m129 and b125.
+([`eval/`](eval/)) use `o133_read` from 17 Dec; the battery's other suites still test m129 and b125.
 
 | ability | network | result | baseline to beat |
 |---|---|---|---|
@@ -23,8 +23,8 @@ Numbers are on test items never used in training. The app's reading tab and the 
 | Stories with made-up names it never saw | same | 92.0 % | |
 | False-belief stories (ToMi) | same | 80.0 % | |
 | Conversation: told facts, where things are now / long ago, pronouns, corrections, yesterday | `runs/m129_conv_copy` | mean error 13.0 %, 8 of 22 kinds at 95 %+ | |
-| Reading unseen Simple English Wikipedia, fill-in-the-blank | `runs/o133_read_night` | 65.0 % right word (two pages: 67.8 %) | |
-| Real questions about Wikipedia (SQuAD v1.1, one-word answers) | `runs/o133_read_night` | 30.0 % | |
+| Reading unseen Simple English Wikipedia, fill-in-the-blank | `runs/o133_read` | 67.7 % right word (two pages: 69.4 %) | |
+| Real questions about Wikipedia (SQuAD v1.1, one-word answers) | `runs/o133_read` | 29.4 % (with nights, `o133_read_night`: 30.0 %) | |
 | Spiking cortex: cue-action learning; text routing; letters in unseen fonts | `synthetic-connectome/` | 95-97 %; 58-63 %; 87 % | see `synthetic-connectome/AUDIT.md` |
 
 What is missing, honestly: the language networks are trained PyTorch models in brain roles, not the spiking model

@@ -27,18 +27,17 @@
    "measures": "the app's Stories tab: all 20 bAbI tasks + nested containers + ToMi (one answer list), made-up names, real-book passages, thinking until sure"
   },
   "reading": {
-   "model": "o133_read_night",
-   "file": "events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_o133_read_night_s0.pt",
+   "model": "o133_read",
+   "file": "events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_o133_read_s0.pt",
    "script": "hippo_events.py",
    "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
    "seed": 0,
    "questions": 960000,
-   "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 SQUAD=1 SQUAD_NTEST=2000 EV_TAG=o133_read_night_",
+   "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 SQUAD=1 SQUAD_NTEST=2000 EV_TAG=o133_read_",
    "needs": [
-    "v119_grow_vocab_s0/grown_vocab_s0.pt",
-    "o133_read_night/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_o133_read_night_s0_reader.pt"
+    "v119_grow_vocab_s0/grown_vocab_s0.pt"
    ],
-   "measures": "the app's Read a page tab (Stage 133, trained with nights; read with its night-made reader): Wikipedia fill-in-the-blank on unseen pages, choosing between two pages, real questions (SQuAD v1.1)"
+   "measures": "the app's Read a page tab (Stage 133): Wikipedia fill-in-the-blank on unseen pages, choosing between two pages, real questions (SQuAD v1.1)"
   }
  },
  "planned": {

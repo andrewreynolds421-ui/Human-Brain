@@ -31,7 +31,7 @@ NETS = {
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
         env=dict(HOPS="5", COPY="1", NOVEL="1")),
     "reading": dict(
-        title="Read a page", run="o133_read_night", speaks=False, reader=True,   # (trained with nights: reads with its own night-made reader)
+        title="Read a page", run="o133_read", speaks=False,           # Stage 133: s130_random +960k (fill-in 67.7%, two pages 69.4%, real questions 29.4%)
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
         env=dict(HOPS="5", COPY="1", NOVEL="1", WIKI_QA="1", BIG_VOCAB="{data}/grown_vocab_s0.pt")),
 }
