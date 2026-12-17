@@ -59,3 +59,20 @@ Full numbers (95 % intervals, paired differences, per-region scores): `results/U
 * Stage 132 nights leave it unchanged; English1000 still leads and VEGA adds nothing significant on top of it.
 * The map is the language network: superior temporal sulcus and gyrus, Broca's area, middle temporal and angular gyri,
   precuneus; near zero in primary visual cortex.
+
+## Stage 134: the reader trained on whole passages (17 Dec 2026)
+
+`synthetic-connectome/scripts/long_reader.py` continues reader 0's GRU and output layer on 60-250 word passages of its
+own books (word table frozen); runs `r134_long_reader` (half passages, half single sentences: best), `_more` (a quarter
+single sentences), `_stream` (no sentence breaks), 5.3 h each on GitHub machines (`.github/workflows/long-reader.yml`,
+this branch). Reader 0 read across sentence ends 0.72 nats/word WORSE; after training earlier sentences help (+0.067).
+Test with `LONG_PT=<reader .pt> CTX=20 SFX=_x python features.py long`.
+
+| new reader minus old | UTS03 | UTS02 |
+|---|---|---|
+| 1 word back | +0.016 (CI +0.007..+0.028) | +0.006 (n.s.) |
+| 20 words back | +0.027 (+0.012..+0.040) | +0.003 (n.s.) |
+| 50 words back | +0.038 (+0.021..+0.052) | +0.023 (+0.001..+0.044) |
+
+New reader at 20 words back: 0.362 / 0.265 (English1000 0.368 / 0.306). The penalty for context is gone, but the match
+is flat with context length, not yet rising as in the brain.

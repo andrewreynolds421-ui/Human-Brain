@@ -25,7 +25,10 @@ print(f"{SUB}: {good.sum()} most reliable voxels (top 10 % by repeat reliability
 for m in sorted(models, key=lambda k: -out[k]["mean_r_reliable"]):
     o = out[m]; print(f"  {m:28s} r={o['mean_r_reliable']:.3f} [{o['ci'][0]:.3f}, {o['ci'][1]:.3f}]  all-cortex r={o['mean_r_all']:.3f}  share of ceiling={o['share_ceiling']:.2f}")
 pairs = [("awake_h", "random_h"), ("awake_h", "awake_emb"), ("awake_emb", "random_emb"), ("night_words_h", "awake_h"), ("night_all_h", "awake_h"),
-         ("awake_h", "eng1000"), ("eng1000+awake_h", "eng1000"), ("wordrate+phonerate+awake_h", "wordrate+phonerate"), ("awake_surprisal", "wordrate+phonerate")]
+         ("awake_h", "eng1000"), ("eng1000+awake_h", "eng1000"), ("wordrate+phonerate+awake_h", "wordrate+phonerate"), ("awake_surprisal", "wordrate+phonerate"),
+         ("long_h_long_reader_ctx1", "awake_h_ctx1"), ("long_h_long_reader_ctx20", "awake_h"), ("long_h_long_reader_ctx50", "awake_h_ctx50"),
+         ("long_h_stream_ctx20", "awake_h"), ("long_h_stream_ctx50", "awake_h_ctx50"), ("long_h_long_reader_ctx50", "long_h_long_reader_ctx1"),
+         ("eng1000", "long_h_long_reader_ctx20")]
 diffs = {}
 for a, b in pairs:
     if a in out and b in out:

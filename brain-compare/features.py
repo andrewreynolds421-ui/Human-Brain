@@ -85,6 +85,8 @@ def reader(kind):
         G.words = list(z["words"]); G.lut = torch.full((n,), -1, dtype=torch.long)
         for w, v in z["lut_words"].items(): G.lut[M.stoi[w]] = v
         m.cell.load_state_dict(z["cell"]); m.o.load_state_dict(z["o"]); M._gru = None
+    if kind == "long":                                                                  # Stage 134: a reader trained on passages
+        M.m.load_state_dict(torch.load(os.environ["LONG_PT"])); M._gru = None
     if kind == "random":                                                                # same shape, never trained (seeded)
         g = torch.Generator().manual_seed(1)
         with torch.no_grad():
