@@ -1,0 +1,289 @@
+{
+ "seed": 0,
+ "questions": 64000,
+ "training": [
+  {
+   "questions": 16000,
+   "minutes": 7.8,
+   "loss": 2.127
+  },
+  {
+   "questions": 32000,
+   "minutes": 15.7,
+   "loss": 4.2
+  },
+  {
+   "questions": 48000,
+   "minutes": 23.5,
+   "loss": 4.089
+  },
+  {
+   "questions": 64000,
+   "minutes": 31.3,
+   "loss": 0.613
+  }
+ ],
+ "tasks": {
+  "qa1_single-supporting-fact": 1.0,
+  "qa2_two-supporting-facts": 1.0,
+  "qa3_three-supporting-facts": 0.98,
+  "qa4_two-arg-relations": 1.0,
+  "qa5_three-arg-relations": 0.995,
+  "qa6_yes-no-questions": 0.995,
+  "qa7_counting": 0.97,
+  "qa8_lists-sets": 0.985,
+  "qa9_simple-negation": 1.0,
+  "qa10_indefinite-knowledge": 1.0,
+  "qa11_basic-coreference": 1.0,
+  "qa12_conjunction": 1.0,
+  "qa13_compound-coreference": 1.0,
+  "qa14_time-reasoning": 0.995,
+  "qa15_basic-deduction": 1.0,
+  "qa16_basic-induction": 1.0,
+  "qa17_positional-reasoning": 0.965,
+  "qa18_size-reasoning": 0.965,
+  "qa19_path-finding": 0.975,
+  "qa20_agents-motivations": 1.0,
+  "qa21_nested-containers": 0.89
+ },
+ "step_hits": {
+  "qa1_single-supporting-fact": [
+   1.0
+  ],
+  "qa2_two-supporting-facts": [
+   1.0,
+   1.0
+  ],
+  "qa3_three-supporting-facts": [
+   1.0,
+   0.995,
+   0.985
+  ],
+  "qa4_two-arg-relations": [
+   1.0
+  ],
+  "qa5_three-arg-relations": [
+   0.995
+  ],
+  "qa6_yes-no-questions": [
+   1.0
+  ],
+  "qa7_counting": [
+   1.0,
+   0.992,
+   0.944,
+   0.846,
+   1.0
+  ],
+  "qa8_lists-sets": [
+   1.0,
+   0.982,
+   0.906,
+   0.933,
+   0.75
+  ],
+  "qa9_simple-negation": [
+   1.0
+  ],
+  "qa10_indefinite-knowledge": [
+   0.995
+  ],
+  "qa11_basic-coreference": [
+   1.0,
+   1.0
+  ],
+  "qa12_conjunction": [
+   1.0
+  ],
+  "qa13_compound-coreference": [
+   1.0,
+   1.0
+  ],
+  "qa14_time-reasoning": [
+   1.0,
+   0.99
+  ],
+  "qa15_basic-deduction": [
+   1.0,
+   1.0
+  ],
+  "qa16_basic-induction": [
+   1.0,
+   0.995,
+   1.0
+  ],
+  "qa17_positional-reasoning": [
+   1.0,
+   1.0
+  ],
+  "qa18_size-reasoning": [
+   0.645,
+   0.895
+  ],
+  "qa19_path-finding": [
+   0.755,
+   0.99
+  ],
+  "qa20_agents-motivations": [
+   1.0
+  ],
+  "qa21_nested-containers": [
+   1.0,
+   1.0,
+   1.0,
+   0.96,
+   0.971
+  ]
+ },
+ "config": {
+  "reader": "stage 73",
+  "sup": 1,
+  "roles": true,
+  "sem": false,
+  "space": true,
+  "space_sup": true,
+  "entities": false,
+  "reward": false,
+  "hindsight": false,
+  "passages": true,
+  "one_answer_list": 62,
+  "hops": 5,
+  "tag": "events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_t116_",
+  "n_params": 2689590
+ },
+ "speech": {},
+ "speech_examples": {},
+ "passed_95": 20,
+ "mean_error": 1.36,
+ "recipe": {
+  "wd": 0.0,
+  "sched": "cos",
+  "drop": 0.0,
+  "mix": true,
+  "prio": true,
+  "fade": 0.0,
+  "aug": 0.0,
+  "val": true,
+  "rel": 0,
+  "daystamp": false,
+  "speak": true,
+  "know": true,
+  "monitor": true,
+  "wm": 4,
+  "think": false,
+  "conclude": false,
+  "seq": true
+ },
+ "val": {
+  "qa1_single-supporting-fact": 1.0,
+  "qa2_two-supporting-facts": 1.0,
+  "qa3_three-supporting-facts": 0.985,
+  "qa4_two-arg-relations": 0.995,
+  "qa5_three-arg-relations": 1.0,
+  "qa6_yes-no-questions": 1.0,
+  "qa7_counting": 0.94,
+  "qa8_lists-sets": 1.0,
+  "qa9_simple-negation": 1.0,
+  "qa10_indefinite-knowledge": 1.0,
+  "qa11_basic-coreference": 1.0,
+  "qa12_conjunction": 1.0,
+  "qa13_compound-coreference": 1.0,
+  "qa14_time-reasoning": 0.995,
+  "qa15_basic-deduction": 1.0,
+  "qa16_basic-induction": 1.0,
+  "qa17_positional-reasoning": 0.99,
+  "qa18_size-reasoning": 0.985,
+  "qa19_path-finding": 0.98,
+  "qa20_agents-motivations": 1.0,
+  "qa21_nested-containers": 1.0
+ },
+ "val_mean_error": 0.62,
+ "train_sample": {
+  "qa1_single-supporting-fact": 1.0,
+  "qa2_two-supporting-facts": 1.0,
+  "qa3_three-supporting-facts": 0.9967,
+  "qa4_two-arg-relations": 1.0,
+  "qa5_three-arg-relations": 1.0,
+  "qa6_yes-no-questions": 1.0,
+  "qa7_counting": 0.99,
+  "qa8_lists-sets": 0.9667,
+  "qa9_simple-negation": 1.0,
+  "qa10_indefinite-knowledge": 1.0,
+  "qa11_basic-coreference": 1.0,
+  "qa12_conjunction": 1.0,
+  "qa13_compound-coreference": 1.0,
+  "qa14_time-reasoning": 1.0,
+  "qa15_basic-deduction": 1.0,
+  "qa16_basic-induction": 1.0,
+  "qa17_positional-reasoning": 0.9833,
+  "qa18_size-reasoning": 0.9867,
+  "qa19_path-finding": 0.9933,
+  "qa20_agents-motivations": 1.0,
+  "qa21_nested-containers": 1.0
+ },
+ "task_weights": {
+  "qa1_single-supporting-fact": 0.0476,
+  "qa2_two-supporting-facts": 0.0476,
+  "qa3_three-supporting-facts": 0.0476,
+  "qa4_two-arg-relations": 0.0476,
+  "qa5_three-arg-relations": 0.0476,
+  "qa6_yes-no-questions": 0.0476,
+  "qa7_counting": 0.0476,
+  "qa8_lists-sets": 0.0476,
+  "qa9_simple-negation": 0.0476,
+  "qa10_indefinite-knowledge": 0.0476,
+  "qa11_basic-coreference": 0.0476,
+  "qa12_conjunction": 0.0476,
+  "qa13_compound-coreference": 0.0476,
+  "qa14_time-reasoning": 0.0476,
+  "qa15_basic-deduction": 0.0476,
+  "qa16_basic-induction": 0.0476,
+  "qa17_positional-reasoning": 0.0476,
+  "qa18_size-reasoning": 0.0476,
+  "qa19_path-finding": 0.0476,
+  "qa20_agents-motivations": 0.0476,
+  "qa21_nested-containers": 0.0476
+ },
+ "world": {
+  "same": 1.0,
+  "held_names": 0.93,
+  "held_objects_places": 0.925,
+  "long": 0.985
+ },
+ "passages": {
+  "1": 0.335,
+  "2": 0.24,
+  "3": 0.265,
+  "4": 0.28,
+  "5": 0.285,
+  "6": 0.305,
+  "7+": 0.23
+ },
+ "passages_reader": {
+  "1": 0.435,
+  "2": 0.375,
+  "3": 0.34,
+  "4": 0.38,
+  "5": 0.29,
+  "6": 0.325,
+  "7+": 0.325
+ },
+ "passages_both": {
+  "1": 0.455,
+  "2": 0.405,
+  "3": 0.365,
+  "4": 0.38,
+  "5": 0.35,
+  "6": 0.415,
+  "7+": 0.37
+ },
+ "passages_most_frequent": {
+  "1": 0.19,
+  "2": 0.3,
+  "3": 0.295,
+  "4": 0.275,
+  "5": 0.27,
+  "6": 0.33,
+  "7+": 0.3
+ }
+}

@@ -1,0 +1,108 @@
+{
+ "seed": 0,
+ "questions": 0,
+ "training": [],
+ "tasks": {
+  "qa21_nested-containers": 0.7477
+ },
+ "step_hits": {
+  "qa21_nested-containers": [
+   1.0,
+   1.0,
+   0.997,
+   0.977,
+   0.987
+  ]
+ },
+ "config": {
+  "reader": "stage 73",
+  "sup": 1,
+  "roles": true,
+  "sem": false,
+  "space": true,
+  "space_sup": true,
+  "entities": false,
+  "reward": false,
+  "hindsight": false,
+  "passages": true,
+  "one_answer_list": 62,
+  "hops": 5,
+  "tag": "events_sup1_roles_spacesup_val_cos_mix_prio_speak_monitor_wm4_seq_ponder_chain_h5_t112_",
+  "n_params": 2682341
+ },
+ "speech": {},
+ "speech_examples": {},
+ "passed_95": 0,
+ "mean_error": 25.23,
+ "recipe": {
+  "wd": 0.0,
+  "sched": "cos",
+  "drop": 0.0,
+  "mix": true,
+  "prio": true,
+  "fade": 0.0,
+  "aug": 0.0,
+  "val": true,
+  "rel": 0,
+  "daystamp": false,
+  "speak": true,
+  "know": false,
+  "monitor": true,
+  "wm": 4,
+  "think": false,
+  "conclude": false,
+  "seq": true
+ },
+ "val": {
+  "qa21_nested-containers": 0.998
+ },
+ "val_mean_error": 0.2,
+ "train_sample": {
+  "qa21_nested-containers": 1.0
+ },
+ "task_weights": {
+  "qa21_nested-containers": 1.0
+ },
+ "world": {
+  "same": 0.999,
+  "held_names": 0.943,
+  "held_objects_places": 0.969,
+  "long": 0.993
+ },
+ "passages": {
+  "1": 0.3602,
+  "2": 0.2869,
+  "3": 0.2867,
+  "4": 0.2833,
+  "5": 0.2567,
+  "6": 0.3,
+  "7+": 0.2333
+ },
+ "passages_reader": {
+  "1": 0.4215,
+  "2": 0.4139,
+  "3": 0.36,
+  "4": 0.38,
+  "5": 0.28,
+  "6": 0.32,
+  "7+": 0.3133
+ },
+ "passages_both": {
+  "1": 0.4598,
+  "2": 0.4098,
+  "3": 0.3933,
+  "4": 0.4033,
+  "5": 0.3333,
+  "6": 0.4067,
+  "7+": 0.33
+ },
+ "passages_most_frequent": {
+  "1": 0.1762,
+  "2": 0.2869,
+  "3": 0.2967,
+  "4": 0.2833,
+  "5": 0.2367,
+  "6": 0.3233,
+  "7+": 0.2733
+ }
+}

@@ -1,0 +1,9 @@
+built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
+dialog: 17923 training turns from 300 lives (59.7 per life), 1175 test turns; answer list 21 -> 58
+dialog turns per kind (train/test): {'dlg41_pronoun': (4566, 306), 'dlg42_correction': (1097, 71), 'dlg43_yesno': (1794, 111), 'dlg44_who': (1441, 92), 'dlg45_what': (783, 52), 'dlg46_howmany': (895, 58), 'dlg47_askback': (955, 60), 'dlg48_smalltalk': (2162, 144), 'dlg49_where': (1019, 61), 'dlg50_told': (3211, 220)}
+fast life reading vs full re-read, largest difference: 3.069639205932617e-05
+not carried over (size changed): []
+<All keys matched successfully>
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/d118_dialog_day_960k/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_d118_dialog_day_s0.pt
+hybrid dump train 5200 items, fast networks right: 0.9138461538461539 never told: 0.10442307692307692
+hybrid dump test 2811 items, fast networks right: 0.8278192813945215 never told: 0.1622198505869797

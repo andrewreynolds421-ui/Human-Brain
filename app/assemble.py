@@ -1,0 +1,30 @@
+"""Gather what the VEGA app carries into one folder: the networks, the reader, the answer lists and the code that runs them.
+
+    python app/assemble.py --reader PATH/awake_s0.pt --out vega
+
+Run from the repository root (branch vega-runs). Which network each tab uses is vega_chat.NETS[...]["run"]: the newest
+finished run of that name in runs/<run>/. Nothing licensed is copied: networks, word lists and answer lists only.
+"""
+import argparse, glob, json, os, shutil, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(ROOT, "synthetic-connectome", "scripts")
+CODE = ["vega_chat.py", "hippo_events.py", "grow_vocab.py", "phenomena.py", "picture_pages.py", "picture_check.py", "grammar_memory.py",
+        "grammar.py", "output_order.py", "sleep_grammar.py", "frames.py", "childes.py", "register.py", "spelling.py", "world.py",
+        "hippocampus.py", "hippo_babi.py"]          # what a worker imports (checked with an audit hook, Stage 128b)
+
+ap = argparse.ArgumentParser(); ap.add_argument("--reader", required=True); ap.add_argument("--out", required=True); a = ap.parse_args()
+sys.path.insert(0, SCRIPTS); import vega_chat as VC
+out = os.path.abspath(a.out); shutil.rmtree(out, ignore_errors=True); os.makedirs(os.path.join(out, "code"))
+for f in CODE: shutil.copy(os.path.join(SCRIPTS, f), os.path.join(out, "code", f))
+shutil.copy(a.reader, os.path.join(out, "reader_s0.pt"))
+shutil.copy(os.path.join(ROOT, "synthetic-connectome", "data", "reader_vocab_s0.txt"), out)
+shutil.copy(os.path.join(ROOT, "runs", "v119_grow_vocab_s0", "grown_vocab_s0.pt"), out)
+nets = {}
+for k, v in VC.NETS.items():
+    pts = [p for p in glob.glob(os.path.join(ROOT, "runs", v["run"], "*.pt")) if not os.path.basename(p).startswith("think_")]
+    if len(pts) != 1: raise SystemExit(f"{k}: expected one network in runs/{v['run']}, found {pts}")
+    shutil.copy(pts[0], os.path.join(out, k + ".pt")); shutil.copy(os.path.join(ROOT, "app", f"answers_{k}.json"), out)
+    nets[k] = dict(v, file=k + ".pt", answers=f"answers_{k}.json")
+json.dump(nets, open(os.path.join(out, "nets.json"), "w"), indent=1)
+print({k: v["run"] for k, v in nets.items()}, "->", out)

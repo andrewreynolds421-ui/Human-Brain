@@ -1,0 +1,31 @@
+built {'page_nouns_det': 0.9625, 'page_nouns_refl_number': 1.0, 'page_nouns_refl_gender': 0.9525, 'page_nouns_refl_across': 0.97, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.9475, 'page_nouns_gap_wh': 0.9975, 'page_nouns_gap_that': 0.935, 'page_nouns_aux_agree_relative': 0.9975, 'page_nouns_verb_agree_relative': 0.5025, 'page_nouns_who_gap': 0.145, 'page_nouns_name_reflexive': 0.865, 'page_nouns_question_ever': 0.035, 'held_out_nouns_det': 0.79, 'held_out_nouns_refl_number': 0.9775, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.925, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.555, 'held_out_nouns_gap_wh': 0.7475, 'held_out_nouns_gap_that': 0.85, 'held_out_nouns_aux_agree_relative': 0.925, 'held_out_nouns_verb_agree_relative': 0.31, 'held_out_nouns_who_gap': 0.05, 'held_out_nouns_name_reflexive': 0.865, 'held_out_nouns_question_ever': 0.035}
+/home/claude/synthetic-connectome/scripts/big_reader.py:78: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  s.tr = nn.TransformerEncoder(nn.TransformerEncoderLayer(width, 6, 4 * width, 0.1, batch_first=True, norm_first=True), layers); s.ln = nn.LayerNorm(width)
+reading network: bigreader_attn384x6_s0.pt width 384
+resumed at step 26365
+{'questions': 432000, 'minutes': 334.9, 'loss': 1.184}
+{'questions': 448000, 'minutes': 341.8, 'loss': 2.045}
+{'questions': 464000, 'minutes': 348.3, 'loss': 0.174}
+{'questions': 480000, 'minutes': 355.0, 'loss': 0.004}
+qa1_single-supporting-fact 0.993 [1.0]
+qa2_two-supporting-facts 0.79 [0.944, 0.798]
+qa3_three-supporting-facts 0.451 [0.96, 0.691, 0.418]
+qa4_two-arg-relations 0.742 [0.818]
+qa5_three-arg-relations 0.73 [0.955]
+qa6_yes-no-questions 0.92 [0.986]
+qa7_counting 0.819 [0.96, 0.867, 0.967]
+qa8_lists-sets 0.922 [0.988, 0.938, 0.879]
+qa9_simple-negation 0.925 [0.987]
+qa10_indefinite-knowledge 0.777 [0.969]
+qa11_basic-coreference 0.996 [1.0, 0.994]
+qa12_conjunction 0.991 [0.999]
+qa13_compound-coreference 0.992 [1.0, 0.992]
+qa14_time-reasoning 0.77 [0.836, 0.729]
+qa15_basic-deduction 0.998 [1.0, 1.0]
+qa16_basic-induction 0.948 [1.0, 0.888, 0.919]
+qa17_positional-reasoning 0.512 [0.902, 0.902]
+qa18_size-reasoning 0.893 [0.486, 0.519]
+qa19_path-finding 0.086 [0.446, 0.307]
+qa20_agents-motivations 0.999 [1.0]
+{'passages': {'1': 0.2375, '2': 0.2377, '3': 0.2267, '4': 0.2233, '5': 0.17, '6': 0.1933, '7+': 0.22}, 'passages_reader': {'1': 0.4483, '2': 0.4221, '3': 0.3933, '4': 0.4467, '5': 0.37, '6': 0.4133, '7+': 0.3433}, 'passages_both': {'1': 0.4943, '2': 0.4836, '3': 0.4067, '4': 0.4567, '5': 0.3467, '6': 0.4033, '7+': 0.3767}, 'passages_most_frequent': {'1': 0.1762, '2': 0.2869, '3': 0.2967, '4': 0.2833, '5': 0.2367, '6': 0.3233, '7+': 0.2733}, 'passages_reader_context': {'1': 0.3946, '2': 0.3443, '3': 0.3067, '4': 0.3567, '5': 0.2633, '6': 0.2867, '7+': 0.2867}, 'passages_both_context': {'1': 0.4215, '2': 0.3811, '3': 0.32, '4': 0.3733, '5': 0.2667, '6': 0.2933, '7+': 0.3067}}
+{"seed": 2, "questions": 480000, "tasks": {"qa1_single-supporting-fact": 0.993, "qa2_two-supporting-facts": 0.79, "qa3_three-supporting-facts": 0.451, "qa4_two-arg-relations": 0.742, "qa5_three-arg-relations": 0.73, "qa6_yes-no-questions": 0.92, "qa7_counting": 0.819, "qa8_lists-sets": 0.922, "qa9_simple-negation": 0.925, "qa10_indefinite-knowledge": 0.777, "qa11_basic-coreference": 0.996, "qa12_conjunction": 0.991, "qa13_compound-coreference": 0.992, "qa14_time-reasoning": 0.77, "qa15_basic-deduction": 0.998, "qa16_basic-induction": 0.948, "qa17_positional-reasoning": 0.512, "qa18_size-reasoning": 0.893, "qa19_path-finding": 0.086, "qa20_agents-motivations": 0.999}, "step_hits": {"qa1_single-supporting-fact": [1.0], "qa2_two-supporting-facts": [0.944, 0.798], "qa3_three-supporting-facts": [0.96, 0.691, 0.418], "qa4_two-arg-relations": [0.818], "qa5_three-arg-relations": [0.955], "qa6_yes-no-questions": [0.986], "qa7_counting": [0.96, 0.867, 0.967], "qa8_lists-sets": [0.988, 0.938, 0.879], "qa9_simple-negation": [0.987], "qa10_indefinite-knowledge": [0.969], "qa11_basic-coreference": [1.0, 0.994], "qa12_conjunction": [0.999], "qa13_compound-coreference": [1.0, 0.992], "qa14_time-reasoning": [0.836, 0.729], "qa15_basic-deduction": [1.0, 1.0], "qa16_basic-induction": [1.0, 0.888, 0.919], "qa17_positional-reasoning": [0.902, 0.902], "qa18_size-reasoning": [0.486, 0.519], "qa19_path-finding": [0.446, 0.307], "qa20_agents-motivations": [1.0]}, "config": {"reader": "bigreader_attn384x6_s0.pt", "sup": 1, "roles": true, "sem": false, "space": false, "space_sup": false, "entities": false, "reward": false, "hindsight": false, "passages": true, "one_answer_list": 60, "hops": 3, "tag": "events_sup1_roles_bigreader_attn384_long_", "n_params": 2124370}, "passed_95": 6, "mean_error": 18.73, "world": {"same": 0.921, "held_names": 0.84, "held_objects_places": 0.75, "long": 0.842}, "passages": {"1": 0.2375, "2": 0.2377, "3": 0.2267, "4": 0.2233, "5": 0.17, "6": 0.1933, "7+": 0.22}, "passages_reader": {"1": 0.4483, "2": 0.4221, "3": 0.3933, "4": 0.4467, "5": 0.37, "6": 0.4133, "7+": 0.3433}, "passages_both": {"1": 0.4943, "2": 0.4836, "3": 0.4067, "4": 0.4567, "5": 0.3467, "6": 0.4033, "7+": 0.3767}, "passages_most_frequent": {"1": 0.1762, "2": 0.2869, "3": 0.2967, "4": 0.2833, "5": 0.2367, "6": 0.3233, "7+": 0.2733}, "passages_reader_context": {"1": 0.3946, "2": 0.3443, "3": 0.3067, "4": 0.3567, "5": 0.2633, "6": 0.2867, "7+": 0.2867}, "passages_both_context": {"1": 0.4215, "2": 0.3811, "3": 0.32, "4": 0.3733, "5": 0.2667, "6": 0.2933, "7+": 0.3067}}

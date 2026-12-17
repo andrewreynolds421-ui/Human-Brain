@@ -1,0 +1,753 @@
+{
+ "seed": 0,
+ "questions": 480000,
+ "training": [
+  {
+   "questions": 16000,
+   "minutes": 11.5,
+   "loss": 18.85
+  },
+  {
+   "questions": 32000,
+   "minutes": 24.1,
+   "loss": 0.069
+  },
+  {
+   "questions": 48000,
+   "minutes": 37.3,
+   "loss": 3.723
+  },
+  {
+   "questions": 64000,
+   "minutes": 49.9,
+   "loss": 2.57
+  },
+  {
+   "questions": 80000,
+   "minutes": 62.4,
+   "loss": 0.001
+  },
+  {
+   "questions": 96000,
+   "minutes": 75.7,
+   "loss": 12.529
+  },
+  {
+   "questions": 112000,
+   "minutes": 88.5,
+   "loss": 2.758
+  },
+  {
+   "questions": 128000,
+   "minutes": 101.4,
+   "loss": 0.01
+  },
+  {
+   "questions": 144000,
+   "minutes": 114.0,
+   "loss": 0.056
+  },
+  {
+   "questions": 160000,
+   "minutes": 126.8,
+   "loss": 10.244
+  },
+  {
+   "questions": 176000,
+   "minutes": 139.5,
+   "loss": 0.002
+  },
+  {
+   "questions": 192000,
+   "minutes": 152.0,
+   "loss": 2.518
+  },
+  {
+   "questions": 208000,
+   "minutes": 164.2,
+   "loss": 0.706
+  },
+  {
+   "questions": 224000,
+   "minutes": 176.8,
+   "loss": 0.001
+  },
+  {
+   "questions": 240000,
+   "minutes": 190.2,
+   "loss": 1.388
+  },
+  {
+   "questions": 256000,
+   "minutes": 203.1,
+   "loss": 10.647
+  },
+  {
+   "questions": 272000,
+   "minutes": 216.5,
+   "loss": 1.612
+  },
+  {
+   "questions": 288000,
+   "minutes": 228.9,
+   "loss": 0.018
+  },
+  {
+   "questions": 304000,
+   "minutes": 242.1,
+   "loss": 0.256
+  },
+  {
+   "questions": 320000,
+   "minutes": 254.0,
+   "loss": 0.188
+  },
+  {
+   "questions": 336000,
+   "minutes": 267.3,
+   "loss": 9.708
+  },
+  {
+   "questions": 352000,
+   "minutes": 279.9,
+   "loss": 2.409
+  },
+  {
+   "questions": 368000,
+   "minutes": 292.8,
+   "loss": 2.678
+  },
+  {
+   "questions": 384000,
+   "minutes": 306.5,
+   "loss": 9.87
+  },
+  {
+   "questions": 400000,
+   "minutes": 320.0,
+   "loss": 11.642
+  },
+  {
+   "questions": 416000,
+   "minutes": 336.0,
+   "loss": 0.021
+  },
+  {
+   "questions": 432000,
+   "minutes": 352.6,
+   "loss": 11.137
+  },
+  {
+   "questions": 448000,
+   "minutes": 366.9,
+   "loss": 10.189
+  },
+  {
+   "questions": 464000,
+   "minutes": 381.0,
+   "loss": 0.021
+  },
+  {
+   "questions": 480000,
+   "minutes": 395.8,
+   "loss": 0.001
+  }
+ ],
+ "tasks": {
+  "qa1_single-supporting-fact": 0.999,
+  "qa2_two-supporting-facts": 0.972,
+  "qa3_three-supporting-facts": 0.96,
+  "qa4_two-arg-relations": 0.995,
+  "qa5_three-arg-relations": 0.996,
+  "qa6_yes-no-questions": 0.992,
+  "qa7_counting": 0.961,
+  "qa8_lists-sets": 0.962,
+  "qa9_simple-negation": 0.996,
+  "qa10_indefinite-knowledge": 0.992,
+  "qa11_basic-coreference": 1.0,
+  "qa12_conjunction": 1.0,
+  "qa13_compound-coreference": 1.0,
+  "qa14_time-reasoning": 0.988,
+  "qa15_basic-deduction": 1.0,
+  "qa16_basic-induction": 0.999,
+  "qa17_positional-reasoning": 0.94,
+  "qa18_size-reasoning": 0.981,
+  "qa19_path-finding": 0.973,
+  "qa20_agents-motivations": 1.0,
+  "qa21_nested-containers": 0.9108,
+  "life1_now": 0.5747,
+  "life2_long_ago": 0.3078,
+  "life3_told_once": 0.8906,
+  "life4_changed": 0.9433,
+  "life5_never": 0.9153
+ },
+ "step_hits": {
+  "qa1_single-supporting-fact": [
+   0.999
+  ],
+  "qa2_two-supporting-facts": [
+   0.997,
+   0.972
+  ],
+  "qa3_three-supporting-facts": [
+   0.992,
+   0.977,
+   0.947
+  ],
+  "qa4_two-arg-relations": [
+   0.995
+  ],
+  "qa5_three-arg-relations": [
+   0.992
+  ],
+  "qa6_yes-no-questions": [
+   0.997
+  ],
+  "qa7_counting": [
+   0.996,
+   0.964,
+   0.921,
+   0.91,
+   1.0
+  ],
+  "qa8_lists-sets": [
+   0.999,
+   0.969,
+   0.763,
+   0.75,
+   0.684
+  ],
+  "qa9_simple-negation": [
+   0.991
+  ],
+  "qa10_indefinite-knowledge": [
+   0.994
+  ],
+  "qa11_basic-coreference": [
+   1.0,
+   1.0
+  ],
+  "qa12_conjunction": [
+   1.0
+  ],
+  "qa13_compound-coreference": [
+   1.0,
+   1.0
+  ],
+  "qa14_time-reasoning": [
+   0.997,
+   0.983
+  ],
+  "qa15_basic-deduction": [
+   1.0,
+   1.0
+  ],
+  "qa16_basic-induction": [
+   1.0,
+   0.991,
+   0.992
+  ],
+  "qa17_positional-reasoning": [
+   1.0,
+   0.996
+  ],
+  "qa18_size-reasoning": [
+   0.683,
+   0.876
+  ],
+  "qa19_path-finding": [
+   0.76,
+   0.976
+  ],
+  "qa20_agents-motivations": [
+   1.0
+  ],
+  "qa21_nested-containers": [
+   1.0,
+   0.999,
+   0.969,
+   0.935,
+   0.965
+  ],
+  "life1_now": [
+   0.547
+  ],
+  "life2_long_ago": [
+   0.245
+  ],
+  "life3_told_once": [
+   1.0
+  ],
+  "life4_changed": [
+   0.915
+  ]
+ },
+ "config": {
+  "reader": "stage 73",
+  "sup": 1,
+  "roles": true,
+  "sem": false,
+  "space": true,
+  "space_sup": true,
+  "entities": false,
+  "reward": false,
+  "hindsight": false,
+  "passages": true,
+  "one_answer_list": 78,
+  "hops": 5,
+  "tag": "events_sup1_roles_spacesup_val_cos_mix_prio_lifemixstore_daysup_day_speak_know_monitor_wm4_seq_ponder_chain_h5_u118_",
+  "n_params": 2690875,
+  "life_mix": "store",
+  "day_sup": 1.0
+ },
+ "life_by_delay": {
+  "0": {
+   "n": 1363,
+   "acc": 0.7843
+  },
+  "1": {
+   "n": 697,
+   "acc": 0.7102
+  },
+  "2-3": {
+   "n": 821,
+   "acc": 0.5895
+  },
+  "4-7": {
+   "n": 965,
+   "acc": 0.5637
+  },
+  "8-14": {
+   "n": 1004,
+   "acc": 0.5767
+  },
+  "15-29": {
+   "n": 878,
+   "acc": 0.6287
+  }
+ },
+ "day_head": {
+  "1-1": {
+   "n": 98,
+   "read": 0.97,
+   "abs_err": 0.15
+  },
+  "2-3": {
+   "n": 240,
+   "read": 3.08,
+   "abs_err": 0.77
+  },
+  "4-7": {
+   "n": 405,
+   "read": 6.68,
+   "abs_err": 1.73
+  },
+  "8-14": {
+   "n": 433,
+   "read": 9.81,
+   "abs_err": 2.09
+  },
+  "15-29": {
+   "n": 312,
+   "read": 13.89,
+   "abs_err": 5.58
+  }
+ },
+ "speech": {
+  "life1_now": {
+   "exact": 0.5596,
+   "answer_in_sentence": 0.5596,
+   "self_read": 0.5596,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "life2_long_ago": {
+   "exact": 0.2063,
+   "answer_in_sentence": 0.2063,
+   "self_read": 0.1909,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "life3_told_once": {
+   "exact": 0.8181,
+   "answer_in_sentence": 0.8181,
+   "self_read": 0.8181,
+   "check_right": 0.8215,
+   "consistent": 0.8114
+  },
+  "life4_changed": {
+   "exact": 0.8711,
+   "answer_in_sentence": 0.8711,
+   "self_read": 0.8711,
+   "check_right": 1.0,
+   "consistent": 1.0
+  },
+  "life5_never": {
+   "exact": 0.9298,
+   "answer_in_sentence": 0.0,
+   "self_read": 0.9309,
+   "check_right": 0.8974,
+   "consistent": 0.8807
+  }
+ },
+ "speech_examples": {
+  "life1_now": [
+   {
+    "q": "where is the bell now",
+    "said": "the bell is in the office now",
+    "want": "the bell is in the office now"
+   },
+   {
+    "q": "where is the bell now",
+    "said": "the bell is in the office now",
+    "want": "the bell is in the office now"
+   },
+   {
+    "q": "where is the bell now",
+    "said": "the bell is in the office now",
+    "want": "the bell is in the office now"
+   },
+   {
+    "q": "where is the cup now",
+    "said": "the cup is in the bedroom now",
+    "want": "the cup is in the bedroom now"
+   }
+  ],
+  "life2_long_ago": [
+   {
+    "q": "where was the coat yesterday",
+    "said": "the coat was in the barn yesterday",
+    "want": "the coat was in the office yesterday"
+   },
+   {
+    "q": "where was the bell yesterday",
+    "said": "the bell was in the office yesterday",
+    "want": "the bell was in the office yesterday"
+   },
+   {
+    "q": "where was the coat three days ago",
+    "said": "the coat was in the office three days ago",
+    "want": "the coat was in the office three days ago"
+   },
+   {
+    "q": "where was the doll three days ago",
+    "said": "the doll was in the office three days ago",
+    "want": "the doll was in the office three days ago"
+   }
+  ],
+  "life3_told_once": [
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   },
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   },
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   },
+   {
+    "q": "what is james s dog called",
+    "said": "james s dog is called rex",
+    "want": "james s dog is called rex"
+   }
+  ],
+  "life4_changed": [
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   },
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   },
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   },
+   {
+    "q": "where does alice live",
+    "said": "alice lives in the hall",
+    "want": "alice lives in the hall"
+   }
+  ],
+  "life5_never": [
+   {
+    "q": "what is paul s dog called",
+    "said": "i do not know",
+    "want": "i do not know"
+   },
+   {
+    "q": "what is george s horse called",
+    "said": "i do not know",
+    "want": "i do not know"
+   },
+   {
+    "q": "what is henry s cat called",
+    "said": "i do not know",
+    "want": "i do not know"
+   },
+   {
+    "q": "what is james s cat called",
+    "said": "i do not know",
+    "want": "i do not know"
+   }
+  ]
+ },
+ "passed_95": 19,
+ "mean_error": 6.74,
+ "babi_passed_95": 19,
+ "babi_mean_error": 1.82,
+ "life_passed_95": 0,
+ "life_mean_error": 27.37,
+ "recipe": {
+  "wd": 0.0,
+  "sched": "cos",
+  "drop": 0.0,
+  "mix": true,
+  "prio": true,
+  "fade": 0.0,
+  "aug": 0.0,
+  "val": true,
+  "rel": 0,
+  "daystamp": true,
+  "speak": true,
+  "know": true,
+  "monitor": true,
+  "wm": 4,
+  "think": false,
+  "conclude": false,
+  "seq": true
+ },
+ "val": {
+  "qa1_single-supporting-fact": 0.999,
+  "qa2_two-supporting-facts": 0.979,
+  "qa3_three-supporting-facts": 0.953,
+  "qa4_two-arg-relations": 0.994,
+  "qa5_three-arg-relations": 0.996,
+  "qa6_yes-no-questions": 0.992,
+  "qa7_counting": 0.943,
+  "qa8_lists-sets": 0.967,
+  "qa9_simple-negation": 0.998,
+  "qa10_indefinite-knowledge": 0.993,
+  "qa11_basic-coreference": 1.0,
+  "qa12_conjunction": 1.0,
+  "qa13_compound-coreference": 0.997,
+  "qa14_time-reasoning": 0.986,
+  "qa15_basic-deduction": 1.0,
+  "qa16_basic-induction": 0.999,
+  "qa17_positional-reasoning": 0.95,
+  "qa18_size-reasoning": 0.966,
+  "qa19_path-finding": 0.976,
+  "qa20_agents-motivations": 1.0,
+  "qa21_nested-containers": 0.991,
+  "life1_now": 0.5586,
+  "life2_long_ago": 0.3118,
+  "life3_told_once": 0.889,
+  "life4_changed": 0.9709,
+  "life5_never": 0.8961
+ },
+ "val_mean_error": 6.52,
+ "babi_val_mean_error": 1.53,
+ "life_val_mean_error": 27.47,
+ "train_sample": {
+  "qa1_single-supporting-fact": 0.9967,
+  "qa2_two-supporting-facts": 0.9867,
+  "qa3_three-supporting-facts": 0.98,
+  "qa4_two-arg-relations": 0.9933,
+  "qa5_three-arg-relations": 0.9967,
+  "qa6_yes-no-questions": 0.9867,
+  "qa7_counting": 0.9933,
+  "qa8_lists-sets": 0.97,
+  "qa9_simple-negation": 0.9967,
+  "qa10_indefinite-knowledge": 0.99,
+  "qa11_basic-coreference": 1.0,
+  "qa12_conjunction": 1.0,
+  "qa13_compound-coreference": 1.0,
+  "qa14_time-reasoning": 0.9967,
+  "qa15_basic-deduction": 1.0,
+  "qa16_basic-induction": 1.0,
+  "qa17_positional-reasoning": 0.97,
+  "qa18_size-reasoning": 0.9767,
+  "qa19_path-finding": 0.98,
+  "qa20_agents-motivations": 1.0,
+  "qa21_nested-containers": 1.0,
+  "life1_now": 0.57,
+  "life2_long_ago": 0.3133,
+  "life3_told_once": 0.9367,
+  "life4_changed": 0.94,
+  "life5_never": 0.93
+ },
+ "task_weights": {
+  "qa1_single-supporting-fact": 0.0241,
+  "qa2_two-supporting-facts": 0.0241,
+  "qa3_three-supporting-facts": 0.047,
+  "qa4_two-arg-relations": 0.0241,
+  "qa5_three-arg-relations": 0.0241,
+  "qa6_yes-no-questions": 0.0241,
+  "qa7_counting": 0.0393,
+  "qa8_lists-sets": 0.0279,
+  "qa9_simple-negation": 0.0241,
+  "qa10_indefinite-knowledge": 0.0241,
+  "qa11_basic-coreference": 0.0241,
+  "qa12_conjunction": 0.0241,
+  "qa13_compound-coreference": 0.0279,
+  "qa14_time-reasoning": 0.0241,
+  "qa15_basic-deduction": 0.0241,
+  "qa16_basic-induction": 0.0279,
+  "qa17_positional-reasoning": 0.0241,
+  "qa18_size-reasoning": 0.0241,
+  "qa19_path-finding": 0.0241,
+  "qa20_agents-motivations": 0.0241,
+  "qa21_nested-containers": 0.0241,
+  "life1_now": 0.1041,
+  "life2_long_ago": 0.1993,
+  "life3_told_once": 0.0546,
+  "life4_changed": 0.0241,
+  "life5_never": 0.0622
+ },
+ "world": {
+  "same": 0.998,
+  "held_names": 0.931,
+  "held_objects_places": 0.897,
+  "long": 0.992
+ },
+ "passages": {
+  "1": 0.3065,
+  "2": 0.2746,
+  "3": 0.25,
+  "4": 0.3133,
+  "5": 0.27,
+  "6": 0.3,
+  "7+": 0.2233
+ },
+ "passages_reader": {
+  "1": 0.4215,
+  "2": 0.4139,
+  "3": 0.36,
+  "4": 0.38,
+  "5": 0.28,
+  "6": 0.32,
+  "7+": 0.3133
+ },
+ "passages_both": {
+  "1": 0.4215,
+  "2": 0.3975,
+  "3": 0.37,
+  "4": 0.4133,
+  "5": 0.3533,
+  "6": 0.41,
+  "7+": 0.3533
+ },
+ "passages_most_frequent": {
+  "1": 0.1762,
+  "2": 0.2869,
+  "3": 0.2967,
+  "4": 0.2833,
+  "5": 0.2367,
+  "6": 0.3233,
+  "7+": 0.2733
+ },
+ "haystack": {
+  "50": {
+   "qa1_single-supporting-fact": 0.97,
+   "qa2_two-supporting-facts": 0.9167,
+   "qa3_three-supporting-facts": 0.9267,
+   "qa4_two-arg-relations": 0.8933,
+   "qa5_three-arg-relations": 0.9767,
+   "qa6_yes-no-questions": 0.9867,
+   "qa7_counting": 0.9233,
+   "qa8_lists-sets": 0.9633,
+   "qa9_simple-negation": 0.98,
+   "qa10_indefinite-knowledge": 0.9467,
+   "qa11_basic-coreference": 0.9067,
+   "qa12_conjunction": 0.9767,
+   "qa13_compound-coreference": 0.9567,
+   "qa14_time-reasoning": 0.9533,
+   "qa15_basic-deduction": 0.9933,
+   "qa16_basic-induction": 0.98,
+   "qa17_positional-reasoning": 0.8033,
+   "qa18_size-reasoning": 0.9367,
+   "qa19_path-finding": 0.9267,
+   "qa20_agents-motivations": 0.9867,
+   "qa21_nested-containers": 0.81
+  },
+  "100": {
+   "qa1_single-supporting-fact": 0.9667,
+   "qa2_two-supporting-facts": 0.86,
+   "qa3_three-supporting-facts": 0.8967,
+   "qa4_two-arg-relations": 0.87,
+   "qa5_three-arg-relations": 0.97,
+   "qa6_yes-no-questions": 0.9633,
+   "qa7_counting": 0.9133,
+   "qa8_lists-sets": 0.9533,
+   "qa9_simple-negation": 0.9833,
+   "qa10_indefinite-knowledge": 0.9433,
+   "qa11_basic-coreference": 0.93,
+   "qa12_conjunction": 0.96,
+   "qa13_compound-coreference": 0.9533,
+   "qa14_time-reasoning": 0.9233,
+   "qa15_basic-deduction": 0.99,
+   "qa16_basic-induction": 0.9833,
+   "qa17_positional-reasoning": 0.7867,
+   "qa18_size-reasoning": 0.94,
+   "qa19_path-finding": 0.8967,
+   "qa20_agents-motivations": 0.98,
+   "qa21_nested-containers": 0.8133
+  },
+  "200": {
+   "qa1_single-supporting-fact": 0.9767,
+   "qa2_two-supporting-facts": 0.87,
+   "qa3_three-supporting-facts": 0.86,
+   "qa4_two-arg-relations": 0.8967,
+   "qa5_three-arg-relations": 0.96,
+   "qa6_yes-no-questions": 0.9467,
+   "qa7_counting": 0.9233,
+   "qa8_lists-sets": 0.9567,
+   "qa9_simple-negation": 0.9667,
+   "qa10_indefinite-knowledge": 0.9433,
+   "qa11_basic-coreference": 0.9233,
+   "qa12_conjunction": 0.9633,
+   "qa13_compound-coreference": 0.95,
+   "qa14_time-reasoning": 0.9,
+   "qa15_basic-deduction": 0.9967,
+   "qa16_basic-induction": 0.9567,
+   "qa17_positional-reasoning": 0.7267,
+   "qa18_size-reasoning": 0.9333,
+   "qa19_path-finding": 0.8767,
+   "qa20_agents-motivations": 0.97,
+   "qa21_nested-containers": 0.8167
+  },
+  "400": {
+   "qa1_single-supporting-fact": 0.96,
+   "qa2_two-supporting-facts": 0.8333,
+   "qa3_three-supporting-facts": 0.86,
+   "qa4_two-arg-relations": 0.87,
+   "qa5_three-arg-relations": 0.9233,
+   "qa6_yes-no-questions": 0.92,
+   "qa7_counting": 0.8867,
+   "qa8_lists-sets": 0.9467,
+   "qa9_simple-negation": 0.9533,
+   "qa10_indefinite-knowledge": 0.8933,
+   "qa11_basic-coreference": 0.91,
+   "qa12_conjunction": 0.9467,
+   "qa13_compound-coreference": 0.9367,
+   "qa14_time-reasoning": 0.9033,
+   "qa15_basic-deduction": 0.9833,
+   "qa16_basic-induction": 0.9467,
+   "qa17_positional-reasoning": 0.7833,
+   "qa18_size-reasoning": 0.9367,
+   "qa19_path-finding": 0.9,
+   "qa20_agents-motivations": 0.9667,
+   "qa21_nested-containers": 0.7933
+  }
+ }
+}
