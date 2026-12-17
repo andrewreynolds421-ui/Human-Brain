@@ -40,8 +40,16 @@ def test_words_night_keeps_known_text_and_round_trips(tmp_path, monkeypatch):
     M = reader(); before = known(M)
     its, right = day()
     N = NG.Night(M, "words", held_pages=its[:5])
+    N.saw(its, right); N._load_books(); sents = [x for it in its for x in it["sents"]]
+    import grow_vocab as GV_; GV_.register(M, sorted({w for x in sents for w in x})); N._grow_lut()
+    x = GV_.pad([N._ids(t) for t in sents[:30]])
+    with torch.no_grad(): r0 = N._read(x, N._gru(False)).clone(); p0 = torch.softmax(M.grown.split(r0), -1)[..., 0]
+    assert N._new_words(sents) >= 3
+    with torch.no_grad(): r1 = N._read(x, N._gru(False)); p1 = torch.softmax(M.grown.split(r1), -1)
+    assert torch.equal(r0, r1)                                                             # a new row reads as <unk> until taught
+    assert torch.allclose(p1[..., 0] + p1[..., 2 + 5000:].sum(-1), p0, atol=1e-5)          # its share is carved out of "still unknown"
     N.saw(its, right); rec = N.sleep(100)
-    assert rec["new_words"] >= 3 and rec["rows_taught"] > 0
+    assert rec["rows_taught"] > 0 and rec["after"]["today"] < rec["before"]["today"]
     assert torch.equal(known(M), before)                                                   # known words: bit-identical
     st = N.state(); NG.save_reader(M, str(tmp_path / "r.pt"))
     emb = M.grown.emb.weight.detach().clone()
