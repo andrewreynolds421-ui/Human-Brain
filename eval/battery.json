@@ -1,13 +1,18 @@
 {
  "about": "VEGA's fixed evaluation battery (PLAN.md section 3: 'One VEGA, one battery'). The same tests, same items, same seeds, run after every change to main. Never train on these items. Change this file only in its own commit that says why; changing it resets the baseline.",
- "tolerance": {"acc_points": 2.0, "error_points": 1.0, "_note": "GUESS: 2 points is about 1.5x the sampling noise of a 1,000-item test at 70-90% accuracy. Tighten once two runs of the same model show the real spread."},
+ "tolerance": {
+  "acc_points": 2.0,
+  "error_points": 1.0,
+  "_note": "GUESS: 2 points is about 1.5x the sampling noise of a 1,000-item test at 70-90% accuracy. Tighten once two runs of the same model show the real spread."
+ },
  "suites": {
   "conversation": {
    "model": "m129_conv_copy",
    "file": "events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_m129_conv_copy_s0.pt",
    "script": "hippo_events.py",
    "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
-   "seed": 0, "questions": 480000,
+   "seed": 0,
+   "questions": 480000,
    "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 WORLD=big QKINDS=more DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 COPY=1 EV_TAG=m129_conv_copy_",
    "measures": "the app's Conversation tab: facts told in conversation, where things are now / long ago, pronouns, corrections, yesterday; spoken answers word for word; held-out names and places"
   },
@@ -16,19 +21,24 @@
    "file": "events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_b125_s0.pt",
    "script": "hippo_events.py",
    "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-   "seed": 0, "questions": 480000,
+   "seed": 0,
+   "questions": 480000,
    "env": "PASSAGES=data/passages.json.gz HOPS=5 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 COPY=1 NOVEL=1 TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names HAY_TRAIN=200 HAY_RAMP=0.01 HAY_EVAL=50,100,200,400 HAY_NTEST=300 THINK_EVAL=1 EV_TAG=b125_",
    "measures": "the app's Stories tab: all 20 bAbI tasks + nested containers + ToMi (one answer list), made-up names, real-book passages, thinking until sure"
   },
   "reading": {
-   "model": "w130_wiki_read",
-   "file": "events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_w130_s0.pt",
+   "model": "o133_read_night",
+   "file": "events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_o133_read_night_s0.pt",
    "script": "hippo_events.py",
    "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-   "seed": 0, "questions": 480000,
-   "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 THINK_EVAL=1 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 EV_TAG=w130_",
-   "needs": ["v119_grow_vocab_s0/grown_vocab_s0.pt"],
-   "measures": "the app's Read a page tab: Wikipedia fill-in-the-blank on unseen pages, choosing between two pages, the right sentence found"
+   "seed": 0,
+   "questions": 960000,
+   "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 SQUAD=1 SQUAD_NTEST=2000 EV_TAG=o133_read_night_",
+   "needs": [
+    "v119_grow_vocab_s0/grown_vocab_s0.pt",
+    "o133_read_night/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_o133_read_night_s0_reader.pt"
+   ],
+   "measures": "the app's Read a page tab (Stage 133, trained with nights; read with its night-made reader): Wikipedia fill-in-the-blank on unseen pages, choosing between two pages, real questions (SQuAD v1.1)"
   }
  },
  "planned": {
