@@ -75,12 +75,18 @@ class CortexHippo(nn.Module):
         self.cue_in, self.cue_rec, self.ans_rec = nn.Linear(code_dim, E), nn.Linear(E, E), nn.Linear(E, n_out)
         self.core = hw.build_core(torch, E, seed, mode="wired")
         self.gru = None
+        self.n_out = n_out
+        self.V_stage = nn.Linear(len(self.ctx.out_units), n_out + 1)  # run 5: the places + "not yet"
         if os.environ.get("CTX_GRU"):                       # control: a standard GRU (as VEGA's reader) as the cortex
             H = int(os.environ["CTX_GRU"])
             self.gru = nn.GRUCell(n_in + E, H)
             self.register_buffer("ec_units", torch.arange(H))
             self.key, self.val, self.cue = nn.Linear(H, E), nn.Linear(H, E), nn.Linear(H, E)
             self.ret, self.V_g = nn.Identity(), nn.Linear(H, n_out)
+            self.V_stage = nn.Linear(H, n_out + 1)
+
+    def read_stage(self, r):
+        return self.V_stage(r) if self.gru is not None else self.V_stage(r[:, self.ctx.out_units])
 
     def read(self, r):
         return self.V_g(r) if self.gru is not None else self.ctx.V(r[:, self.ctx.out_units])
@@ -146,7 +152,7 @@ class CortexHippo(nn.Module):
         out_logits = []
         for k in range(THINK):
             x, r = step(x, torch.cat([go, rec], 1), self.ret(rec) if self.return_both else None)
-            out_logits.append(self.read(r))
+            out_logits.append(self.read_stage(r) if self.answer_from == "staged" else self.read(r))
             if self.hippo:
                 if self.cue_from == "input":                    # cue = the item, then whatever was recalled last
                     cue = self.cue_in(q_in[:, :self.D]) if k == 0 else self.cue_rec(rec)
@@ -163,11 +169,30 @@ class CortexHippo(nn.Module):
                 rec_raw = rec
                 rec_logits.append(self.ans_rec(rec))
                 rec = torch.tanh(rec)                            # bounded return to cortex (ASSUMED)
+        if self.answer_from == "staged":                    # run 5: trained per step to say "not yet" until the
+            self.stage_logits = torch.stack(out_logits)       # place has come back, then the place; read at the end
+            return self.stage_logits[-1, :, :self.n_out]
         if self.answer_from == "recall":                    # the answer can come from any recall step
             return torch.logsumexp(torch.stack(rec_logits), 0)
         if self.answer_any:                                  # the answer may come at any thinking step
             return torch.logsumexp(torch.stack(out_logits), 0)
         return self.read(r)
+
+
+LAG = int(os.environ.get("STAGE_LAG", "2"))   # steps the cortex gets to carry a recall to its read-out (ASSUMED)
+
+
+def staged_loss(stage_logits, y, dep, n_out):
+    """Per thinking step k: "not yet" while the place has not been recalled (the place is recall number d for a
+    d+1-link question, seen by the cortex one step later), the place from LAG steps after that; steps between are
+    not scored."""
+    T, B, _ = stage_logits.shape
+    tgt = torch.full((T, B), -100, dtype=torch.long)
+    for b in range(B):
+        d = int(dep[b])
+        tgt[:d + 1, b] = n_out
+        tgt[d + 1 + LAG:, b] = int(y[b])
+    return F.cross_entropy(stage_logits.reshape(T * B, -1), tgt.reshape(-1), ignore_index=-100)
 
 
 def make_batch(chain, rng, B, depths):
@@ -228,9 +253,13 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
             stage = max(m_stage, 0 if step <= steps // 2 else (1 if step <= 3 * steps // 4 else 2))
         else:
             stage = min(2, 3 * (step - 1) // steps)             # 1 link, then up to 2, then up to 3
-        st, q, y, _ = make_batch(chain, rng_train, batch, depths or tuple(range(stage + 1)))
+        st, q, y, dep = make_batch(chain, rng_train, batch, depths or tuple(range(stage + 1)))
         model.aux_loss = torch.zeros(())
-        loss = F.cross_entropy(model(st, None, q), y) + cue_aux * model.aux_loss
+        logits = model(st, None, q)
+        if answer_from == "staged":
+            loss = staged_loss(model.stage_logits, y, dep, model.n_out) + cue_aux * model.aux_loss
+        else:
+            loss = F.cross_entropy(logits, y) + cue_aux * model.aux_loss
         opt.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -275,7 +304,7 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
                wiring=wiring.stats(), trained_numbers=sum(p.numel() for p in model.parameters()),
                train_s=round(train_s, 1), build_s=round(t1 - t0, 1))
     os.makedirs(out_dir, exist_ok=True)
-    res.update(env={k: os.environ.get(k) for k in ("EC_ALL", "Q_STEPS", "CTX_NOISE", "CTX_GRU", "RATE_FN", "Q_RESET")}, store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain,
+    res.update(env={k: os.environ.get(k) for k in ("EC_ALL", "Q_STEPS", "CTX_NOISE", "CTX_GRU", "RATE_FN", "Q_RESET", "STAGE_LAG")}, store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain,
                return_both=return_both, answer_any=answer_any, cue_aux=cue_aux,
                mastery=mastery)
     path = os.path.join(out_dir, f"s1h_{condition}{'' if hippo else '_nohippo'}{tag}_s{seed}.json")
@@ -303,7 +332,7 @@ def main():
     ap.add_argument("--mastery", action="store_true", help="move to longer chains when the check set is >= 90 %%")
     ap.add_argument("--cue_aux", type=float, default=0.0,
                     help="weight of the reinstatement signal: first cue should match the item's stored code")
-    ap.add_argument("--answer_from", default="cortex", choices=("cortex", "recall"))
+    ap.add_argument("--answer_from", default="cortex", choices=("cortex", "recall", "staged"))
     ap.add_argument("--tag", default="")
     ap.add_argument("--depths", type=int, nargs="*", default=None, help="diagnostic: train and check on these only")
     ap.add_argument("--out", default=os.path.join(HERE, "..", "results", "s1_wired_run3"))
