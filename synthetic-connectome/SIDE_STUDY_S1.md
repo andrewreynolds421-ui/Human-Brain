@@ -85,3 +85,45 @@ All 32 networks on one 4-core machine with no GPU: about 2.5 h of wall time (rec
 2. Stability: lower learning rate or a smaller `GAIN` for h01, keep the best check-set point.
 3. A task where layered routing should matter (e.g. recall with distractors during the delay), and a chain task
    that removes the shortcut.
+
+# Run 2: a fair rewire, a stability fix, chains without the shortcut (17 Dec 2026)
+
+Andrew asked whether the fairer rerun also fixes the H01 instability and the chaining. It does not by itself, so
+run 2 changed three things, each chosen on spare seed 100 before seeds 0-3 ran:
+
+* **rewire_matched**: the same rewired synapses as `rewire`, but each keeps the pathway label and starting strength
+  of the H01 synapse it replaced, so it trains exactly H01's 221 pathway strengths.
+* **Stability**: every network is scored at its best check-set point (`--best`), not wherever training stopped.
+  A lower learning rate (1e-3) and a tighter step limit (0.25) were tried on the pilot seed. Neither calmed H01
+  (best 77 % and 60 % against 98 % at the run-1 setting), so the run-1 learning rate (3e-3) was kept.
+* **chain2**: 4 chains per story ending in 4 different places, so guessing among the places in the story scores
+  25 %. Training runs 1 link, then up to 2, then up to 3 (a third of the batches each), with 12 thinking steps.
+
+Results (`results/s1_wired_run2/`, 4 seeds each):
+
+| Task | Condition | Held-out accuracy, mean [range] | Reached 90 % on the check set |
+|---|---|---|---|
+| Delayed recall (chance 12.5 %) | h01 | 93.9 % [76.5-100] | 3/4, at 2,500-3,750 batches |
+| | rewire | 100 % | 4/4, at 1,000-1,250 |
+| | **rewire_matched** | **100 %** | 4/4, at 1,000-2,250 |
+| | shuffle | 13.1 % | 0/4 |
+| | free | 34.8 % [13.0-100] | 1/4 |
+| Chains without shortcut (guessing among the story's places: 25 %; chance over all places 14 %) | h01 | 25.0 % [24.6-25.6] | 0/4 |
+| | rewire | 24.1 % | 0/4 |
+| | rewire_matched | 23.6 % | 0/4 |
+| | shuffle | 16.1 % | 0/4 |
+| | free | 14.5 % | 0/4 |
+
+1. **The confound is ruled out.** With the same 221 pathway strengths as H01, the rewired wiring still learned
+   recall on every seed and 1.5-3x faster. In this setup, random partners with H01's degrees and signs beat
+   H01's own partners. H01's own wiring has not been shown to help.
+2. **Instability: measured fairly, not cured.** Scoring the best point lifts H01 from 72 % to 94 % on recall. Its
+   swings are still there; a smaller learning rate or step limit did not remove them. Likely causes to test next:
+   strong local excitatory loops in the H01 pattern (L5E onto L5F 0.82, L6 onto L6F 0.86), and `GAIN`, which was
+   set on one seed.
+3. **Chaining: the shortcut is gone and nothing chains.** The wired networks sit at 25 %, which is guessing among
+   the places in the story; accuracy does not rise for 1 link. Holding several facts and following them in order
+   is beyond these networks. VEGA's hippocampus (Stages 75-81) stores events for exactly this; wiring it to the
+   S1 network is the next experiment for chaining.
+
+Cost: 40 networks, about 2 h 20 min on 4 CPU cores, no GPU.

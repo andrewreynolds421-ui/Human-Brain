@@ -11,7 +11,7 @@ D = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__)
 rows = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(D, "s1_*.json")))]
 out = {}
 for task in sorted({r["task"] for r in rows}):
-    for cond in ("h01", "rewire", "shuffle", "free"):
+    for cond in ("h01", "rewire", "rewire_matched", "shuffle", "free"):
         rs = [r for r in rows if r["task"] == task and r["condition"] == cond]
         if not rs:
             continue

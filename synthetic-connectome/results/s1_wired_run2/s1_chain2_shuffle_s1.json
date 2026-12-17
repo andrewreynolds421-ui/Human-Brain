@@ -1,0 +1,149 @@
+{
+ "study": "S1 wired network (side study)",
+ "condition": "shuffle",
+ "seed": 1,
+ "task": "chain2",
+ "steps": 4000,
+ "batch": 64,
+ "lr": 0.003,
+ "clip": 1.0,
+ "scored_at": "best check-set point, step 1000",
+ "wiring": {
+  "condition": "shuffle",
+  "seed": 1,
+  "units": 1000,
+  "synapses": 51875,
+  "density": 0.0519,
+  "sizes": {
+   "L23E": 125,
+   "L23F": 26,
+   "L23N": 42,
+   "L4E": 120,
+   "L4F": 12,
+   "L4N": 20,
+   "L5E": 62,
+   "L5F": 7,
+   "L5N": 12,
+   "L6E": 64,
+   "L6F": 4,
+   "L6N": 6
+  },
+  "rewired_edges_per_edge": 0.0,
+  "inter_p": {
+   "ff": 0.05,
+   "fb": 0.1540816326530612
+  },
+  "pathway_params": 576,
+  "pop_params": 48,
+  "n_pop": 12
+ },
+ "trained_numbers": 7065,
+ "trained_inside_network": 624,
+ "pathways_with_synapses": 224,
+ "test_accuracy": 0.1426,
+ "test_trials": 2048,
+ "accuracy_by_depth": {
+  "1 recalls": 0.1542,
+  "2 recalls": 0.1325,
+  "3 recalls": 0.141
+ },
+ "accuracy_10pct_silenced": 0.1437,
+ "batches_to_90": null,
+ "curve": [
+  [
+   250,
+   0.1191
+  ],
+  [
+   500,
+   0.1523
+  ],
+  [
+   750,
+   0.1523
+  ],
+  [
+   1000,
+   0.1719
+  ],
+  [
+   1250,
+   0.1719
+  ],
+  [
+   1500,
+   0.1309
+  ],
+  [
+   1750,
+   0.1387
+  ],
+  [
+   2000,
+   0.1387
+  ],
+  [
+   2250,
+   0.1387
+  ],
+  [
+   2500,
+   0.1309
+  ],
+  [
+   2750,
+   0.1387
+  ],
+  [
+   3000,
+   0.1309
+  ],
+  [
+   3250,
+   0.1309
+  ],
+  [
+   3500,
+   0.1387
+  ],
+  [
+   3750,
+   0.1387
+  ],
+  [
+   4000,
+   0.1309
+  ]
+ ],
+ "population_activity": {
+  "46d:L23E": 0.4052,
+  "46d:L23F": 0.0506,
+  "46d:L23N": 0.0491,
+  "46d:L4E": 2.2895,
+  "46d:L4F": 3.5415,
+  "46d:L4N": 14.3489,
+  "46d:L5E": 6.3059,
+  "46d:L5F": 19.5232,
+  "46d:L5N": 7.8439,
+  "46d:L6E": 0.2644,
+  "46d:L6F": 1.6981,
+  "46d:L6N": 17.1054,
+  "9/46d:L23E": 288864.4688,
+  "9/46d:L23F": 0.0337,
+  "9/46d:L23N": 267682.9062,
+  "9/46d:L4E": 2.5788,
+  "9/46d:L4F": 4.7612,
+  "9/46d:L4N": 2.2878,
+  "9/46d:L5E": 1.0396,
+  "9/46d:L5F": 40988.3945,
+  "9/46d:L5N": 2.659,
+  "9/46d:L6E": 0.0429,
+  "9/46d:L6F": 174277.8438,
+  "9/46d:L6N": 3.8783
+ },
+ "mask_zero_kept": true,
+ "signs_kept": true,
+ "build_s": 0.1,
+ "train_s": 566.6,
+ "threads": 1
+}

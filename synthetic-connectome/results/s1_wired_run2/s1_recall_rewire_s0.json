@@ -1,0 +1,145 @@
+{
+ "study": "S1 wired network (side study)",
+ "condition": "rewire",
+ "seed": 0,
+ "task": "recall",
+ "steps": 4000,
+ "batch": 64,
+ "lr": 0.003,
+ "clip": 1.0,
+ "scored_at": "best check-set point, step 1000",
+ "wiring": {
+  "condition": "rewire",
+  "seed": 0,
+  "units": 1000,
+  "synapses": 48559,
+  "density": 0.0486,
+  "sizes": {
+   "L23E": 125,
+   "L23F": 26,
+   "L23N": 42,
+   "L4E": 120,
+   "L4F": 12,
+   "L4N": 20,
+   "L5E": 62,
+   "L5F": 7,
+   "L5N": 12,
+   "L6E": 64,
+   "L6F": 4,
+   "L6N": 6
+  },
+  "rewired_edges_per_edge": 5.177,
+  "inter_p": {
+   "ff": 0.05,
+   "fb": 0.1540816326530612
+  },
+  "pathway_params": 576,
+  "pop_params": 48,
+  "n_pop": 12
+ },
+ "trained_numbers": 2208,
+ "trained_inside_network": 624,
+ "pathways_with_synapses": 556,
+ "test_accuracy": 1.0,
+ "test_trials": 2048,
+ "accuracy_by_depth": {},
+ "accuracy_10pct_silenced": 0.1251,
+ "batches_to_90": 1000,
+ "curve": [
+  [
+   250,
+   0.1133
+  ],
+  [
+   500,
+   0.1074
+  ],
+  [
+   750,
+   0.7695
+  ],
+  [
+   1000,
+   1.0
+  ],
+  [
+   1250,
+   1.0
+  ],
+  [
+   1500,
+   1.0
+  ],
+  [
+   1750,
+   1.0
+  ],
+  [
+   2000,
+   1.0
+  ],
+  [
+   2250,
+   1.0
+  ],
+  [
+   2500,
+   1.0
+  ],
+  [
+   2750,
+   1.0
+  ],
+  [
+   3000,
+   1.0
+  ],
+  [
+   3250,
+   1.0
+  ],
+  [
+   3500,
+   1.0
+  ],
+  [
+   3750,
+   1.0
+  ],
+  [
+   4000,
+   1.0
+  ]
+ ],
+ "population_activity": {
+  "46d:L23E": 14.8165,
+  "46d:L23F": 38.305,
+  "46d:L23N": 26.4897,
+  "46d:L4E": 13.6651,
+  "46d:L4F": 2.3618,
+  "46d:L4N": 43.4321,
+  "46d:L5E": 8.066,
+  "46d:L5F": 1.5389,
+  "46d:L5N": 31.9081,
+  "46d:L6E": 8.3896,
+  "46d:L6F": 3.1982,
+  "46d:L6N": 19.8269,
+  "9/46d:L23E": 10.2007,
+  "9/46d:L23F": 49.8762,
+  "9/46d:L23N": 21.3365,
+  "9/46d:L4E": 10.1565,
+  "9/46d:L4F": 6.9104,
+  "9/46d:L4N": 21.8117,
+  "9/46d:L5E": 3.0879,
+  "9/46d:L5F": 3.335,
+  "9/46d:L5N": 32.5334,
+  "9/46d:L6E": 6.5576,
+  "9/46d:L6F": 4.6272,
+  "9/46d:L6N": 31.471
+ },
+ "mask_zero_kept": true,
+ "signs_kept": true,
+ "build_s": 3.9,
+ "train_s": 1012.2,
+ "threads": 1
+}
