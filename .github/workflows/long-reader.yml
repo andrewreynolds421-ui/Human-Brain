@@ -1,0 +1,65 @@
+# Stage 134 side study: the reader learns whole passages (synthetic-connectome/scripts/long_reader.py).
+# Runs on this branch only, when runs/r134_jobs.json changes here: one GitHub machine per job, results (numbers) pushed back
+# to this branch under runs/<name>/, the trained reader (.pt) and checkpoint (.ckpt) to the usual releases.
+name: long-reader
+on:
+  push:
+    branches: [claude/project-thread-hauqvq]
+    paths: [runs/r134_jobs.json]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "jobs=$(python3 -c 'import json;print(json.dumps(json.load(open("runs/r134_jobs.json"))))')" >> "$GITHUB_OUTPUT"
+  train:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: libraries
+        run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy scikit-learn
+      - name: grown vocabulary, and the job's own checkpoint if it is resuming
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 models/release.py fetch v119_grow_vocab_s0 ${{ matrix.job.name }}
+          mkdir -p /tmp/out/${{ matrix.job.name }}; cp runs/${{ matrix.job.name }}/*.ckpt /tmp/out/${{ matrix.job.name }}/ 2>/dev/null || true
+      - name: unpack the VEGA bundle (books, reader 0) at /home/claude
+        run: |
+          git fetch -q --depth 1 origin vega-bundle && mkdir -p /tmp/b && git archive FETCH_HEAD | tar x -C /tmp/b
+          cd /tmp/b && sha256sum -c vega_hippo_bundle.tar.gz.sha256 --ignore-missing && cat vega_hippo_bundle.tar.gz.part* > b.tgz
+          sudo mkdir -p /home/claude && sudo chown "$USER" /home/claude && tar xzf b.tgz -C / home/claude/corpora home/claude/models && rm b.tgz
+      - name: train ${{ matrix.job.name }}
+        timeout-minutes: 335
+        run: |
+          set -o pipefail
+          env ${{ matrix.job.env }} python3 synthetic-connectome/scripts/long_reader.py --out /tmp/out/${{ matrix.job.name }} \
+            --big_vocab runs/v119_grow_vocab_s0/grown_vocab_s0.pt --minutes ${{ matrix.job.minutes }} 2>&1 | tee /tmp/out/${{ matrix.job.name }}/train.txt
+          echo $? > /tmp/out/${{ matrix.job.name }}/exit.txt
+      - name: push the results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TARGET: claude/project-thread-hauqvq
+        run: |
+          n=${{ matrix.job.name }}; O=/tmp/out/$n; D=runs/$n; mkdir -p $D
+          cp $O/*.json $O/*.pt $D/ 2>/dev/null || true; rm -f $D/*.ckpt; cp $O/*.ckpt $D/ 2>/dev/null || true
+          python3 models/release.py upload-run $n || true
+          tail -c 100000 $O/train.txt > $D/train.txt 2>/dev/null || true
+          echo "${{ job.status }}" > $D/status.txt
+          git config user.name "vega-runs"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f $D/*.json $D/*.txt && git commit -q -m "run $n: ${{ job.status }}"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin claude/project-thread-hauqvq && git push -q origin HEAD:claude/project-thread-hauqvq && break; sleep $((RANDOM % 20 + 5)); done
