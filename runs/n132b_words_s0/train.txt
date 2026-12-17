@@ -1,0 +1,121 @@
+built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
+VOCAB_GROW: 5000 new words, 50000 names read as names
+reading kinds: {61: (120000, 1000), 62: (120000, 1000), 63: (23782, 2000), 64: (12004, 1326)} (train, test items); {'articles_read': 286945, 'pages_used': 136978, 'download_s': 71.2, 'parse_s': 137.4, 'rss_mb_after': 1836, 'squad_train': {'questions': 80319, 'one_word_answers': 23782, 'share_one_word': 0.296, 'paragraphs_used': 12027, 'questions_on_too_long_paragraphs': 7280, 'download_s': 0.2}, 'squad_test': {'questions': 9490, 'one_word_answers': 2729, 'share_one_word': 0.288, 'paragraphs_used': 1329, 'questions_on_too_long_paragraphs': 1080, 'download_s': 0.2}, 'squad_build_s': 3.5} answers read as {'grown_row': 0.123, 'known': 0.485, 'name_row': 0.115, 'unknown': 0.278}
+yardsticks on the test pages (hand-written, not VEGA): {'wiki_cloze': {'page_most_frequent_word': 0.33, 'matcher_answer': 0.999, 'matcher_nearest': 0.999, 'matcher_source': 0.996}, 'wiki_two_pages': {'page_most_frequent_word': 0.119, 'matcher_answer': 0.999, 'matcher_nearest': 0.999, 'matcher_source': 0.997}, 'squad_one': {'page_most_frequent_word': 0.066, 'matcher_answer': 0.1045, 'matcher_nearest': 0.201, 'matcher_source': 0.7895}, 'squad_two': {'page_most_frequent_word': 0.0256, 'matcher_answer': 0.0995, 'matcher_nearest': 0.1983, 'matcher_source': 0.77}}
+made-up names, e.g. ['droolin', 'prinelle', 'pebroockwick', 'gebeko', 'koowornut', 'kleeg'] (training) ['daffnut', 'sewoolet', 'loopreeffet', 'plitainin', 'pooreepet', 'grepoobin'] (test)
+not carried over (size changed): []
+<All keys matched successfully>
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/w130_wiki_read/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_w130_s0.pt
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+study planner: 2-column spiking cortex, 122 cue cells, 4 choices
+study planner: 2-column spiking cortex, 122 cue cells, 6 choices
+study: reading shelves [43479, 37733, 36106, 44948, 23616, 62326] pages; quiz [48, 48, 48, 48, 48, 48] [['promise', 'wanted', 'ashamed', 'promised', 'hear', 'followed', 'fear', 'knew'], ['effects', 'forms', 'essential', 'possibility', 'prove', 'changes', 'instincts', 'demands'], ['joe', 'thornton', 'madame', 'jellia', 'professor', 'mademoiselle', 'johnson', 'anne'], ['feet', 'bags', 'sticks', 'spots', 'hands', 'knocks', 'tanks', 'clothes'], ['play', 'played', 'peaked', 'playing', 'turkey', 'tukey', 'scampered', 'pokey'], ['monsieur', 'ante', 'een', 'sieur', 'western', 'amateur', 'harriet', 'arthur']]
+study 1 decisions; quiz {'real_ques': 0.089, 'fill_in_t': 0.599, 'stories': 0.995} recent choices {'real_questions': 1.0, 'fill_in_the_blank': 0.0, 'stories': 0.0, 'review_mistakes': 0.0}
+study 2 decisions; quiz {'real_ques': 0.13, 'fill_in_t': 0.505, 'stories': 1.0} recent choices {'real_questions': 0.5, 'fill_in_the_blank': 0.0, 'stories': 0.0, 'review_mistakes': 0.5}
+{'questions': 16000, 'minutes': 18.9, 'loss': 5.859}
+study 10 decisions; quiz {'real_ques': 0.188, 'fill_in_t': 0.443, 'stories': 0.937} recent choices {'real_questions': 0.4, 'fill_in_the_blank': 0.3, 'stories': 0.0, 'review_mistakes': 0.3}
+WARNING    /home/claude/synthetic-connectome/scripts/hippo_events.py:1304: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:249.)
+  if ix: loss = loss + ((net.space["delta"][ix] - torch.tensor([np.sum([MOVES[w] for w in items[i]["ans"]], 0) for i in ix], dtype=torch.float32)) ** 2).sum(-1).mean()
+ [py.warnings]
+{'questions': 32000, 'minutes': 30.7, 'loss': 8.946}
+study 20 decisions; quiz {'real_ques': 0.203, 'fill_in_t': 0.479, 'stories': 0.974} recent choices {'real_questions': 0.5, 'fill_in_the_blank': 0.25, 'stories': 0.1, 'review_mistakes': 0.15}
+night: 60000 book sentences as older memory (4 s)
+night 1 {'stories': 23532, 'tagged': 14024, 'day_sentences': 237332, 'new_words': 400, 'before': {'pages': 6.1119, 'books': 5.024, 'today': 6.2052, 'quiz': 0.5428}, 'replayed': 12000, 'steps': 188, 'train_loss': 5.6014, 'rows_taught': 3068, 'grown_words': 5400, 'after': {'pages': 6.13, 'books': 5.0154, 'today': 6.0569, 'quiz': 0.5532}, 'minutes': 0.51}
+{'questions': 48000, 'minutes': 40.6, 'loss': 1.922}
+study 30 decisions; quiz {'real_ques': 0.188, 'fill_in_t': 0.505, 'stories': 0.915} recent choices {'real_questions': 0.4, 'fill_in_the_blank': 0.267, 'stories': 0.167, 'review_mistakes': 0.167}
+{'questions': 64000, 'minutes': 50.1, 'loss': 5.836}
+task weights [0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04] errors [0.0, 0.05, 0.03, 0.02, 0.03, 0.0, 0.09, 0.06, 0.02, 0.0, 0.02, 0.0, 0.0, 0.03, 0.0, 0.05, 0.0, 0.08, 0.05, 0.0, 0.08, 0.41, 0.53, 0.75, 0.83]
+study 40 decisions; quiz {'real_ques': 0.167, 'fill_in_t': 0.573, 'stories': 0.995} recent choices {'real_questions': 0.3, 'fill_in_the_blank': 0.3, 'stories': 0.25, 'review_mistakes': 0.15}
+night 2 {'stories': 30145, 'tagged': 7610, 'day_sentences': 312199, 'new_words': 400, 'before': {'pages': 6.1623, 'books': 5.0203, 'today': 5.8404, 'quiz': 0.5654}, 'replayed': 12000, 'steps': 188, 'train_loss': 5.7273, 'rows_taught': 3496, 'grown_words': 5800, 'after': {'pages': 6.1848, 'books': 5.0164, 'today': 5.6994, 'quiz': 0.5585}, 'minutes': 0.44}
+{'questions': 80000, 'minutes': 59.7, 'loss': 2.35}
+{'questions': 96000, 'minutes': 69.4, 'loss': 1.226}
+study 50 decisions; quiz {'real_ques': 0.188, 'fill_in_t': 0.552, 'stories': 0.989} recent choices {'real_questions': 0.3, 'fill_in_the_blank': 0.28, 'stories': 0.26, 'review_mistakes': 0.16}
+{'questions': 112000, 'minutes': 78.6, 'loss': 9.169}
+night 3 {'stories': 27800, 'tagged': 9443, 'day_sentences': 276652, 'new_words': 400, 'before': {'pages': 6.2049, 'books': 5.0174, 'today': 6.0744, 'quiz': 0.5393}, 'replayed': 12000, 'steps': 188, 'train_loss': 5.7509, 'rows_taught': 3705, 'grown_words': 6200, 'after': {'pages': 6.2357, 'books': 5.0186, 'today': 5.9389, 'quiz': 0.5393}, 'minutes': 0.43}
+study 60 decisions; quiz {'real_ques': 0.234, 'fill_in_t': 0.385, 'stories': 0.942} recent choices {'real_questions': 0.3, 'fill_in_the_blank': 0.26, 'stories': 0.32, 'review_mistakes': 0.12}
+{'questions': 128000, 'minutes': 89.6, 'loss': 7.113}
+task weights [0.023, 0.029, 0.027, 0.025, 0.027, 0.023, 0.036, 0.031, 0.025, 0.023, 0.025, 0.023, 0.023, 0.027, 0.023, 0.029, 0.023, 0.034, 0.029, 0.023, 0.034, 0.079, 0.096, 0.127, 0.137] errors [0.0, 0.02, 0.03, 0.02, 0.02, 0.0, 0.05, 0.03, 0.0, 0.06, 0.02, 0.0, 0.02, 0.0, 0.0, 0.02, 0.02, 0.09, 0.05, 0.0, 0.09, 0.42, 0.64, 0.64, 0.84]
+study 70 decisions; quiz {'real_ques': 0.208, 'fill_in_t': 0.542, 'stories': 0.995} recent choices {'real_questions': 0.2, 'fill_in_the_blank': 0.24, 'stories': 0.38, 'review_mistakes': 0.18}
+{'questions': 144000, 'minutes': 98.1, 'loss': 1.45}
+night 4 {'stories': 28749, 'tagged': 6616, 'day_sentences': 283721, 'new_words': 400, 'before': {'pages': 6.2598, 'books': 5.0196, 'today': 5.8989, 'quiz': 0.5986}, 'replayed': 12000, 'steps': 188, 'train_loss': 5.6502, 'rows_taught': 3567, 'grown_words': 6600, 'after': {'pages': 6.2859, 'books': 5.0191, 'today': 5.7547, 'quiz': 0.5969}, 'minutes': 0.4}
+{'questions': 160000, 'minutes': 107.8, 'loss': 2.531}
+study 80 decisions; quiz {'real_ques': 0.203, 'fill_in_t': 0.583, 'stories': 1.0} recent choices {'real_questions': 0.18, 'fill_in_the_blank': 0.24, 'stories': 0.42, 'review_mistakes': 0.16}
+{'questions': 176000, 'minutes': 116.8, 'loss': 0.492}
+study 90 decisions; quiz {'real_ques': 0.193, 'fill_in_t': 0.594, 'stories': 0.984} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.26, 'stories': 0.38, 'review_mistakes': 0.14}
+{'questions': 192000, 'minutes': 126.2, 'loss': 1.449}
+task weights [0.023, 0.025, 0.027, 0.025, 0.025, 0.023, 0.029, 0.027, 0.023, 0.032, 0.025, 0.023, 0.025, 0.023, 0.023, 0.025, 0.025, 0.036, 0.029, 0.023, 0.036, 0.082, 0.113, 0.113, 0.141] errors [0.0, 0.02, 0.06, 0.0, 0.0, 0.0, 0.09, 0.0, 0.02, 0.03, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.03, 0.08, 0.03, 0.0, 0.02, 0.31, 0.52, 0.75, 0.84]
+night 5 {'stories': 36370, 'tagged': 8302, 'day_sentences': 361531, 'new_words': 400, 'before': {'pages': 6.3073, 'books': 5.0201, 'today': 5.9931, 'quiz': 0.5881}, 'replayed': 12000, 'steps': 188, 'train_loss': 5.6828, 'rows_taught': 3551, 'grown_words': 7000, 'after': {'pages': 6.3196, 'books': 5.0201, 'today': 5.8497, 'quiz': 0.5794}, 'minutes': 0.41}
+study 100 decisions; quiz {'real_ques': 0.161, 'fill_in_t': 0.609, 'stories': 0.995} recent choices {'real_questions': 0.16, 'fill_in_the_blank': 0.26, 'stories': 0.46, 'review_mistakes': 0.12}
+{'questions': 208000, 'minutes': 135.2, 'loss': 5.233}
+study 110 decisions; quiz {'real_ques': 0.224, 'fill_in_t': 0.656, 'stories': 0.989} recent choices {'real_questions': 0.14, 'fill_in_the_blank': 0.28, 'stories': 0.44, 'review_mistakes': 0.14}
+{'questions': 224000, 'minutes': 145.8, 'loss': 4.396}
+night 6 {'stories': 31051, 'tagged': 8699, 'day_sentences': 328603, 'new_words': 400, 'before': {'pages': 6.3353, 'books': 5.021, 'today': 6.0831, 'quiz': 0.6143}, 'replayed': 12000, 'steps': 188, 'train_loss': 5.7294, 'rows_taught': 3703, 'grown_words': 7400, 'after': {'pages': 6.3556, 'books': 5.0222, 'today': 5.9369, 'quiz': 0.6213}, 'minutes': 0.42}
+{'questions': 240000, 'minutes': 156.4, 'loss': 0.423}
+study 120 decisions; quiz {'real_ques': 0.203, 'fill_in_t': 0.661, 'stories': 0.989} recent choices {'real_questions': 0.14, 'fill_in_the_blank': 0.36, 'stories': 0.42, 'review_mistakes': 0.08}
+{'questions': 256000, 'minutes': 166.0, 'loss': 11.574}
+task weights [0.023, 0.025, 0.032, 0.023, 0.023, 0.023, 0.037, 0.023, 0.025, 0.028, 0.025, 0.023, 0.023, 0.023, 0.023, 0.023, 0.028, 0.035, 0.028, 0.023, 0.025, 0.07, 0.101, 0.136, 0.15] errors [0.0, 0.02, 0.02, 0.0, 0.02, 0.0, 0.06, 0.02, 0.0, 0.02, 0.02, 0.0, 0.02, 0.02, 0.0, 0.0, 0.08, 0.08, 0.05, 0.0, 0.0, 0.33, 0.44, 0.62, 0.86]
+study 130 decisions; quiz {'real_ques': 0.245, 'fill_in_t': 0.63, 'stories': 0.989} recent choices {'real_questions': 0.16, 'fill_in_the_blank': 0.34, 'stories': 0.38, 'review_mistakes': 0.12}
+{'questions': 272000, 'minutes': 176.2, 'loss': 10.384}
+night 7 {'stories': 25227, 'tagged': 7392, 'day_sentences': 252682, 'new_words': 400, 'before': {'pages': 6.3692, 'books': 5.0234, 'today': 6.2562, 'quiz': 0.6143}, 'replayed': 12000, 'steps': 188, 'train_loss': 5.772, 'rows_taught': 3812, 'grown_words': 7800, 'after': {'pages': 6.385, 'books': 5.0218, 'today': 6.0537, 'quiz': 0.6021}, 'minutes': 0.43}
+study 140 decisions; quiz {'real_ques': 0.234, 'fill_in_t': 0.599, 'stories': 0.989} recent choices {'real_questions': 0.18, 'fill_in_the_blank': 0.28, 'stories': 0.42, 'review_mistakes': 0.12}
+{'questions': 288000, 'minutes': 185.5, 'loss': 4.173}
+{'questions': 304000, 'minutes': 196.0, 'loss': 6.71}
+study 150 decisions; quiz {'real_ques': 0.25, 'fill_in_t': 0.641, 'stories': 0.989} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.32, 'stories': 0.34, 'review_mistakes': 0.1}
+night 8 {'stories': 32861, 'tagged': 7817, 'day_sentences': 317026, 'new_words': 400, 'before': {'pages': 6.3992, 'books': 5.0227, 'today': 5.9935, 'quiz': 0.6248}, 'replayed': 12000, 'steps': 188, 'train_loss': 5.6796, 'rows_taught': 3832, 'grown_words': 8200, 'after': {'pages': 6.4183, 'books': 5.0208, 'today': 5.7952, 'quiz': 0.6195}, 'minutes': 0.44}
+{'questions': 320000, 'minutes': 206.6, 'loss': 7.511}
+qa1_single-supporting-fact 1.0 [0.998]
+qa2_two-supporting-facts 0.994 [0.997, 0.983]
+qa3_three-supporting-facts 0.95 [0.999, 0.979, 0.936]
+qa4_two-arg-relations 1.0 [0.993]
+qa5_three-arg-relations 0.994 [0.991]
+qa6_yes-no-questions 0.992 [0.998]
+qa7_counting 0.946 [0.997, 0.963, 0.909, 0.873, 0.968]
+qa8_lists-sets 0.964 [1.0, 0.945, 0.786, 0.783, 0.579]
+qa9_simple-negation 0.995 [0.993]
+qa10_indefinite-knowledge 0.962 [0.953]
+qa11_basic-coreference 0.998 [0.998, 0.996]
+qa12_conjunction 1.0 [1.0]
+qa13_compound-coreference 0.999 [0.999, 0.999]
+qa14_time-reasoning 0.971 [0.988, 0.97]
+qa15_basic-deduction 1.0 [1.0, 1.0]
+qa16_basic-induction 0.992 [0.996, 0.978, 0.985]
+qa17_positional-reasoning 0.912 [0.996, 0.996]
+qa18_size-reasoning 0.928 [0.631, 0.841]
+qa19_path-finding 0.988 [0.768, 0.99]
+qa20_agents-motivations 1.0 [1.0]
+qa21_nested-containers 0.91 [1.0, 0.998, 0.977, 0.959, 0.934]
+wq61_wiki_cloze 0.548 [0.958]
+wq62_wiki_two_pages 0.539 [0.966]
+wq63_squad_one 0.2345 [0.528]
+wq64_squad_two 0.1916 [0.452]
+wiki reading: wq61_wiki_cloze {'n': 1000, 'acc': 0.548, 'source_right': 0.958, 'copied': 0.999, 'gate': 0.9993, 'pointer_right': 0.548, 'acc_answer_recurs': 0.5609, 'acc_answer_once': 0.4774, 'acc_capital': 0.5971, 'acc_reader_unknown': 0.6477, 'acc_when_source_right': 0.5574}
+wiki reading: wq62_wiki_two_pages {'n': 1000, 'acc': 0.539, 'source_right': 0.966, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.539, 'acc_answer_recurs': 0.5545, 'acc_answer_once': 0.4606, 'acc_capital': 0.5823, 'acc_reader_unknown': 0.6888, 'acc_when_source_right': 0.5435, 'page_right': 0.993}
+wiki reading: wq63_squad_one {'n': 2000, 'acc': 0.2345, 'source_right': 0.528, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.2345, 'acc_answer_recurs': 0.2494, 'acc_answer_once': 0.2306, 'acc_capital': 0.2117, 'acc_reader_unknown': 0.2783, 'acc_when_source_right': 0.3201}
+wiki reading: wq64_squad_two {'n': 1326, 'acc': 0.1916, 'source_right': 0.4525, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.1916, 'acc_answer_recurs': 0.1718, 'acc_answer_once': 0.1971, 'acc_capital': 0.1353, 'acc_reader_unknown': 0.2382, 'acc_when_source_right': 0.3067, 'page_right': 0.8032}
+speech: {}
+examples: {}
+{'passages': {'1': 0.387, '2': 0.3238, '3': 0.27, '4': 0.2667, '5': 0.2733, '6': 0.26, '7+': 0.2267}, 'passages_reader': {'1': 0.4215, '2': 0.4139, '3': 0.36, '4': 0.3867, '5': 0.2733, '6': 0.3233, '7+': 0.2967}, 'passages_both': {'1': 0.4904, '2': 0.4385, '3': 0.3833, '4': 0.39, '5': 0.3267, '6': 0.3733, '7+': 0.2833}, 'passages_most_frequent': {'1': 0.1762, '2': 0.2869, '3': 0.2967, '4': 0.2833, '5': 0.2367, '6': 0.3233, '7+': 0.2733}}
+novel names: qa1_single-supporting-fact {'n': 1000, 'acc': 0.948, 'copied': 0.969, 'gate': 0.961, 'pointer_right': 0.948}
+novel names: qa2_two-supporting-facts {'n': 1000, 'acc': 0.902, 'copied': 0.995, 'gate': 0.9873, 'pointer_right': 0.902}
+novel names: qa3_three-supporting-facts {'n': 1000, 'acc': 0.852, 'copied': 0.839, 'gate': 0.8179, 'pointer_right': 0.853}
+novel names: qa5_three-arg-relations {'n': 1000, 'acc': 0.976, 'copied': 1.0, 'gate': 0.9984, 'pointer_right': 0.976, 'n_off_list': 670, 'acc_off_list': 0.9746}
+novel names: qa6_yes-no-questions {'n': 1000, 'acc': 0.961, 'copied': 0.0, 'gate': 0.0, 'pointer_right': 0.0}
+novel names: qa7_counting {'n': 1000, 'acc': 0.856, 'copied': 0.001, 'gate': 0.001, 'pointer_right': 0.0}
+novel names: qa8_lists-sets {'n': 1000, 'acc': 0.915, 'copied': 0.005, 'gate': 0.0054, 'pointer_right': 0.578}
+novel names: qa9_simple-negation {'n': 1000, 'acc': 0.958, 'copied': 0.0, 'gate': 0.0, 'pointer_right': 0.353}
+novel names: qa10_indefinite-knowledge {'n': 1000, 'acc': 0.894, 'copied': 0.0, 'gate': 0.0001, 'pointer_right': 0.0}
+novel names: qa11_basic-coreference {'n': 1000, 'acc': 0.957, 'copied': 0.846, 'gate': 0.8339, 'pointer_right': 0.957}
+novel names: qa12_conjunction {'n': 1000, 'acc': 0.913, 'copied': 1.0, 'gate': 0.9956, 'pointer_right': 0.913}
+novel names: qa13_compound-coreference {'n': 1000, 'acc': 0.956, 'copied': 0.948, 'gate': 0.9408, 'pointer_right': 0.956}
+novel names: qa14_time-reasoning {'n': 1000, 'acc': 0.885, 'copied': 0.544, 'gate': 0.5432, 'pointer_right': 0.889}
+novel names: qa15_basic-deduction {'n': 1000, 'acc': 0.954, 'copied': 0.0, 'gate': 0.0, 'pointer_right': 0.612}
+novel names: qa16_basic-induction {'n': 1000, 'acc': 0.895, 'copied': 0.976, 'gate': 0.9673, 'pointer_right': 0.894}
+novel names: qa20_agents-motivations {'n': 1000, 'acc': 0.985, 'copied': 0.216, 'gate': 0.212, 'pointer_right': 0.692}
+novel names: wq61_wiki_cloze {'n': 116, 'acc': 0.5517, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.5517, 'n_off_list': 114, 'acc_off_list': 0.5526}
+novel names: wq62_wiki_two_pages {'n': 213, 'acc': 0.5258, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.5258, 'n_off_list': 211, 'acc_off_list': 0.5213}
+novel names: wq63_squad_one {'n': 214, 'acc': 0.3364, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.3364, 'n_off_list': 206, 'acc_off_list': 0.3398}
+novel names: wq64_squad_two {'n': 273, 'acc': 0.2015, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.2015, 'n_off_list': 268, 'acc_off_list': 0.2015}
+novel names, world: {'world_carried': {'n': 500, 'acc': 0.952, 'copied': 0.97, 'gate': 0.9484, 'pointer_right': 0.952}, 'world_who_has': {'n': 250, 'acc': 0.984, 'copied': 1.0, 'gate': 0.9987, 'pointer_right': 0.984}, 'world_where_person': {'n': 250, 'acc': 0.936, 'copied': 0.96, 'gate': 0.9615, 'pointer_right': 0.936}}
+{"seed": 0, "questions": 320000, "tasks": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 0.994, "qa3_three-supporting-facts": 0.95, "qa4_two-arg-relations": 1.0, "qa5_three-arg-relations": 0.994, "qa6_yes-no-questions": 0.992, "qa7_counting": 0.946, "qa8_lists-sets": 0.964, "qa9_simple-negation": 0.995, "qa10_indefinite-knowledge": 0.962, "qa11_basic-coreference": 0.998, "qa12_conjunction": 1.0, "qa13_compound-coreference": 0.999, "qa14_time-reasoning": 0.971, "qa15_basic-deduction": 1.0, "qa16_basic-induction": 0.992, "qa17_positional-reasoning": 0.912, "qa18_size-reasoning": 0.928, "qa19_path-finding": 0.988, "qa20_agents-motivations": 1.0, "qa21_nested-containers": 0.91, "wq61_wiki_cloze": 0.548, "wq62_wiki_two_pages": 0.539, "wq63_squad_one": 0.2345, "wq64_squad_two": 0.1916}, "step_hits": {"qa1_single-supporting-fact": [0.998], "qa2_two-supporting-facts": [0.997, 0.983], "qa3_three-supporting-facts": [0.999, 0.979, 0.936], "qa4_two-arg-relations": [0.993], "qa5_three-arg-relations": [0.991], "qa6_yes-no-questions": [0.998], "qa7_counting": [0.997, 0.963, 0.909, 0.873, 0.968], "qa8_lists-sets": [1.0, 0.945, 0.786, 0.783, 0.579], "qa9_simple-negation": [0.993], "qa10_indefinite-knowledge": [0.953], "qa11_basic-coreference": [0.998, 0.996], "qa12_conjunction": [1.0], "qa13_compound-coreference": [0.999, 0.999], "qa14_time-reasoning": [0.988, 0.97], "qa15_basic-deduction": [1.0, 1.0], "qa16_basic-induction": [0.996, 0.978, 0.985], "qa17_positional-reasoning": [0.996, 0.996], "qa18_size-reasoning": [0.631, 0.841], "qa19_path-finding": [0.768, 0.99], "qa20_agents-motivations": [1.0], "qa21_nested-containers": [1.0, 0.998, 0.977, 0.959, 0.934], "wq61_wiki_cloze": [0.958], "wq62_wiki_two_pages": [0.966], "wq63_squad_one": [0.528], "wq64_squad_two": [0.452]}, "nights": {"stage": "132 nights: the hippocampus replays the day into the reader", "parts": "words", "every_steps": 2500, "sentences_per_night": 12000, "tag": 3.0, "lr": null, "lr_words": 0.01, "anchor": 0.0, "guard": 0.05, "nights": [{"step": 2500, "stories": 23532, "tagged": 14024, "day_sentences": 237332, "new_words": 400, "before": {"pages": 6.1119, "books": 5.024, "today": 6.2052, "quiz": 0.5428}, "replayed": 12000, "steps": 188, "train_loss": 5.6014, "rows_taught": 3068, "grown_words": 5400, "after": {"pages": 6.13, "books": 5.0154, "today": 6.0569, "quiz": 0.5532}, "minutes": 0.51}, {"step": 5000, "stories": 30145, "tagged": 7610, "day_sentences": 312199, "new_words": 400, "before": {"pages": 6.1623, "books": 5.0203, "today": 5.8404, "quiz": 0.5654}, "replayed": 12000, "steps": 188, "train_loss": 5.7273, "rows_taught": 3496, "grown_words": 5800, "after": {"pages": 6.1848, "books": 5.0164, "today": 5.6994, "quiz": 0.5585}, "minutes": 0.44}, {"step": 7500, "stories": 27800, "tagged": 9443, "day_sentences": 276652, "new_words": 400, "before": {"pages": 6.2049, "books": 5.0174, "today": 6.0744, "quiz": 0.5393}, "replayed": 12000, "steps": 188, "train_loss": 5.7509, "rows_taug
