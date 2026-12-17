@@ -9,7 +9,7 @@ design. So the same network, unchanged in shape, is taught on longer text.
 
 WHAT. Passages of consecutive sentences from the books reader 0 grew up on (Project Gutenberg, never the test /
 validation books), PASS_MIN..PASS_MAX words (ASSUMED 60..250), read as ONE stream: <s> sentence </s> <s> sentence </s>
-... with the state carried across sentence ends. Half of every step's text is single sentences read as before
+... with the state carried across sentence ends (NO_MARKS=1: one unbroken stream of words, as speech is heard). Half of every step's text is single sentences read as before
 (MIX_SINGLE, ASSUMED 0.5), so sentence reading - what VEGA's memory networks are built on - is kept, not overwritten
 (Stages 69-71: replay old with new). Trained: the GRU and the output layer (LR, ASSUMED 3e-4). Frozen: the word table
 and grown words, so every word still means what it meant.
@@ -128,6 +128,7 @@ class Trainer:
                 i = s.rng.integers(0, max(1, len(b) - 2)); ids, n = [], 0
                 while i < len(b) and n + len(b[i]) <= target: ids += s.enc(b[i]); n += len(b[i]); i += 1
                 if not ids: ids = s.enc(b[i - 1] if i else b[0])
+                if s.a.no_marks: ids = [1] + [t for t in ids if t not in (1, 2)] + [2]   # one unbroken stream, as speech is heard
                 seqs.append(ids)
         s.g.train(); loss, n, _ = s.loss_on(seqs)
         s.opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(s.params, 1.0); s.opt.step(); s.step += 1
@@ -190,6 +191,7 @@ def main():
     ap.add_argument("--check_every", type=int, default=int(E("CHECK_EVERY", 2000))); ap.add_argument("--n_held", type=int, default=int(E("N_HELD", 300)))
     ap.add_argument("--max_books", type=int, default=0); ap.add_argument("--threads", type=int, default=int(E("THREADS", 4)))
     ap.add_argument("--big_vocab", default=E("BIG_VOCAB", ""))
+    ap.add_argument("--no_marks", type=int, default=int(E("NO_MARKS", 0)))   # 1: passages without sentence ends (speech has no full stops)
     a = ap.parse_args(); torch.set_num_threads(a.threads)
     T = Trainer(a); T.load(); T.resume(); t0 = time.time()
     if not T.log["checks"]:
