@@ -69,10 +69,26 @@ def recall_batch(rng, B):
     return torch.tensor(u), torch.tensor(y), None
 
 
+def story_v2(m, rng, depth, n_chains=4, max_other=2):
+    """Run 2 stories: n_chains chains, each ending in a DIFFERENT place, so guessing among the places in the story
+    scores 1 / n_chains (run 1's stories often repeated places, and the networks learned that shortcut: their
+    accuracy did not depend on the number of links)."""
+    items = rng.choice(m.ITEM, n_chains, replace=False)
+    places = rng.choice(m.PLACE, n_chains, replace=False)
+    conts = list(rng.permutation(m.CONT))
+    depths = [depth] + list(rng.integers(0, max_other + 1, n_chains - 1))
+    sents, first = [], []
+    for it, d, pl in zip(items, depths, places):
+        path = [it] + [conts.pop() for _ in range(d)] + [pl]
+        sents += [f"The {path[k]} is in the {path[k + 1]}." for k in range(len(path) - 1)]
+    lines = [sents[o] for o in rng.permutation(len(sents))]
+    return lines, f"Where is the {items[0]}?", str(places[0]), None
+
+
 class Chain:
     THINK = 6
 
-    def __init__(self, code_dim=24, seed=12345):
+    def __init__(self, code_dim=24, seed=12345, version=1, think=None):
         import make_chain_task as m
         self.m = m
         words = m.CONT + m.ITEM + m.PLACE
@@ -82,12 +98,17 @@ class Chain:
         self.D = code_dim
         self.n_in = 2 * code_dim + 2                        # (thing, container) + question flag + answer-now flag
         self.n_out = len(self.places)
+        self.version = version
+        if think:
+            self.THINK = think
+        self.stage = 2                                       # max depth in use (curriculum sets it)
 
-    def batch(self, rng, B, depths=(0, 1, 2)):
+    def batch(self, rng, B, depths=None):
+        depths = depths or tuple(range(self.stage + 1))
         stories = []
         for _ in range(B):
             d = int(rng.choice(depths))
-            lines, q, a, _ = self.m.story(rng, d)
+            lines, q, a, _ = (story_v2(self.m, rng, d) if self.version == 2 else self.m.story(rng, d))
             stories.append((lines, q, a, d))
         T = max(len(s[0]) for s in stories) + 1 + self.THINK
         u = np.zeros((T, B, self.n_in), np.float32)
@@ -114,6 +135,10 @@ def task_spec(name):
         return dict(n_in=DMS_N + 1, n_out=2, batch=dms_batch, answer_steps=3)
     if name == "recall":
         return dict(n_in=REC_N + 1, n_out=REC_N, batch=recall_batch, answer_steps=3)
+    if name == "chain2":
+        c = Chain(version=2, think=12)
+        return dict(n_in=c.n_in, n_out=c.n_out, batch=c.batch, answer_steps=1, chain=c, curriculum=True,
+                    eval_batch=lambda rng, B: c.batch(rng, B, depths=(0, 1, 2)))
     c = Chain()
     return dict(n_in=c.n_in, n_out=c.n_out, batch=c.batch, answer_steps=1)
 
@@ -126,7 +151,7 @@ def loss_acc(net, spec, u, y, silence=None):
 
 
 def run(condition, seed, task, steps, n_per_area=500, batch=64, lr=None, out_dir=".", data=None, eval_every=250,
-        log=print):
+        log=print, clip=1.0, best=False):
     torch.manual_seed(seed)
     torch.set_num_threads(int(os.environ.get("WS_THREADS", "1")))
     torch.set_flush_denormal(True)
@@ -135,33 +160,42 @@ def run(condition, seed, task, steps, n_per_area=500, batch=64, lr=None, out_dir
     wiring = Wiring(n_per_area=n_per_area, condition=condition, seed=seed, data=data)
     spec = task_spec(task)
     net = WiredRNN(wiring, spec["n_in"], spec["n_out"])
-    lr = lr or (1e-3 if condition == "free" else 3e-3)         # ASSUMED, fixed before the reported seeds were run
+    lr = 1e-3 if condition == "free" else (lr or 3e-3)      # ASSUMED; --lr sets the wired conditions only
     opt = torch.optim.Adam(net.parameters(), lr=lr)
     mask0 = net.weight().detach().clone()
     rng_train = np.random.default_rng(1_000 + seed)
     rng_val = np.random.default_rng(9_999)                  # the same check set for every network
-    val = [spec["batch"](rng_val, 256) for _ in range(2)]
+    eval_batch = spec.get("eval_batch", spec["batch"])
+    val = [eval_batch(rng_val, 256) for _ in range(2)]
+    best_va, best_state, best_step = -1.0, None, None
     curve, to90 = [], None
     build_s = time.time() - t0
     t1 = time.time()
     for step in range(1, steps + 1):
         net.train()
+        if spec.get("curriculum"):                          # 1 link for the first third, then up to 2, then up to 3
+            spec["chain"].stage = min(2, 3 * (step - 1) // steps)
         u, y, _ = spec["batch"](rng_train, batch)
         loss, acc, _ = loss_acc(net, spec, u, y)
         opt.zero_grad()
         loss.backward()
-        torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+        torch.nn.utils.clip_grad_norm_(net.parameters(), clip)
         opt.step()
         if step % eval_every == 0 or step == steps:
             net.eval()
             with torch.no_grad():
                 va = float(torch.cat([loss_acc(net, spec, vu, vy)[1] for vu, vy, _ in val]).mean())
             curve.append([step, round(va, 4)])
+            if best and va > best_va:
+                best_va, best_step = va, step
+                best_state = {k: v.detach().clone() for k, v in net.state_dict().items()}
             if to90 is None and va >= 0.9:
                 to90 = step
             log(f"{condition} s{seed} {task} step {step} loss {loss.item():.3f} val {va:.3f} "
                 f"({time.time() - t1:.0f} s)")
     train_s = time.time() - t1
+    if best and best_state is not None:                     # score the best check-set point (chosen without test data)
+        net.load_state_dict(best_state)
 
     # held-out test: fresh trials, a stream no network trained or was checked on
     net.eval()
@@ -172,7 +206,7 @@ def run(condition, seed, task, steps, n_per_area=500, batch=64, lr=None, out_dir
     sil_masks = [(torch.rand(net.N, generator=g) >= 0.10).float() for _ in range(5)]
     with torch.no_grad():
         for _ in range(8):
-            u, y, dep = spec["batch"](rng_test, 256)
+            u, y, dep = eval_batch(rng_test, 256)
             _, a, _ = loss_acc(net, spec, u, y)
             accs.append(a)
             if dep is not None:
@@ -201,10 +235,10 @@ def run(condition, seed, task, steps, n_per_area=500, batch=64, lr=None, out_dir
     sign_kept = (bool(((torch.sign(W) * torch.sign(mask0))[torch.tensor(wiring.mask)] > 0).all())
                  if condition != "free" else None)
     res = dict(study="S1 wired network (side study)", condition=condition, seed=seed, task=task, steps=steps,
-               batch=batch, lr=lr, wiring=wiring.stats(), trained_numbers=net.n_trained(),
+               batch=batch, lr=lr, clip=clip, scored_at=("best check-set point, step %s" % best_step) if best else "end", wiring=wiring.stats(), trained_numbers=net.n_trained(),
                trained_inside_network=net.n_trained_inside(),
                pathways_with_synapses=None if condition == "free" else int(
-                   len(set(zip(wiring.group[np.nonzero(wiring.mask)[0]], wiring.group[np.nonzero(wiring.mask)[1]])))),
+                   len(np.unique(wiring.label[wiring.mask]))),
                test_accuracy=round(float(acc.mean()), 4), test_trials=int(acc.numel()),
                accuracy_by_depth=by_depth, accuracy_10pct_silenced=round(float(torch.stack(silenced).mean()), 4),
                batches_to_90=to90, curve=curve, population_activity=pop_rate,
@@ -212,6 +246,8 @@ def run(condition, seed, task, steps, n_per_area=500, batch=64, lr=None, out_dir
                build_s=round(build_s, 1), train_s=round(train_s, 1), threads=torch.get_num_threads())
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, f"s1_{task}_{condition}_s{seed}.json")
+    if os.environ.get("WS_SAVE_PT"):
+        torch.save(net.state_dict(), path.replace(".json", ".pt"))
     json.dump(res, open(path, "w"), indent=1)
     log(f"wrote {path}: test {res['test_accuracy']:.3f}, silenced {res['accuracy_10pct_silenced']:.3f}, "
         f"to90 {to90}, {train_s:.0f} s")
@@ -219,18 +255,20 @@ def run(condition, seed, task, steps, n_per_area=500, batch=64, lr=None, out_dir
 
 
 def _one(args):
-    cond, seed, task, steps, n, out = args
-    return run(cond, seed, task, steps, n_per_area=n, out_dir=out, data=column_data())
+    cond, seed, task, steps, n, out, lr, clip, best = args
+    return run(cond, seed, task, steps, n_per_area=n, out_dir=out, data=column_data(), lr=lr, clip=clip, best=best)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--condition", default="h01", choices=CONDITIONS)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--task", default="recall", choices=("recall", "dms", "chain"))
+    ap.add_argument("--task", default="recall", choices=("recall", "dms", "chain", "chain2"))
     ap.add_argument("--steps", type=int, default=4000)
     ap.add_argument("--n_per_area", type=int, default=500)
-    ap.add_argument("--lr", type=float, default=None)
+    ap.add_argument("--lr", type=float, default=None, help="default: 1e-3 free, 3e-3 wired")
+    ap.add_argument("--clip", type=float, default=1.0)
+    ap.add_argument("--best", action="store_true", help="score the best check-set point, not the last step")
     ap.add_argument("--out", default=os.path.join(HERE, "..", "results", "s1_wired"))
     ap.add_argument("--all", action="store_true", help="every condition x --seeds x --tasks")
     ap.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2, 3])
@@ -239,9 +277,9 @@ def main():
     ap.add_argument("--jobs", type=int, default=1)
     a = ap.parse_args()
     if not a.all:
-        run(a.condition, a.seed, a.task, a.steps, n_per_area=a.n_per_area, out_dir=a.out, lr=a.lr)
+        run(a.condition, a.seed, a.task, a.steps, n_per_area=a.n_per_area, out_dir=a.out, lr=a.lr, clip=a.clip, best=a.best)
         return
-    todo = [(c, s, t, a.steps, a.n_per_area, a.out) for t in a.tasks for s in a.seeds for c in a.conditions
+    todo = [(c, s, t, a.steps, a.n_per_area, a.out, a.lr, a.clip, a.best) for t in a.tasks for s in a.seeds for c in a.conditions
             if not os.path.exists(os.path.join(a.out, f"s1_{t}_{c}_s{s}.json"))]     # resumable
     print(f"{len(todo)} networks to train")
     if a.jobs > 1:

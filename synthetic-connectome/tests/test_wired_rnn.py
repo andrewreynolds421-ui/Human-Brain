@@ -36,7 +36,7 @@ def _train_a_little(cond, steps=5):
     return w, W0, net.weight().detach()
 
 
-@pytest.mark.parametrize("cond", ["h01", "rewire", "shuffle"])
+@pytest.mark.parametrize("cond", ["h01", "rewire", "rewire_matched", "shuffle"])
 def test_mask_and_signs_never_change(cond):
     w, W0, W1 = _train_a_little(cond)
     m = torch.tensor(w.mask)
@@ -79,3 +79,29 @@ def test_tasks_shapes():
     u, y, dep = c.batch(rng, 6)
     assert u.shape[1:] == (6, c.n_in) and (y < c.n_out).all() and set(dep.tolist()) <= {0, 1, 2}
     assert (u[-c.THINK:, :, -1] == 1).all()                  # answer-now flag on the last steps
+
+
+def test_matched_rewire_trains_exactly_the_h01_pathways():
+    h = Wiring(n_per_area=150, condition="h01", seed=5, data=data())
+    m = Wiring(n_per_area=150, condition="rewire_matched", seed=5, data=data())
+    r = Wiring(n_per_area=150, condition="rewire", seed=5, data=data())
+    assert np.array_equal(m.mask, r.mask)                    # same rewired synapses as 'rewire'
+    hl = np.unique(h.label[h.mask], return_counts=True)
+    ml = np.unique(m.label[m.mask], return_counts=True)
+    assert np.array_equal(hl[0], ml[0]) and np.array_equal(hl[1], ml[1])   # same pathways, same synapse counts
+    assert np.allclose(np.sort(h.base[h.mask]), np.sort(m.base[m.mask]))   # same starting strengths
+    assert len(np.unique(r.label[r.mask])) > len(hl[0])      # the unmatched rewire uses more pathways
+
+
+def test_chain2_stories_have_distinct_places_and_a_curriculum():
+    import wired_study as ws
+    import make_chain_task as mct
+    rng = np.random.default_rng(0)
+    for d in (0, 1, 2):
+        lines, q, a, _ = ws.story_v2(mct, rng, d)
+        ends = [l.rstrip(".").split()[-1] for l in lines if l.rstrip(".").split()[-1] in mct.PLACE]
+        assert len(ends) == 4 and len(set(ends)) == 4 and a in ends
+    spec = ws.task_spec("chain2")
+    spec["chain"].stage = 0
+    _, _, dep = spec["batch"](rng, 32)
+    assert set(dep.tolist()) == {0}

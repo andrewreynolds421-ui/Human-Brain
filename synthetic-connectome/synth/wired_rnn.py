@@ -17,7 +17,11 @@ measured wiring is a better starting structure for learning than the same parts 
 
 Wiring conditions (all share units, population labels, input units and read-out units):
   h01          the measured wiring
-  rewire       the h01 mask with each unit's in-degree and out-degree kept and partners shuffled (signs kept)
+  rewire       the h01 mask with each unit's in-degree and out-degree kept and partners shuffled (signs kept);
+               each synapse's strength is trained per population pair of its NEW endpoints (used 556 pathway
+               strengths against h01's 221 in run 1: an unfair edge)
+  rewire_matched  the same rewired mask, but each synapse keeps the pathway label and starting strength of the h01
+               synapse it replaced, so it trains exactly h01's 221 pathway strengths (added in run 2)
   shuffle      the 12 x 12 probability table permuted entry by entry, then a new mask drawn (density, signs kept)
   free         every weight trained, no mask, no signs (the ordinary machine-learning baseline)
 
@@ -47,7 +51,7 @@ MIN_POP = 4           # ASSUMED
 GAIN = float(os.environ.get("WIRED_GAIN", "1.0"))   # CALIBRATED on the spare pilot seed: Allen amplitudes are
                       # rescaled so the mean excitatory amplitude is GAIN (ratios between pathways kept as measured);
                       # with the raw mV values a signal fades ~10x per hop and nothing reaches the read-out
-CONDITIONS = ("h01", "rewire", "shuffle", "free")
+CONDITIONS = ("h01", "rewire", "rewire_matched", "shuffle", "free")
 FF_SRC, FF_TGT = ("L23E", "L5E"), ("L4E", "L23E")      # ASSUMED (laminar pattern of feedforward projections)
 FB_SRC, FB_TGT = ("L5E", "L6E"), ("L23E", "L5E")       # ASSUMED (feedback)
 
@@ -71,6 +75,7 @@ def _degree_preserving_rewire(mask, same_sign_groups, rng, swaps_per_edge=10):
     only made between sources of the same sign group, so every unit's outgoing sign is unchanged. mask[i, j] = j -> i."""
     m = mask.copy()
     tgt, src = np.nonzero(m)
+    orig = (tgt.copy(), src.copy())                          # the h01 synapse each slot started as
     E = len(tgt)
     grp = same_sign_groups[src]
     done = 0
@@ -85,7 +90,7 @@ def _degree_preserving_rewire(mask, same_sign_groups, rng, swaps_per_edge=10):
         m[i1, j2] = m[i2, j1] = True
         src[a], src[b] = j2, j1
         done += 1
-    return m, done / max(E, 1)
+    return m, done / max(E, 1), (tgt, src, orig)
 
 
 class Wiring:
@@ -129,8 +134,9 @@ class Wiring:
         np.fill_diagonal(prob, 0.0)
         mask = rng.random((N, N)) < prob
         self.rewire_fraction = 0.0
-        if condition == "rewire":
-            mask, self.rewire_fraction = _degree_preserving_rewire(mask, (self.sign > 0).astype(int), rng)
+        slots = None
+        if condition in ("rewire", "rewire_matched"):
+            mask, self.rewire_fraction, slots = _degree_preserving_rewire(mask, (self.sign > 0).astype(int), rng)
         if condition == "free":
             mask = np.ones((N, N), bool)
             np.fill_diagonal(mask, False)
@@ -143,6 +149,16 @@ class Wiring:
         self.base = (amp / np.sqrt(k_exp)[:, None]).astype(np.float32)
         tau = d["tau_m"][self.pop_of]
         self.alpha0 = np.clip(DT_MS / tau, 0.05, 1.0).astype(np.float32)
+        # pathway label of every synapse: group(target) * n_groups + group(source); rewire_matched keeps the h01 label
+        # (and starting strength) of the synapse each slot replaced
+        G = self.n_groups
+        self.label = (self.group[:, None] * G + self.group[None, :]).astype(np.int64)
+        if condition == "rewire_matched":
+            tgt, src, (ot, os_) = slots
+            lab, base = self.label.copy(), self.base.copy()
+            lab[tgt, src] = self.group[ot] * G + self.group[os_]
+            base[tgt, src] = self.base[ot, os_]
+            self.label, self.base = lab, base
 
     def stats(self):
         npop = len(self.pops)
@@ -166,6 +182,7 @@ class WiredRNN(nn.Module):
         self.register_buffer("mask", torch.tensor(w.mask, dtype=torch.float32))
         self.register_buffer("signed_base", torch.tensor(w.base * w.sign[None, :], dtype=torch.float32))
         self.register_buffer("group", torch.tensor(w.group, dtype=torch.long))
+        self.register_buffer("label", torch.tensor(w.label, dtype=torch.long))
         G = w.n_groups
         if self.free:
             init = torch.randn(w.N, w.N) * (1.0 / math.sqrt(w.N))
@@ -190,7 +207,7 @@ class WiredRNN(nn.Module):
     def weight(self):
         if self.free:
             return self.W_free * self.mask
-        gg = self.g[self.group][:, self.group]
+        gg = self.g.reshape(-1)[self.label]
         return self.mask * self.signed_base * torch.exp(gg)
 
     def forward(self, u, silence=None, return_rates=False):
