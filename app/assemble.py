@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "synthetic-connectome", "scripts")
 CODE = ["vega_chat.py", "hippo_events.py", "grow_vocab.py", "phenomena.py", "picture_pages.py", "picture_check.py", "grammar_memory.py",
         "grammar.py", "output_order.py", "sleep_grammar.py", "frames.py", "childes.py", "register.py", "spelling.py", "world.py",
-        "hippocampus.py", "hippo_babi.py"]          # what a worker imports (checked with an audit hook, Stage 128b)
+        "hippocampus.py", "hippo_babi.py", "night.py"]          # what a worker imports (checked with an audit hook, Stage 128b)
 
 ap = argparse.ArgumentParser(); ap.add_argument("--reader", required=True); ap.add_argument("--out", required=True); a = ap.parse_args()
 sys.path.insert(0, SCRIPTS); import vega_chat as VC
@@ -22,9 +22,13 @@ shutil.copy(os.path.join(ROOT, "synthetic-connectome", "data", "reader_vocab_s0.
 shutil.copy(os.path.join(ROOT, "runs", "v119_grow_vocab_s0", "grown_vocab_s0.pt"), out)
 nets = {}
 for k, v in VC.NETS.items():
-    pts = [p for p in glob.glob(os.path.join(ROOT, "runs", v["run"], "*.pt")) if not os.path.basename(p).startswith("think_")]
+    pts = [p for p in glob.glob(os.path.join(ROOT, "runs", v["run"], "*.pt")) if not os.path.basename(p).startswith("think_") and not p.endswith("_reader.pt")]
     if len(pts) != 1: raise SystemExit(f"{k}: expected one network in runs/{v['run']}, found {pts}")
     shutil.copy(pts[0], os.path.join(out, k + ".pt")); shutil.copy(os.path.join(ROOT, "app", f"answers_{k}.json"), out)
     nets[k] = dict(v, file=k + ".pt", answers=f"answers_{k}.json")
+    if v.get("reader"):                                                       # Stage 132: the reader as its nights left it
+        rd = glob.glob(os.path.join(ROOT, "runs", v["run"], "*_reader.pt"))
+        if len(rd) != 1: raise SystemExit(f"{k}: expected one night-made reader in runs/{v['run']}, found {rd}")
+        shutil.copy(rd[0], os.path.join(out, k + "_reader.pt")); nets[k]["reader_file"] = k + "_reader.pt"
 json.dump(nets, open(os.path.join(out, "nets.json"), "w"), indent=1)
 print({k: v["run"] for k, v in nets.items()}, "->", out)

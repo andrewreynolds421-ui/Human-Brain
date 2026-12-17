@@ -31,7 +31,7 @@ NETS = {
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
         env=dict(HOPS="5", COPY="1", NOVEL="1")),
     "reading": dict(
-        title="Read a page", run="s130_random", speaks=False,       # Stage 130: real questions 28 / 26%, fill-in 56 / 53%
+        title="Read a page", run="o133_read_night", speaks=False, reader=True,   # (trained with nights: reads with its own night-made reader)
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
         env=dict(HOPS="5", COPY="1", NOVEL="1", WIKI_QA="1", BIG_VOCAB="{data}/grown_vocab_s0.pt")),
 }
@@ -110,6 +110,7 @@ def worker(name, data, log=None):
     cfg = _setup(name, data)
     os.environ["CHAT"] = os.path.join(data, cfg["file"]); os.environ["CHAT_ANSWERS"] = os.path.join(data, cfg["answers"])
     os.environ["CHAT_SPEAKS"] = "1" if cfg.get("speaks") else "0"
+    if cfg.get("reader_file"): os.environ["CHAT_READER"] = os.path.join(data, cfg["reader_file"])
     import hippo_events
     hippo_events.main()
 
