@@ -1,1 +1,32 @@
-[]
+[
+ {
+  "name": "o133_read",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 960000,
+  "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 INIT_PT=$GITHUB_WORKSPACE/runs/s130_random/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_s130_random_s0.pt SQUAD=1 SQUAD_NTEST=2000 STUDY=random REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome EV_TAG=o133_read_",
+  "batch": "133-2026-12-17",
+  "round": 1
+ },
+ {
+  "name": "o133_read_night",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 960000,
+  "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 INIT_PT=$GITHUB_WORKSPACE/runs/s130_random/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_s130_random_s0.pt SQUAD=1 SQUAD_NTEST=2000 STUDY=random REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome NIGHT=words EV_TAG=o133_read_night_",
+  "batch": "133-2026-12-17",
+  "round": 1
+ },
+ {
+  "name": "o133_conv",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
+  "seed": 0,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 WORLD=big QKINDS=more DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 INIT_PT=$GITHUB_WORKSPACE/runs/m130_conv_copy/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_m130_conv_copy_s0.pt COPY=1 EV_TAG=o133_conv_",
+  "batch": "133-2026-12-17",
+  "round": 1
+ }
+]
