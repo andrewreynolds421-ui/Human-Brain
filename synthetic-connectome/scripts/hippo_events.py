@@ -732,13 +732,14 @@ def main():
             M = RA.BigM(torch, os.environ["BIG_READER"]); print("reading network:", M.name, "width", M.H, flush=True)
         if os.environ.get("STORY_READER"): M.m.load_state_dict(torch.load(os.environ["STORY_READER"]), strict=False); print("reading network:", os.environ["STORY_READER"], flush=True)   # Stage 91
         if os.environ.get("BIG_VOCAB"): import grow_vocab as GV; GV.attach(M, os.environ["BIG_VOCAB"], strict=bool(os.environ.get("BIG_VOCAB_STRICT")))   # Stage 119 VOCAB_GROW: new words' rows (known text reads bit-identically)
-        M.m.eval()
+        M.m.eval(); READER_GRU = [None]
         if not os.environ.get("SLOW_READ") and hasattr(M.m, "cell") and hasattr(M.m, "null"):   # Stage 116: the same reading in one fused GRU call
             m_ = M.m; _orig = m_.forward                                                        # (no picture: attention always lands on the null slot,
             gru = torch.nn.GRU(m_.cell.input_size, m_.cell.hidden_size, batch_first=True)      #  so the step-by-step loop is a plain GRU)
             with torch.no_grad():
                 gru.weight_ih_l0.copy_(m_.cell.weight_ih); gru.weight_hh_l0.copy_(m_.cell.weight_hh); gru.bias_ih_l0.copy_(m_.cell.bias_ih); gru.bias_hh_l0.copy_(m_.cell.bias_hh)
             for p_ in gru.parameters(): p_.requires_grad_(False)
+            READER_GRU[0] = gru                                                                 # (Stage 132: refreshed after each night)
 
             def fused(x, objs, omask):
                 if bool(omask.any()) or m_.training: return _orig(x, objs, omask)
@@ -759,6 +760,26 @@ def main():
             import semantic_cortex as SC
             SV = SC.load(); scale = float(M.m.e.base.weight.norm(dim=1).mean()); zero = np.zeros(D_SEM, np.float32)     # meaning vectors at the size of the reader's own
             sem = lambda ws: torch.tensor(np.stack([SV.get(str(w), zero) for w in ws]) * scale) if len(ws) else torch.zeros(0, D_SEM)
+
+        VEC = {}
+
+        def reader_vec(its):
+            """Stage 132: what each story is about, as VEGA's own reader sees it - the mean word vector of its content
+            words (3+ letters, not a function word), for shelving pages by subject (scripts/study.py, STUDY_READ)"""
+            n = len(M.itos)
+            if VEC.get("n") != n:
+                import wiki_qa as WQ_
+                with torch.no_grad(): VEC["t"] = torch.cat([M.m.e(torch.arange(k, min(n, k + 8192))[None])[0] for k in range(0, n, 8192)]).numpy()
+                VEC["ok"] = np.array([len(w) >= 3 and w not in WQ_.STOP and w.isalpha() for w in M.itos]); VEC["n"] = n
+            out = np.zeros((len(its), VEC["t"].shape[1]), np.float32)
+            for i, it in enumerate(its):
+                ids = np.fromiter((M.stoi.get(w, 3) for sn in it["sents"] for w in sn), np.int64); ids = ids[VEC["ok"][ids]]
+                if len(ids): out[i] = VEC["t"][ids].mean(0)
+            return out
+
+        def vec_words():                                                                      # the reader's own content words and their vectors (shelf labels)
+            reader_vec([]); ok = np.nonzero(VEC["ok"][:M.V])[0]; return VEC["t"][ok], [M.itos[i] for i in ok]
+        reader_vec.words = vec_words
 
         def emb(c):                                                                           # an answer of several words: all of them, earlier words weigh more
             if c not in cache:
@@ -1071,7 +1092,7 @@ def main():
                 if g_ is None: return STUDY.review(n)                                         # review its own recent mistakes
                 out = []
                 for k in rng.choice(g_, n):
-                    tr = tasks[T[k]]["train"]; out.append(clutter(augment(tr[int(rng.integers(len(tr)))], T[k])))
+                    tr = tasks[T[k]]["train"]; out.append(clutter(augment(tr[STUDY.draw(int(k), len(tr)) if STUDY.K else int(rng.integers(len(tr)))], T[k])))   # (Stage 132: the chosen shelf)
                     if NOVEL: out[-1] = nov_train(out[-1])
                 return out
             if a.mix:                                                                         # interleaved: every question from its own task
@@ -1103,9 +1124,9 @@ def main():
         PASS = None; STUDY = None
         if os.environ.get("PASSAGES"):
             raw = json.load(gzip.open(os.environ["PASSAGES"], "rt")); PASS = {sp: {b: [passage_item(it) for it in raw[sp][b]] for b in raw[sp]} for sp in raw}
-        path = os.path.join(DATA, f"{tag}s{a.seed}.pt"); ck = path + ".ckpt"; start = 0; log = []; t0 = time.time(); last = time.time(); used = 0.0
+        path = os.path.join(DATA, f"{tag}s{a.seed}.pt"); ck = path + ".ckpt"; start = 0; log = []; t0 = time.time(); last = time.time(); used = 0.0; CK_NIGHT = None; NIGHT = None
         if os.path.exists(ck):
-            z = torch.load(ck, weights_only=False); net.load_state_dict(z["net"]); opt.load_state_dict(z["opt"]); start = z["step"]; log = z["log"]; rng.bit_generator.state = z["rng"]; used = z.get("used", 0.0)
+            z = torch.load(ck, weights_only=False); net.load_state_dict(z["net"]); opt.load_state_dict(z["opt"]); start = z["step"]; log = z["log"]; rng.bit_generator.state = z["rng"]; used = z.get("used", 0.0); CK_NIGHT = z.get("night")
             print("resumed at step", start, flush=True)
         if start == 0 and os.environ.get("INIT_PT") and not os.path.exists(path):
             sd0 = fix_keys(torch.load(os.environ["INIT_PT"])); own = net.state_dict(); bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape]
@@ -1143,25 +1164,43 @@ def main():
                 D_T, D_W = float(os.environ.get("DISTILL_T", 2)), float(os.environ.get("DISTILL_W", 1))
                 print("teacher:", os.environ["TEACHER"], "stories it teaches:", len(D_IDS), flush=True)
             STUDY = None
+
+            def judge_lg(lg_, its):                                                            # right or wrong, as the tests mark it
+                with torch.no_grad():
+                    if COPY: return np.array([p_ == tgt(i) for p_, i in zip(copy_pick(lg_, its)[0], its)])
+                    return lg_.argmax(1).numpy() == np.array([i["y"] for i in its])
+
+            def judge(its):
+                net.eval(); r_ = []
+                with torch.no_grad():
+                    for k0 in range(0, len(its), 32): ch = its[k0:k0 + 32]; lg_, _ = net(*batch(ch)); r_.append(judge_lg(lg_, ch))
+                net.train(); return np.concatenate(r_)
             if os.environ.get("STUDY"):                                                        # Stage 130: VEGA chooses its own lessons
                 import study as SD
+                STUDY = SD.Study(os.environ["STUDY"], T, tasks, judge, np.random.default_rng(1300 + a.seed), os.path.join(OUT, f"study_{tag}s{a.seed}.json"), a.seed,
+                                 vec=reader_vec)
+            if os.environ.get("NIGHT"):                                                        # Stage 132: nights - the day replayed into the reader
+                import night as NG_
 
-                def judge_lg(lg_, its):                                                        # right or wrong, as the tests mark it
-                    with torch.no_grad():
-                        if COPY: return np.array([p_ == tgt(i) for p_, i in zip(copy_pick(lg_, its)[0], its)])
-                        return lg_.argmax(1).numpy() == np.array([i["y"] for i in its])
-
-                def judge(its):
-                    net.eval(); r_ = []
-                    with torch.no_grad():
-                        for k0 in range(0, len(its), 32): ch = its[k0:k0 + 32]; lg_, _ = net(*batch(ch)); r_.append(judge_lg(lg_, ch))
-                    net.train(); return np.concatenate(r_)
-                STUDY = SD.Study(os.environ["STUDY"], T, tasks, judge, np.random.default_rng(1300 + a.seed), os.path.join(OUT, f"study_{tag}s{a.seed}.json"), a.seed)
+                def refresh_reader():                                                          # the copies of the reader that the memory networks use
+                    g_ = READER_GRU[0]; c_ = M.m.cell
+                    if g_ is not None:
+                        with torch.no_grad(): g_.weight_ih_l0.copy_(c_.weight_ih); g_.weight_hh_l0.copy_(c_.weight_hh); g_.bias_ih_l0.copy_(c_.bias_ih); g_.bias_hh_l0.copy_(c_.bias_hh)
+                    cache.clear(); life_read.clear()
+                if STUDY is not None: nq_ = [it for v in STUDY.quiz.values() for it in v]
+                else:
+                    nr_ = np.random.default_rng(1321); nq_ = []
+                    for t_ in T:
+                        src_ = tasks[t_].get("val") or tasks[t_]["test"]; nq_ += [src_[i] for i in nr_.choice(len(src_), min(len(src_), 12), replace=False)]
+                held_ = [it for t_ in T if WIKI_QA and t_ in WQ.KINDS for it in tasks[t_]["test"][:200]]
+                NIGHT = NG_.Night(M, os.environ["NIGHT"], nq_, judge, held_, refresh_reader, a.seed)
+                if CK_NIGHT: NIGHT.load(CK_NIGHT); print("night state resumed:", len(NIGHT.log["nights"]), "nights so far", flush=True)
             for step in range(start, QUESTIONS // BS):
                 if STUDY is not None: STUDY.decide(step, step / max(1, QUESTIONS // BS))
                 hay_now[0] = int(HAY_TRAIN * min(1.0, step / max(1, QUESTIONS // BS) / float(os.environ.get("HAY_RAMP", 0.5))))   # Stage 113: clutter grows over the first half
                 if time.time() - last > 600:
-                    torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), step=step, log=log, rng=rng.bit_generator.state, used=used + time.time() - t0), ck + ".tmp"); os.replace(ck + ".tmp", ck); last = time.time()
+                    torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), step=step, log=log, rng=rng.bit_generator.state, used=used + time.time() - t0,
+                                    **(dict(night=NIGHT.state()) if NIGHT is not None else {})), ck + ".tmp"); os.replace(ck + ".tmp", ck); last = time.time()
                 u = rng.random() if STUDY is None else 2.0                                        # (Stage 130: every lesson is the planner's)
                 if u < P_WORLD: items = world_batch(rng, BS) if not NOVEL else world_batch(rng, BS, NV[0] if rng.random() < NOVEL_SHARE else None)
                 elif PASS and u < P_WORLD + P_PASS:
@@ -1180,7 +1219,10 @@ def main():
                     net.n_think = torch.from_numpy(np.where(rng.random(len(items)) < 0.5, HOPS, rng.integers(2, HOPS, len(items)))); net.skip = net.n_think < HOPS
                 if TRIAL: net.n_loop = min(TRIAL, max([HOPS] + [len(i.get("supp") or []) + 2 for i in items]))   # Stage 111: room for the longest chain and a retry
                 lg, scs = net(*batch(items)); net.n_loop = None; skipped = net.skip; limit = net.n_think; net.skip = None; net.n_think = None; loss = torch.nn.functional.cross_entropy(lg, torch.tensor([i["y"] for i in items])) if not (COPY or NOVEL) else copy_loss(lg, items)
-                if STUDY is not None: STUDY.saw(items, judge_lg(lg.detach(), items))
+                if STUDY is not None or NIGHT is not None:
+                    rt_ = judge_lg(lg.detach(), items)
+                    if STUDY is not None: STUDY.saw(items, rt_)
+                    if NIGHT is not None: NIGHT.saw(items, rt_)
                 if TCOPY: loss = teach_copy(lg, items, loss)                                     # Stage 127: the subject, as the small brain answered it
                 if TFILE is not None:                                                            # Stage 112b: same, from the saved answers
                     dix = [j for j, it in enumerate(items) if id(it) in TFILE and (skipped is None or not bool(skipped[j]))]
@@ -1261,12 +1303,19 @@ def main():
                     ix = [i for i, it in enumerate(items) if it.get("ans") and all(w in MOVES for w in it["ans"])]
                     if ix: loss = loss + ((net.space["delta"][ix] - torch.tensor([np.sum([MOVES[w] for w in items[i]["ans"]], 0) for i in ix], dtype=torch.float32)) ** 2).sum(-1).mean()
                 opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step()
+                if NIGHT is not None and NIGHT.due(step + 1): NIGHT.sleep(step + 1)                # Stage 132: a night
                 if (step + 1) % 1000 == 0 or step + 1 == QUESTIONS // BS:
                     log.append(dict(questions=(step + 1) * BS, minutes=round((used + time.time() - t0) / 60, 1), loss=round(float(loss.detach()), 3))); print(log[-1], flush=True)
             torch.save(net.state_dict(), path)
+            if NIGHT is not None: NG_.save_reader(M, path[:-3] + "_reader.pt")                  # Stage 132: the reader as the nights left it
             if STUDY is not None: STUDY.finish()
             if os.path.exists(ck): os.remove(ck)
-        else: net.load_state_dict(fix_keys(torch.load(path)))
+        else:
+            net.load_state_dict(fix_keys(torch.load(path)))
+            if os.environ.get("NIGHT") and os.path.exists(path[:-3] + "_reader.pt"):          # Stage 132: test with the reader the nights made
+                import night as NG_; NG_.load_reader(M, path[:-3] + "_reader.pt"); cache.clear(); life_read.clear()
+                if READER_GRU[0] is not None:
+                    with torch.no_grad(): c_ = M.m.cell; g_ = READER_GRU[0]; g_.weight_ih_l0.copy_(c_.weight_ih); g_.weight_hh_l0.copy_(c_.weight_hh); g_.bias_ih_l0.copy_(c_.bias_ih); g_.bias_hh_l0.copy_(c_.bias_hh)
         if os.environ.get("EXPORT_MEM"):                                                       # Stage 114: write a life network out for RASPUTIN (numpy, no PyTorch)
             xd = os.environ["EXPORT_MEM"]; os.makedirs(xd, exist_ok=True)
             np.savez_compressed(os.path.join(xd, "memory.npz"), **{k: v.detach().numpy().astype(np.float32) for k, v in net.state_dict().items()})
@@ -1471,7 +1520,7 @@ def main():
                     print(f"\n{tasks[t]['name']} Q: {' '.join(it['q'])} | answer {it['ans']} | said {it['cands'][int(lg.argmax())]} | delta {[round(x, 2) for x in net.space['delta'][0].tolist()]}")
                     for sn, g, d in zip(it["sents"], net.space["gate"][0].tolist(), net.space["d"][0].tolist()): print(f"    gate {g:.2f} d ({d[0]:+.2f}, {d[1]:+.2f})  {' '.join(sn)}")
             raise SystemExit
-        out = dict(seed=a.seed, questions=QUESTIONS, training=log, tasks={}, step_hits={},
+        out = dict(seed=a.seed, questions=QUESTIONS, training=log, tasks={}, step_hits={}, **(dict(nights=NIGHT.log) if NIGHT is not None else {}),
                    config=dict(reader=os.path.basename(os.environ.get("BIG_READER", "") or os.environ.get("STORY_READER", "")) or "stage 73", sup=a.sup, roles=ROLES, sem=SEM, space=SPACE, space_sup=SPACE_SUP, entities=ENTITIES, reward=REWARD, hindsight=HINDSIGHT, passages=bool(PASS), one_answer_list=len(allc), hops=HOPS, tag=tag, n_params=sum(p.numel() for p in net.parameters()), **(dict(life_mix=LIFE_MIX, day_sup=DAY_SUP) if LIFE_MIX or DAY_SUP else {}), **(dict(day_recall=1) if DAY_RECALL else {}), **(dict(copy=int(COPY), novel=int(NOVEL)) if COPY or NOVEL else {}), **(dict(wiki_qa=1) if WIKI_QA else {}), **(dict(small=SMALL) if SMALL else {}), **(dict(wiki_topic=len(WQ.TOPIC)) if WIKI_QA and WQ.TOPIC else {})))
         for t in T:
             hops = []; acc = accuracy(tasks[t]["test"][:NT], hops); out["tasks"][tasks[t]["name"]] = round(acc, 4)

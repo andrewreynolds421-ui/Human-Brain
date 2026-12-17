@@ -27,11 +27,11 @@ NETS = {
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
         env=dict(LIFE="store", DIALOG="1", WORLD="big", QKINDS="more", DAY_SUP="1", HOPS="5", COPY="1")),
     "stories": dict(
-        title="Stories", run="b125_understanding", speaks=False,   # (its speech and know parts were never taught: it answers with a word)
+        title="Stories", run="b129_understanding", speaks=False,   # (its speech and know parts were never taught: it answers with a word)
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
         env=dict(HOPS="5", COPY="1", NOVEL="1")),
     "reading": dict(
-        title="Read a page", run="w130_wiki_read", speaks=False,
+        title="Read a page", run="s130_random", speaks=False,       # Stage 130: real questions 28 / 26%, fill-in 56 / 53%
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
         env=dict(HOPS="5", COPY="1", NOVEL="1", WIKI_QA="1", BIG_VOCAB="{data}/grown_vocab_s0.pt")),
 }

@@ -153,9 +153,9 @@ HELP = {
         "Is Mary in the kitchen?  How many objects is John carrying?  Made-up names work too (zorvax went to the office)."),
     "reading": (
         "The reading network. Look a topic up on Simple English Wikipedia (box on the right, or type: look up lighthouse), or paste "
-        "any page. Then ask about it: a question, or a sentence from the page with one word replaced by \"what\". It answers with one word "
-        "copied from the page and shows the sentence it used. This network was trained on the second kind (55% right on new pages); "
-        "real questions are being trained now. Long pages are read in parts and the answer it is surest of is kept."),
+        "any page. Then ask a question about it, or give a sentence from the page with one word replaced by \"what\". It answers with one "
+        "word copied from the page and shows the sentence it used. On questions people wrote about new Wikipedia paragraphs it gets about "
+        "28% right (a simple word-matching rule gets 20%); on fill-in-the-blank about 56%. Long pages are read in parts and the answer it is surest of is kept."),
 }
 MODES = [("conversation", "Conversation"), ("stories", "Stories"), ("reading", "Read a page")]
 SELFTEST = {
