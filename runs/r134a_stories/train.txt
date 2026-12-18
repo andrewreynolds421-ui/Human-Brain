@@ -1,0 +1,44 @@
+built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
+reading network: /home/runner/work/Human-Brain/Human-Brain/runs/r134_long_reader/long_reader_s0.pt
+made-up names, e.g. ['droolin', 'prinelle', 'pebroockwick', 'gebeko', 'koowornut', 'kleeg'] (training) ['daffnut', 'sewoolet', 'loopreeffet', 'plitainin', 'pooreepet', 'grepoobin'] (test)
+training with clutter up to 200 sentences; filler to draw from: 35383
+not carried over (size changed): []
+<All keys matched successfully>
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/b125_understanding/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_b125_s0.pt
+/home/claude/synthetic-connectome/scripts/hippo_events.py:1315: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:249.)
+  if ix: loss = loss + ((net.space["delta"][ix] - torch.tensor([np.sum([MOVES[w] for w in items[i]["ans"]], 0) for i in ix], dtype=torch.float32)) ** 2).sum(-1).mean()
+{'questions': 16000, 'minutes': 10.3, 'loss': 5.869}
+{'questions': 32000, 'minutes': 22.1, 'loss': 1.882}
+{'questions': 48000, 'minutes': 33.8, 'loss': 2.042}
+{'questions': 64000, 'minutes': 45.5, 'loss': 0.008}
+task weights [0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045] errors [0.0, 0.06, 0.14, 0.06, 0.02, 0.0, 0.09, 0.02, 0.0, 0.08, 0.02, 0.08, 0.03, 0.11, 0.0, 0.03, 0.09, 0.03, 0.17, 0.02, 0.0, 0.3]
+{'questions': 80000, 'minutes': 57.3, 'loss': 2.448}
+{'questions': 96000, 'minutes': 69.7, 'loss': 4.766}
+{'questions': 112000, 'minutes': 81.5, 'loss': 5.91}
+{'questions': 128000, 'minutes': 93.3, 'loss': 0.473}
+task weights [0.028, 0.046, 0.068, 0.046, 0.033, 0.028, 0.055, 0.033, 0.028, 0.05, 0.033, 0.05, 0.037, 0.059, 0.028, 0.037, 0.055, 0.037, 0.077, 0.033, 0.028, 0.112] errors [0.03, 0.08, 0.12, 0.06, 0.02, 0.0, 0.12, 0.05, 0.02, 0.06, 0.12, 0.05, 0.06, 0.11, 0.0, 0.03, 0.22, 0.09, 0.09, 0.02, 0.02, 0.17]
+{'questions': 144000, 'minutes': 105.4, 'loss': 3.703}
+{'questions': 160000, 'minutes': 116.5, 'loss': 1.298}
+{'questions': 176000, 'minutes': 128.2, 'loss': 3.566}
+{'questions': 192000, 'minutes': 139.9, 'loss': 0.856}
+task weights [0.036, 0.047, 0.059, 0.043, 0.032, 0.028, 0.059, 0.04, 0.032, 0.043, 0.059, 0.04, 0.043, 0.055, 0.028, 0.036, 0.083, 0.051, 0.051, 0.032, 0.032, 0.071] errors [0.0, 0.08, 0.11, 0.03, 0.0, 0.02, 0.12, 0.3, 0.0, 0.05, 0.03, 0.0, 0.03, 0.11, 0.0, 0.05, 0.25, 0.08, 0.11, 0.02, 0.0, 0.12]
+{'questions': 208000, 'minutes': 151.5, 'loss': 6.039}
+{'questions': 224000, 'minutes': 163.2, 'loss': 2.334}
+{'questions': 240000, 'minutes': 174.9, 'loss': 0.002}
+{'questions': 256000, 'minutes': 186.4, 'loss': 5.004}
+task weights [0.028, 0.048, 0.056, 0.036, 0.028, 0.032, 0.06, 0.104, 0.028, 0.04, 0.036, 0.028, 0.036, 0.056, 0.028, 0.04, 0.092, 0.048, 0.056, 0.032, 0.028, 0.06] errors [0.0, 0.05, 0.09, 0.08, 0.02, 0.0, 0.08, 0.0, 0.0, 0.05, 0.02, 0.0, 0.02, 0.08, 0.0, 0.02, 0.05, 0.08, 0.05, 0.02, 0.02, 0.19]
+{'questions': 272000, 'minutes': 197.9, 'loss': 0.018}
+{'questions': 288000, 'minutes': 209.8, 'loss': 0.581}
+{'questions': 304000, 'minutes': 221.2, 'loss': 1.761}
+{'questions': 320000, 'minutes': 232.5, 'loss': 3.003}
+task weights [0.03, 0.048, 0.066, 0.06, 0.036, 0.03, 0.06, 0.03, 0.03, 0.048, 0.036, 0.03, 0.036, 0.06, 0.03, 0.036, 0.048, 0.06, 0.048, 0.036, 0.036, 0.102] errors [0.0, 0.05, 0.09, 0.05, 0.0, 0.0, 0.09, 0.03, 0.0, 0.05, 0.0, 0.0, 0.03, 0.05, 0.0, 0.02, 0.05, 0.0, 0.05, 0.0, 0.02, 0.12]
+{'questions': 336000, 'minutes': 243.9, 'loss': 3.659}
+{'questions': 352000, 'minutes': 255.6, 'loss': 0.052}
+{'questions': 368000, 'minutes': 267.5, 'loss': 0.75}
+{'questions': 384000, 'minutes': 279.5, 'loss': 0.463}
+task weights [0.032, 0.052, 0.073, 0.052, 0.032, 0.032, 0.073, 0.045, 0.032, 0.052, 0.032, 0.032, 0.045, 0.052, 0.032, 0.039, 0.052, 0.032, 0.052, 0.032, 0.039, 0.087] errors [0.0, 0.05, 0.11, 0.03, 0.0, 0.0, 0.06, 0.03, 0.0, 0.05, 0.02, 0.0, 0.03, 0.05, 0.0, 0.02, 0.0, 0.0, 0.0, 0.02, 0.02, 0.11]
+{'questions': 400000, 'minutes': 291.1, 'loss': 0.688}
+{'questions': 416000, 'minutes': 302.3, 'loss': 2.277}
+{'questions': 432000, 'minutes': 314.1, 'loss': 3.802}
+{'questions': 448000, 'minutes': 326.1, 'loss': 6.83}
+task weights [0.033, 0.056, 0.086, 0.048, 0.033, 0.033, 0.063, 0.048, 0.033, 0.056, 0.04, 0.033, 0.048, 0.056, 0.033, 0.04, 0.033, 0.033, 0.033, 0.04, 0.04, 0.086] errors [0.0, 0.05, 0.06, 0.02, 0.0, 0.0, 0.06, 0.0, 0.0, 0.03, 0.03, 0.0, 0.03, 0.06, 0.0, 0.02, 0.02, 0.0, 0.0, 0.0, 0.02, 0.12]
