@@ -249,3 +249,70 @@ lessons move to longer chains only at 90 % on the check set, or at 50 % / 75 % o
   part would then be the question, not the answer.
 
 Cost: about 6 h on 4 CPU cores including the pilots, no GPU.
+
+---
+
+# Run 5: two ways to answer multi-link chains (17-18 Dec 2026)
+
+Andrew asked to try both next steps from run 4 and keep the better one. Both keep run 4's set-up (bounded rates,
+`--cue_aux 1`, `Q_RESET=1`, `--return_both`, `--cue_from cortex_then_recall`, `--mastery`, shared word code,
+hippocampus pretrained). Task: chain2 (4 chains ending in 4 places; overall chance 14 %).
+
+* **A, "not yet" read-out from the cortex** (`--answer_from staged`): the cortex read-out gets one extra class,
+  "not yet". At every thinking step it is trained to say "not yet" until the recall that holds the place has come
+  back, then the place from `STAGE_LAG`=2 steps later (ASSUMED). The last step is scored.
+* **B, answer from the hippocampus** (`--answer_from recall`): the cortex asks once (its cue is the item's
+  reinstated word code), each recall cues the next, and a read-out on the recalls gives the answer (any recall
+  step may carry it). The cortex's job is the question, not the answer.
+
+## Pilot (spare seed 100, H01 and matched rewire)
+
+| | 1 link | 2 links | 3 links |
+|---|---|---|---|
+| A, H01 / matched rewire | 15 / 15 % | 13 / 13 % | 14 / 14 % |
+| B, H01 / matched rewire | 100 / 100 % | 86 / 84 % | 70 / 73 % |
+
+A never left chance. B went to the full run.
+
+**Why A failed (check, seed 100):** the same A read-out on a GRU cortex (`CTX_GRU=64`) gets 1-link answers
+right (100 %) but stays at chance on 2 and 3 links (13 / 14 %; `pilot_s100/Agru.log`). So the wired rate cortex
+cannot even hold a recalled place steadily to the end of thinking, and even a GRU cortex does not learn to wait
+past the first, container recall with this target. A is set aside for now.
+
+## Full run, option B (8,000 batches, best check-set point, seeds 0 / 1 / 2 / 3)
+
+| Cortex | 1 link | 2 links | 3 links | mean 2 / 3 links |
+|---|---|---|---|---|
+| H01 | 100 / 100 / 100 / 55 % | 13 / 13 / 99 / 3 % | 14 / 14 / 96 / 4 % | 32 / 32 % |
+| Matched rewire | 100 / 100 / 100 / 100 % | 72 / 86 / 100 / 100 % | 46 / 50 / 99 / 100 % | **90 / 74 %** |
+| Shuffled | 100 / 76 / 100 / 100 % | 46 / 6 / 100 / 100 % | 35 / 6 / 100 / 100 % | 63 / 60 % |
+| Unconstrained | 98 / 100 / 100 / 100 % | 35 / 89 / 79 / 100 % | 27 / 80 / 59 / 100 % | 76 / 67 % |
+
+1. **Multi-link chains are solved for the first time with a trained cortex in the loop.** 6 of 16 networks reach
+   >= 96 % on 3-link questions, and every wiring solves them on at least one seed.
+2. **The wiring barely matters with this read-out, and H01 is the least reliable.** Once the hippocampus carries
+   the chain, the cortex only has to send one good cue. Shuffled and unconstrained cortices do that as well as
+   the H01-degree cortices. Matched rewire has the best mean, but 4 seeds cannot separate it from the
+   unconstrained net. The pre-registered prediction (H01 > controls) fails here.
+3. **H01's failure is the old instability.** On seeds 0 and 1 H01 learned 1-link answers fastest (loss 0.004 by
+   batch 500) and then stayed at chance on 2-3 links for the rest of training. On seed 3 it never settled even on
+   1 link (best check point 19 %, training loss back at 1.96 by the end). Seed 2 shows the same wiring can solve
+   all three depths (99 / 96 %). ASSUMED cause, not tested: H01's strong L5/L6 loops let cortex gradients swamp
+   the shared word code that the hippocampus also uses.
+4. Large seed-to-seed spread for every wiring: single runs of this set-up should not be trusted.
+
+## What it means for S1
+
+With B, VEGA can chain, but the result is a hippocampus result. It says nothing in favour of the measured wiring.
+The study's question (does H01 wiring help a trained network?) now has three answers: yes against a shuffled
+table for holding a pattern (runs 1-4), no against a degree-preserving rewire (every run), and no help at all
+once the hippocampus does the reasoning (run 5).
+
+## Next candidates
+
+* Stop the H01 instability from reaching the hippocampus: detach or clip the cortex's gradient into the shared
+  word code, or a separate lr for it, then rerun H01 seeds 0, 1, 3.
+* Use B in main VEGA (the hippocampus chains; the cortex asks), independent of the wiring question.
+* Revisit A only if the cortex should report the answer itself; even a GRU cortex failed it past 1 link.
+
+Cost: about 3.5 h on 4 CPU cores for the full run, plus about 1.5 h of pilots and checks. No GPU.
