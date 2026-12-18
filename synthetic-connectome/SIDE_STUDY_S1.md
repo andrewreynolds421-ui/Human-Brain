@@ -316,3 +316,71 @@ once the hippocampus does the reasoning (run 5).
 * Revisit A only if the cortex should report the answer itself; even a GRU cortex failed it past 1 link.
 
 Cost: about 3.5 h on 4 CPU cores for the full run, plus about 1.5 h of pilots and checks. No GPU.
+
+---
+
+# Run 6: fixing H01, then training longer (night of 17-18 Dec 2026)
+
+Andrew asked to try the next steps from run 5 and to "see how well we can train it" overnight. Set-up as run 5
+option B (answer from the hippocampus), plus two candidate fixes (both ASSUMED, in `scripts/wired_hippo.py`):
+
+* `SEP_CLIP=1`: clip the cortex's and the hippocampus's gradients separately (run 5 clipped them together).
+* `CUE_DETACH=1` (with `SEP_CLIP`): the answer loss stops at the cortex's cue. The cortex is trained only to
+  reinstate the item's stored word code (`--cue_aux 1`); the hippocampus and its read-out learn from the answer.
+
+Gradient logs (new) showed the cortex's gradients are tiny (about 1e-3) and the hippocampus's large (0.1-30),
+so the run-5 guess that cortex bursts starved the hippocampus was wrong. What helps is that, without the answer
+loss, the cortex no longer gets a moving target through the hippocampus.
+
+## Fix test (8,000 batches, the H01 seeds that failed in run 5, plus matched rewire seed 0)
+
+| | H01 s0 | H01 s1 | H01 s3 | rewire s0 |
+|---|---|---|---|---|
+| Run 5 (no fix), overall | 42 % | 42 % | 38 % | 73 % |
+| `SEP_CLIP` | 74 % | 43 % | 100 % | 70 % |
+| `CUE_DETACH` + `SEP_CLIP` | 89 % | 75 % | 77 % | 76 % |
+
+`CUE_DETACH` was picked automatically (higher mean) for the long run.
+
+## Long run (16,000 batches, twice run 5; best check-set point; seeds 0 / 1 / 2 / 3)
+
+| Cortex | 1 link | 2 links | 3 links | mean overall |
+|---|---|---|---|---|
+| H01 | 100 / 100 / 100 / 100 | 87 / 83 / 100 / 100 | 79 / 56 / 100 / 100 | 92 % |
+| Matched rewire | 100 / 100 / 100 / 100 | 82 / 50 / 100 / 66 | 65 / 40 / 100 / 47 | 79 % |
+| Shuffled | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 98 / 100 / 100 | 100 % |
+| Unconstrained | 100 / 100 / 100 / 100 | 96 / 100 / 100 / 100 | 93 / 100 / 100 / 100 | 99 % |
+
+(Run 5, 8,000 batches, no fix: H01 32 / 32 %, matched rewire 90 / 74 %, shuffled 63 / 60 %, unconstrained 76 / 67 %
+at 2 / 3 links.)
+
+1. **H01 is fixed.** Every H01 seed now chains (3 links: 56-100 %, was 4-14 % on three seeds), and 2 of 4 are
+   perfect. For the first time in this study H01 beats its matched rewire (92 vs 79 % overall), though 4 seeds
+   with this spread cannot call that difference real.
+2. **The cortices without H01's degree structure train best.** Shuffled (16/16 depth-seed cells >= 98 %) and
+   unconstrained (>= 93 %) reach their best by batch 2,500-4,000 on most seeds. H01 and matched rewire were still
+   improving at batch 12,000-15,500 on 4 of 8 seeds, so more training would probably lift them further.
+   Plain reading: when the cortex's only job is to turn a word into its stored code, the sparse H01-like degree
+   structure makes that slower to learn, not better. This is the opposite of run 4 (1-link answers from the
+   cortex), where only the H01-degree cortices succeeded.
+3. **Late collapses are not H01's alone.** Shuffled seed 1 and unconstrained seed 3 collapsed to chance late in
+   training after being perfect; best-checkpoint scoring hides this. The instability now looks like a property of
+   the hippocampus training (large gradients), not of the wiring.
+4. Silencing 10 % of cortex units costs little (all within 0-25 points of the intact score; logged in each JSON).
+
+## What it means for S1
+
+The pre-registered test (H01 beats a degree-preserving rewire by more than noise) still has not passed in any run.
+With the H01 fix, VEGA's wired cortex + hippocampus answers 1-3 link chains well, but a shuffled or unconstrained
+cortex does it as well or better. By the charter rule "promote only if it proves itself", S1 has not earned a main
+step. Main VEGA (`hippo_events.py`, Stage 89+) already answers by chained hippocampal recall with a GRU working
+memory, so option B needs no porting.
+
+## Next candidates (not started)
+
+* Train H01 and matched rewire longer (32,000 batches) to see if the gap to shuffled closes.
+* A task where the cortex must do more than look up a code (for example combine two cues), where run 4 showed
+  the H01 degree structure can matter.
+* Stop the late collapses: lower hippocampus lr after mastery, or early stopping on the check set.
+
+Cost: about 7 h on 4 CPU cores (one restart cost about 1 h). No GPU.
