@@ -366,7 +366,7 @@ at 2 / 3 links.)
 3. **Late collapses are not H01's alone.** Shuffled seed 1 and unconstrained seed 3 collapsed to chance late in
    training after being perfect; best-checkpoint scoring hides this. The instability now looks like a property of
    the hippocampus training (large gradients), not of the wiring.
-4. Silencing 10 % of cortex units costs little (all within 0-25 points of the intact score; logged in each JSON).
+4. Silencing 10 % of cortex units costs almost nothing (0 points on 14 of 16 nets, at most 2.7; in each JSON).
 
 ## What it means for S1
 
