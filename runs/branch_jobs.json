@@ -1,0 +1,12 @@
+[
+ {
+  "name": "r134w_conv",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
+  "seed": 0,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 WORLD=big QKINDS=more DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 COPY=1 INIT_PT=$GITHUB_WORKSPACE/runs/m129_conv_copy/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_m129_conv_copy_s0.pt EV_TAG=r134w_conv_ LONG_READER=$GITHUB_WORKSPACE/runs/r134w_long_reader/long_reader_s0.pt",
+  "batch": "134-2026-12-18",
+  "note": "reader v2 (r134w_long_reader: books + Simple Wikipedia), memory networks re-adapt; compare with r134a_/r134c_ (resume after the time limit)"
+ }
+]
