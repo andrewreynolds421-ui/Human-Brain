@@ -984,6 +984,10 @@ def main():
             miss = [k for k in own if k not in sd0]; bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape]
             if miss or bad: raise SystemExit(f"CHAT: this network does not match its settings (missing {miss[:5]}, size changed {bad[:5]})")
             net.load_state_dict(sd0, strict=False); net.eval()
+            if os.environ.get("CHAT_READER"):                                                  # a network trained with nights reads with the reader the nights made
+                import night as NG_; NG_.load_reader(M, os.environ["CHAT_READER"]); cache.clear(); life_read.clear()
+                if READER_GRU[0] is not None:
+                    with torch.no_grad(): c_ = M.m.cell; g_ = READER_GRU[0]; g_.weight_ih_l0.copy_(c_.weight_ih); g_.weight_hh_l0.copy_(c_.weight_hh); g_.bias_ih_l0.copy_(c_.bias_ih); g_.bias_hh_l0.copy_(c_.bias_hh)
             import vega_chat as VC
             VC.serve(dict(net=net, M=M, torch=torch, batch=batch, copy_pick=copy_pick if COPY else None, fill_of=fill_of if COPY else None, speak=SPEAK)); raise SystemExit
         NT = int(os.environ.get("EV_NTEST", 0)) or None                                        # smoke tests: fewer test items
@@ -1132,6 +1136,11 @@ def main():
             sd0 = fix_keys(torch.load(os.environ["INIT_PT"])); own = net.state_dict(); bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape]
             if SMALL and bad: sd0, bad = narrow_init(sd0, own, bad)                       # Stage 127: the small brain starts from the full one's leading units
             print("not carried over (size changed):", bad); print(net.load_state_dict({k: v for k, v in sd0.items() if k not in bad}, strict=False)); print("warm start from", os.environ["INIT_PT"], flush=True)
+            rd_ = os.environ["INIT_PT"][:-3] + "_reader.pt"                                        # a network trained with nights carries the reader they made
+            if os.path.exists(rd_) and getattr(M, "grown", None) is not None:
+                import night as NG_; NG_.load_reader(M, rd_); cache.clear(); life_read.clear()
+                if READER_GRU[0] is not None:
+                    with torch.no_grad(): c_ = M.m.cell; g_ = READER_GRU[0]; g_.weight_ih_l0.copy_(c_.weight_ih); g_.weight_hh_l0.copy_(c_.weight_hh); g_.bias_ih_l0.copy_(c_.bias_ih); g_.bias_hh_l0.copy_(c_.bias_hh)
         if not os.path.exists(path):
             TEACH = None; TFILE = None; TCOPY = None
             if os.environ.get("TEACH_FILE"):                                                   # Stage 112b: the teacher's saved answers (made with its own reader)
