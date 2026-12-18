@@ -161,6 +161,8 @@ class CortexHippo(nn.Module):
                     if k == 0:                                  # run 4: the cortex should reinstate the entorhinal
                         tgt = self.words(q_in[:, :self.D]).detach()   # pattern the item had when it was stored
                         self.aux_loss = (1 - F.cosine_similarity(cue, tgt, dim=-1)).mean()
+                        if os.environ.get("CUE_DETACH"):        # run 6: the answer loss does not reach the cortex;
+                            cue = cue.detach()                  # it learns only to reinstate the item's code
                 elif self.cue_from == "words_then_recall":      # reference: the item's word code, then recall
                     cue = self.words(q_in[:, :self.D]) if k == 0 else rec_raw
                 else:
@@ -262,7 +264,13 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
             loss = F.cross_entropy(logits, y) + cue_aux * model.aux_loss
         opt.zero_grad()
         loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        if os.environ.get("SEP_CLIP"):                    # run 6: clip cortex and hippocampus apart, so a cortex
+            gn_c = float(torch.nn.utils.clip_grad_norm_(list(model.ctx.parameters()), 1.0))   # gradient burst
+            gn_h = float(torch.nn.utils.clip_grad_norm_(hip, 1.0))                            # cannot starve the
+        else:                                                                                  # hippocampus (ASSUMED)
+            gn_c = float(torch.nn.utils.get_total_norm([p.grad for p in model.ctx.parameters() if p.grad is not None]))
+            gn_h = float(torch.nn.utils.get_total_norm([p.grad for p in hip if p.grad is not None]))
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         if step % eval_every == 0 or step == steps:
             model.eval()
@@ -280,7 +288,7 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
                 best_va, best_step = va, step
                 best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
             log(f"{condition}{'' if hippo else '-nohippo'} s{seed} step {step} stage {stage} loss {loss.item():.3f} "
-                f"val {va:.3f} ({time.time() - t1:.0f} s)")
+                f"val {va:.3f} grad ctx {gn_c:.2g} hip {gn_h:.2g} ({time.time() - t1:.0f} s)")
     train_s = time.time() - t1
     model.load_state_dict(best_state)
     model.eval()
@@ -304,7 +312,7 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
                wiring=wiring.stats(), trained_numbers=sum(p.numel() for p in model.parameters()),
                train_s=round(train_s, 1), build_s=round(t1 - t0, 1))
     os.makedirs(out_dir, exist_ok=True)
-    res.update(env={k: os.environ.get(k) for k in ("EC_ALL", "Q_STEPS", "CTX_NOISE", "CTX_GRU", "RATE_FN", "Q_RESET", "STAGE_LAG")}, store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain,
+    res.update(env={k: os.environ.get(k) for k in ("EC_ALL", "Q_STEPS", "CTX_NOISE", "CTX_GRU", "RATE_FN", "Q_RESET", "STAGE_LAG", "CUE_DETACH", "SEP_CLIP")}, store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain,
                return_both=return_both, answer_any=answer_any, cue_aux=cue_aux,
                mastery=mastery)
     path = os.path.join(out_dir, f"s1h_{condition}{'' if hippo else '_nohippo'}{tag}_s{seed}.json")
