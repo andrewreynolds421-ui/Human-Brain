@@ -384,3 +384,66 @@ memory, so option B needs no porting.
 * Stop the late collapses: lower hippocampus lr after mastery, or early stopping on the check set.
 
 Cost: about 7 h on 4 CPU cores (one restart cost about 1 h). No GPU.
+
+---
+
+# Run 6b and run 7: longer training, and a cortex task that needs the cortex (18 Dec 2026)
+
+Andrew asked to try both next steps from run 6. Both use the run-6 set-up (`CUE_DETACH=1 SEP_CLIP=1`, answer
+from the hippocampus).
+
+## Run 6b: 32,000 batches for the nets still improving at 16,000
+
+| Net | 16,000 batches | 32,000 batches |
+|---|---|---|
+| H01 seed 0 | 89 % | **100 %** (1-3 links all 100 %) |
+| H01 seed 1 | 80 % | **100 %** |
+| Matched rewire seed 0 | 83 % | **100 %** |
+| Matched rewire seed 1 | 63 % | 81 % (3 links 49 %) |
+| Matched rewire seed 3 | 71 % | 87 % (3 links 70 %) |
+
+Taking each net at its longest run, H01 is now 100 % on all 4 seeds, the same as shuffled (100 %) and
+unconstrained (99 %, all at 16,000). Matched rewire is 92 % (two seeds still short on 3 links). So H01 is no
+longer worse than the controls on this task given enough training, but it is not better than shuffled either.
+
+## Run 7: the cortex has to combine two words (`Q_CONJ=1`)
+
+The question no longer names the item. It gives two cue words a and b (6 of each, fixed random codes), and the item
+is number (a + b) mod 6. Neither word alone says which item is meant, so the cortex has to combine them before it
+can cue the hippocampus. This is the cortex's own computation; the 1-link score measures it directly (the
+hippocampus solves 1-link recall whenever the cue is right). 8,000 batches, 4 seeds, best check-set point.
+
+| Cortex | 1 link | 2 links | 3 links | mean overall |
+|---|---|---|---|---|
+| H01 | 100 / 100 / 100 / 100 | 13 / 66 / 13 / 98 | 14 / 38 / 14 / 97 | 63 % |
+| Matched rewire | 100 / 100 / 100 / 28 | 98 / 17 / 62 / 11 | 96 / 17 / 43 / 8 | 57 % |
+| Shuffled | 100 / 100 / 100 / 100 | 65 / 30 / 36 / 96 | 49 / 16 / 37 / 93 | 68 % |
+| Unconstrained | 30 / 38 / 30 / 45 | 25 / 20 / 23 / 19 | 22 / 17 / 24 / 10 | 25 % |
+| Unconstrained, wired lr 3e-3 (check) | 23 / 29 / 48 / - | 26 / 25 / 17 / - | 27 / 18 / 11 / - | 25 % |
+
+1. **Combining the two words: every sparse, signed cortex can; the unconstrained one cannot.** H01 and shuffled
+   solve it on 4 of 4 seeds, matched rewire on 3 of 4. The dense unsigned network never gets past 48 %, also at the
+   wired networks' learning rate, so its lower default rate is not the reason. This is the first task in S1 where
+   the cortex's structure decides whether the job can be done at all, but the deciding part is sparsity / Dale's
+   law, not H01's specific wiring: the shuffled table does it as well as H01.
+2. **H01 is the only wiring with no failure on the combining step** (4/4; rewire 3/4). One seed is not a
+   difference anyone should trust.
+3. **Chaining after combining is the weak point for everyone at 8,000 batches** (2-3 links mostly 13-66 %).
+   H01 seeds 0 and 2 show the same pattern as run 5: perfect 1-link, then exactly guessing level on longer chains.
+   Run 6b says more training fixes this, so 8,000 batches is too short for this harder task.
+
+## What it means for S1
+
+* The pre-registered test (H01 beats a degree-preserving rewire) still has not passed: H01 >= rewire in runs 6b
+  and 7, but within seed noise.
+* New and robust: a sparse, Dale's-law cortex can learn to combine cues that a dense unconstrained one of the same
+  size cannot (8 of 8 seeds at chance for the dense one). That is a property of brain-like wiring in general, not
+  of the H01 measurements.
+* Verdict unchanged: S1 stays a side study.
+
+## Next candidates (not started)
+
+* Run 7 at 32,000 batches, to see whether H01's clean combining step turns into better chaining than shuffled.
+* Find out why dense fails (too many weights for 8,000 batches, or no inhibition): a dense signed (Dale) control.
+
+Cost: about 9 h on 4 CPU cores. No GPU.

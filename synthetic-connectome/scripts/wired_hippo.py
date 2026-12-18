@@ -252,7 +252,7 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
                         cue_from=cue_from, answer_from=answer_from)
     model.return_both, model.answer_any = return_both, answer_any
     model.ctx.noise = float(os.environ.get("CTX_NOISE", model.ctx.noise))
-    lr = 1e-3 if condition == "free" else (lr or 3e-3)
+    lr = float(os.environ.get("FREE_LR", "1e-3")) if condition == "free" else (lr or 3e-3)   # run 7 check: FREE_LR
     if pretrain:                                            # as Stage 81: CA1 -> subiculum -> EC V learns to invert
         g = torch.Generator().manual_seed(seed)             # EC III -> CA1, so recalled content comes back readable
         log(f"pretrain {hw.pretrain_loop(torch, model.core, F.normalize(torch.randn(2000, E, generator=g), dim=-1), steps=1500, seed=seed)}")
@@ -327,7 +327,7 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
                wiring=wiring.stats(), trained_numbers=sum(p.numel() for p in model.parameters()),
                train_s=round(train_s, 1), build_s=round(t1 - t0, 1))
     os.makedirs(out_dir, exist_ok=True)
-    res.update(env={k: os.environ.get(k) for k in ("EC_ALL", "Q_STEPS", "CTX_NOISE", "CTX_GRU", "RATE_FN", "Q_RESET", "STAGE_LAG", "CUE_DETACH", "SEP_CLIP", "Q_CONJ")}, store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain,
+    res.update(env={k: os.environ.get(k) for k in ("EC_ALL", "Q_STEPS", "CTX_NOISE", "CTX_GRU", "RATE_FN", "Q_RESET", "STAGE_LAG", "CUE_DETACH", "SEP_CLIP", "Q_CONJ", "FREE_LR")}, store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain,
                return_both=return_both, answer_any=answer_any, cue_aux=cue_aux,
                mastery=mastery)
     path = os.path.join(out_dir, f"s1h_{condition}{'' if hippo else '_nohippo'}{tag}_s{seed}.json")
