@@ -96,6 +96,8 @@ class CortexHippo(nn.Module):
         q_in (B, n_in0). Returns logits (B, n_out)."""
         c = self.ctx
         S, B, n0 = story_in.shape
+        q_item = q_in[:, n0:] if q_in.shape[1] > n0 else q_in[:, :self.D]   # run 7: the asked item's own code
+        q_in = q_in[:, :n0]                                                  # (target only; never seen by the cortex)
         W = c.weight()
         alpha = torch.sigmoid(c.alpha_logit)[c.group]
         b = c.bias[c.group]
@@ -159,12 +161,12 @@ class CortexHippo(nn.Module):
                 elif self.cue_from == "cortex_then_recall":     # the cortex asks once; then each recall is the next cue
                     cue = self.cue(r[:, self.ec_units]) if k == 0 else rec_raw
                     if k == 0:                                  # run 4: the cortex should reinstate the entorhinal
-                        tgt = self.words(q_in[:, :self.D]).detach()   # pattern the item had when it was stored
+                        tgt = self.words(q_item).detach()   # pattern the item had when it was stored
                         self.aux_loss = (1 - F.cosine_similarity(cue, tgt, dim=-1)).mean()
                         if os.environ.get("CUE_DETACH"):        # run 6: the answer loss does not reach the cortex;
                             cue = cue.detach()                  # it learns only to reinstate the item's code
                 elif self.cue_from == "words_then_recall":      # reference: the item's word code, then recall
-                    cue = self.words(q_in[:, :self.D]) if k == 0 else rec_raw
+                    cue = self.words(q_item) if k == 0 else rec_raw
                 else:
                     cue = self.cue(r[:, self.ec_units])
                 rec, _ = self.core.recall(mem, cue)
@@ -197,6 +199,11 @@ def staged_loss(stage_logits, y, dep, n_out):
     return F.cross_entropy(stage_logits.reshape(T * B, -1), tgt.reshape(-1), ignore_index=-100)
 
 
+_rc = np.random.default_rng(777)                 # run 7 cue words: fixed random codes, 6 + 6 (ASSUMED sizes)
+CONJ_A = (_rc.standard_normal((6, 24)) / np.sqrt(24)).astype(np.float32)
+CONJ_B = (_rc.standard_normal((6, 24)) / np.sqrt(24)).astype(np.float32)
+
+
 def make_batch(chain, rng, B, depths):
     """chain2 stories as one row per sentence plus the question row."""
     stories = []
@@ -208,7 +215,8 @@ def make_batch(chain, rng, B, depths):
     D = chain.D
     n0 = 2 * D + 2
     st = np.zeros((S, B, n0), np.float32)
-    q_in = np.zeros((B, n0), np.float32)
+    conj = bool(os.environ.get("Q_CONJ"))
+    q_in = np.zeros((B, n0 + (D if conj else 0)), np.float32)
     y = np.zeros(B, np.int64)
     dep = np.zeros(B, np.int64)
     for b, (lines, q, a, d) in enumerate(stories):
@@ -217,7 +225,14 @@ def make_batch(chain, rng, B, depths):
             w = l.rstrip(".").split()
             st[off + i, b, :D] = chain.code[w[1]]
             st[off + i, b, D:2 * D] = chain.code[w[-1]]
-        q_in[b, :D] = chain.code[q.rstrip("?").split()[-1]]
+        item = q.rstrip("?").split()[-1]
+        if conj:                                   # run 7: the question names the item only through two cue words
+            i = chain.m.ITEM.index(item)           # (a, b) with (a + b) mod 6 = item, so neither word alone says
+            ca = int(rng.integers(len(chain.m.ITEM)))  # which item is meant: the cortex must combine them
+            q_in[b, :D], q_in[b, D:2 * D] = CONJ_A[ca], CONJ_B[(i - ca) % len(chain.m.ITEM)]
+            q_in[b, n0:] = chain.code[item]        # target for the cue only (cortex never sees it)
+        else:
+            q_in[b, :D] = chain.code[item]
         q_in[b, 2 * D] = 1
         y[b] = chain.places.index(a)
         dep[b] = d
@@ -312,7 +327,7 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
                wiring=wiring.stats(), trained_numbers=sum(p.numel() for p in model.parameters()),
                train_s=round(train_s, 1), build_s=round(t1 - t0, 1))
     os.makedirs(out_dir, exist_ok=True)
-    res.update(env={k: os.environ.get(k) for k in ("EC_ALL", "Q_STEPS", "CTX_NOISE", "CTX_GRU", "RATE_FN", "Q_RESET", "STAGE_LAG", "CUE_DETACH", "SEP_CLIP")}, store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain,
+    res.update(env={k: os.environ.get(k) for k in ("EC_ALL", "Q_STEPS", "CTX_NOISE", "CTX_GRU", "RATE_FN", "Q_RESET", "STAGE_LAG", "CUE_DETACH", "SEP_CLIP", "Q_CONJ")}, store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain,
                return_both=return_both, answer_any=answer_any, cue_aux=cue_aux,
                mastery=mastery)
     path = os.path.join(out_dir, f"s1h_{condition}{'' if hippo else '_nohippo'}{tag}_s{seed}.json")
