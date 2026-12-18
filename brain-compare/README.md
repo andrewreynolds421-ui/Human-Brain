@@ -90,3 +90,16 @@ book passages with context unchanged (4.515 -> 4.537); single book sentences sli
 | 50 words back | +0.003 (n.s.) | -0.004 (n.s.) |
 
 Reading Wikipedia makes no difference to how well the reader matches the brain listening to stories.
+
+### Memory networks re-adapted to each reader (Stage 134b/134w, 480k questions from the battery networks)
+
+Average of real-book passage questions (1 to 7+ sentences), and mean battery error (lower is better):
+
+| network | reader 0 (control) | reader v1 (books) | reader v2 (books + Wikipedia) |
+|---|---|---|---|
+| reading: passages / Wikipedia fill-in / SQuAD one | .395 / .596 / .313 | .427 / .564 / .321 | .417 / .564 / .329 |
+| stories: passages / mean error | .383 / 2.53 | .429 / 3.67 | .403 / 3.68 |
+| conversation: passages / mean error | .417 / 13.74 | .453 / 13.55 | .430 / 14.73 |
+
+Reader v1 is the better of the two: it helps passage questions in all three networks. v2 only adds about a point of
+SQuAD and is worse in conversation. Continuing a battery network at all (control) already costs some older scores.
