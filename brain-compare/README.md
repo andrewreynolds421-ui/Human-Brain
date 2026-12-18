@@ -76,3 +76,17 @@ Test with `LONG_PT=<reader .pt> CTX=20 SFX=_x python features.py long`.
 
 New reader at 20 words back: 0.362 / 0.265 (English1000 0.368 / 0.306). The penalty for context is gone, but the match
 is flat with context length, not yet rising as in the brain.
+
+## Stage 134w: reader v2, books plus Simple English Wikipedia (18 Dec 2026)
+
+`r134w_long_reader` continues `r134_long_reader` (`--init`) for 5.3 h on half book passages, half Simple English
+Wikipedia articles (8M words; wiki_qa's test pages held out). Held-out Wikipedia next-word loss 5.36 -> 4.41 nats/word;
+book passages with context unchanged (4.515 -> 4.537); single book sentences slightly worse (4.57 -> 4.65).
+
+| reader v2 minus reader v1 | UTS03 | UTS02 |
+|---|---|---|
+| 1 word back | -0.009 (n.s.) | +0.001 (n.s.) |
+| 20 words back | -0.000 (n.s.) | -0.006 (n.s.) |
+| 50 words back | +0.003 (n.s.) | -0.004 (n.s.) |
+
+Reading Wikipedia makes no difference to how well the reader matches the brain listening to stories.

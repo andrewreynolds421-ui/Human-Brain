@@ -28,7 +28,9 @@ pairs = [("awake_h", "random_h"), ("awake_h", "awake_emb"), ("awake_emb", "rando
          ("awake_h", "eng1000"), ("eng1000+awake_h", "eng1000"), ("wordrate+phonerate+awake_h", "wordrate+phonerate"), ("awake_surprisal", "wordrate+phonerate"),
          ("long_h_long_reader_ctx1", "awake_h_ctx1"), ("long_h_long_reader_ctx20", "awake_h"), ("long_h_long_reader_ctx50", "awake_h_ctx50"),
          ("long_h_stream_ctx20", "awake_h"), ("long_h_stream_ctx50", "awake_h_ctx50"), ("long_h_long_reader_ctx50", "long_h_long_reader_ctx1"),
-         ("eng1000", "long_h_long_reader_ctx20")]
+         ("eng1000", "long_h_long_reader_ctx20"),
+         ("long_h_wiki_ctx1", "long_h_long_reader_ctx1"), ("long_h_wiki_ctx20", "long_h_long_reader_ctx20"), ("long_h_wiki_ctx50", "long_h_long_reader_ctx50"),
+         ("long_h_wiki_ctx20", "awake_h"), ("long_h_wiki_ctx50", "long_h_wiki_ctx1"), ("eng1000", "long_h_wiki_ctx20")]
 diffs = {}
 for a, b in pairs:
     if a in out and b in out:
