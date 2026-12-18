@@ -72,6 +72,12 @@ class Trainer:
             s.g.weight_ih_l0.copy_(m.cell.weight_ih); s.g.weight_hh_l0.copy_(m.cell.weight_hh)
             s.g.bias_ih_l0.copy_(m.cell.bias_ih); s.g.bias_hh_l0.copy_(m.cell.bias_hh)
         s.o = m.o
+        if a.init:                                                                       # continue from an earlier Stage 134 reader
+            z = {k: v for k, v in torch.load(a.init).items() if k.startswith(("cell.", "o."))}
+            with torch.no_grad():
+                s.g.weight_ih_l0.copy_(z["cell.weight_ih"]); s.g.weight_hh_l0.copy_(z["cell.weight_hh"]); s.g.bias_ih_l0.copy_(z["cell.bias_ih"]); s.g.bias_hh_l0.copy_(z["cell.bias_hh"])
+                m.cell.load_state_dict({k[5:]: v for k, v in z.items() if k.startswith("cell.")})
+            s.o.load_state_dict({k[2:]: v for k, v in z.items() if k.startswith("o.")}); print("init from", a.init, flush=True)
         for p in m.parameters(): p.requires_grad_(False)
         s.params = list(s.g.parameters()) + list(s.o.parameters())
         for p in s.params: p.requires_grad_(True)
@@ -86,15 +92,29 @@ class Trainer:
             if len(b) > 50: books.append(b)
         idx = np.random.default_rng(0).permutation(len(books)); nh = max(3, len(books) // 25)      # ~4 % of books held out (fixed)
         held = [books[i] for i in idx[:nh]]; train = [books[i] for i in idx[nh:]]
-        allw = [w for b in books for x in b for w in x]; GV.register(s.M, allw)
-        s.train_sents = [x for b in train for x in b]
+        s.wiki_books, s.held_wiki = [], []
+        if s.a.wiki_words:                                                               # Simple English Wikipedia: never its test pages
+            import zlib
+            GV.URL = E("WIKI_URL", GV.URL); path = GV.download(E("WIKI_DUMP", "/tmp/simplewiki.xml.bz2")); n_w = 0; tp = int(E("WIKI_TEST_PCT", 5))
+            for n, text in enumerate(GV.wiki_articles(path)):
+                doc = [[sys.intern(w) for w in t] for t, _ in GV.split_sents(text, True) if 3 <= len(t) <= 40]
+                if len(doc) < 3: continue
+                if zlib.crc32(f"wiki{n}".encode()) % 100 < tp:                             # wiki_qa's own test split
+                    if len(s.held_wiki) < 400: s.held_wiki.append(doc)
+                    continue
+                s.wiki_books.append(doc); n_w += sum(map(len, doc))
+                if n_w >= s.a.wiki_words and len(s.held_wiki) >= 100: break
+        allw = [w for b in books + s.wiki_books + s.held_wiki for x in b for w in x]; GV.register(s.M, allw)
+        s.train_sents = [x for b in train for x in b]; s.wiki_sents = [x for b in s.wiki_books for x in b]
         s.train_books = train
         hr = np.random.default_rng(7)
         s.held_pass = [p for b in held for p in windows(b, 120, 250, hr)]
         s.held_pass = [s.held_pass[i] for i in hr.permutation(len(s.held_pass))[:s.a.n_held]]
         hs = [x for b in held for x in b if len(x) <= 25]; s.held_sents = [hs[i] for i in hr.permutation(len(hs))[:2000]]
+        s.held_wpass = [p for b in s.held_wiki for p in windows(b, 120, 250, hr)][:s.a.n_held]
         s.log["data"] = dict(books=len(books), held_books=nh, train_sentences=len(s.train_sents), train_words=sum(map(len, s.train_sents)),
-                             held_passages=len(s.held_pass), held_sentences=len(s.held_sents), secs=round(time.time() - t0))
+                             held_passages=len(s.held_pass), held_sentences=len(s.held_sents),
+                             wiki_docs=len(s.wiki_books), wiki_words=sum(len(x) for b in s.wiki_books for x in b), held_wiki_passages=len(s.held_wpass), secs=round(time.time() - t0))
         print("data:", s.log["data"], flush=True)
 
     def enc(s, words): return [1] + [s.M.stoi[w] for w in words] + [2]
@@ -119,12 +139,14 @@ class Trainer:
         return out.loss, int(k.sum()), out.output
 
     def train_batch(s):
+        wiki = bool(s.wiki_books) and s.rng.random() < s.a.wiki_share                    # this step reads Wikipedia, else the books
         if s.rng.random() < s.a.mix_single:
-            seqs = [s.enc(s.train_sents[i]) for i in s.rng.integers(0, len(s.train_sents), s.a.bs_single)]
+            pool = s.wiki_sents if wiki else s.train_sents
+            seqs = [s.enc(pool[i]) for i in s.rng.integers(0, len(pool), s.a.bs_single)]
         else:
-            seqs = []
+            seqs = []; docs = s.wiki_books if wiki else s.train_books
             for _ in range(s.a.bs_pass):
-                b = s.train_books[s.rng.integers(len(s.train_books))]; target = s.rng.integers(s.a.pass_min, s.a.pass_max + 1)
+                b = docs[s.rng.integers(len(docs))]; target = s.rng.integers(s.a.pass_min, s.a.pass_max + 1)
                 i = s.rng.integers(0, max(1, len(b) - 2)); ids, n = [], 0
                 while i < len(b) and n + len(b[i]) <= target: ids += s.enc(b[i]); n += len(b[i]); i += 1
                 if not ids: ids = s.enc(b[i - 1] if i else b[0])
@@ -144,9 +166,11 @@ class Trainer:
             l, c, _ = s.loss_on([s.enc(x) for x in s.held_sents[k:k + 256]]); tot += float(l) * c; n += c
         res["sentences"] = tot / n
         # passages: score sentences 2+ with 0, 1, 2, 4 or all earlier sentences in view
-        for ctx in (0, 1, 2, 4, 99):
+        for pre_, P in (("", s.held_pass), ("wiki_", s.held_wpass)):
+          if not P: continue
+          for ctx in (0, 1, 2, 4, 99):
             tot, n, seqs, masks = 0.0, 0, [], []
-            for p in s.held_pass:
+            for p in P:
                 for j in range(1, len(p)):
                     pre = []
                     for x in p[max(0, j - ctx):j]: pre += s.enc(x)
@@ -157,8 +181,8 @@ class Trainer:
             for k in range(0, len(order), 128):
                 g = order[k:k + 128]
                 l, c, _ = s.loss_on([seqs[i] for i in g], [masks[i] for i in g]); tot += float(l) * c; n += c
-            res[f"ctx{ctx}"] = tot / n
-        res["context_gain"] = res["ctx0"] - res["ctx99"]
+            res[f"{pre_}ctx{ctx}"] = tot / n
+          res[f"{pre_}context_gain"] = res[f"{pre_}ctx0"] - res[f"{pre_}ctx99"]
         return res
 
     # ---------------------------------------------------------------------------------------------------------------- save
@@ -191,6 +215,9 @@ def main():
     ap.add_argument("--check_every", type=int, default=int(E("CHECK_EVERY", 2000))); ap.add_argument("--n_held", type=int, default=int(E("N_HELD", 300)))
     ap.add_argument("--max_books", type=int, default=0); ap.add_argument("--threads", type=int, default=int(E("THREADS", 4)))
     ap.add_argument("--big_vocab", default=E("BIG_VOCAB", ""))
+    ap.add_argument("--init", default=E("INIT_READER", ""))                     # an earlier long_reader .pt to continue from
+    ap.add_argument("--wiki_words", type=int, default=int(E("WIKI_WORDS", 0)))  # > 0: also read Simple English Wikipedia (this many words)
+    ap.add_argument("--wiki_share", type=float, default=float(E("WIKI_SHARE", 0.5)))
     ap.add_argument("--no_marks", type=int, default=int(E("NO_MARKS", 0)))   # 1: passages without sentence ends (speech has no full stops)
     a = ap.parse_args(); torch.set_num_threads(a.threads)
     T = Trainer(a); T.load(); T.resume(); t0 = time.time()

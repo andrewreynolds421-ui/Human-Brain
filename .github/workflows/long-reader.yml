@@ -35,7 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 models/release.py fetch v119_grow_vocab_s0 ${{ matrix.job.name }}
+          python3 models/release.py fetch v119_grow_vocab_s0 r134_long_reader ${{ matrix.job.name }}
           mkdir -p /tmp/out/${{ matrix.job.name }}; cp runs/${{ matrix.job.name }}/*.ckpt /tmp/out/${{ matrix.job.name }}/ 2>/dev/null || true
       - name: unpack the VEGA bundle (books, reader 0) at /home/claude
         run: |
