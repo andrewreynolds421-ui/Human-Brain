@@ -423,7 +423,7 @@ class App:
     # -- self-test (the build runs it under a virtual screen and keeps the screenshots) ---------------------------------
     def start_test(self, out):
         self.test = dict(out=out, plan=[(m, list(SELFTEST[m])) for m, _ in MODES], wait=0)
-        os.makedirs(out, exist_ok=True); self.store.d.update(conversation=[], stories=[], page=SELFTEST_PAGE, day_shift=0)
+        os.makedirs(out, exist_ok=True); self.store.d.update(conversation=[], stories=[], page=SELFTEST_PAGE, day_shift=0); self.store.seed()   # as a new user's app: its first memory is its name
 
     def test_step(self):
         t = self.test
