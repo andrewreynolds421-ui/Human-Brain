@@ -24,6 +24,10 @@ Wiring conditions (all share units, population labels, input units and read-out 
                synapse it replaced, so it trains exactly h01's 221 pathway strengths (added in run 2)
   shuffle      the 12 x 12 probability table permuted entry by entry, then a new mask drawn (density, signs kept)
   free         every weight trained, no mask, no signs (the ordinary machine-learning baseline)
+  dense_dale   (run 8) every weight trained, no mask, but each unit's outgoing weights keep its Dale sign (E +, F/N -):
+               free + excitation/inhibition
+  dense_pathway (run 8) no mask (all pairs connected), Dale signs, Allen starting strengths, and only h01's
+               per-pathway scales trained, like the wired conditions: h01 minus sparsity
 
 ASSUMED (not in the data), labelled here as METHODS rule 5 asks:
   * between-area projections: feedforward 46d L2/3E + L5E -> 9/46d L4E + L2/3E; feedback 9/46d L5E + L6E ->
@@ -51,7 +55,8 @@ MIN_POP = 4           # ASSUMED
 GAIN = float(os.environ.get("WIRED_GAIN", "1.0"))   # CALIBRATED on the spare pilot seed: Allen amplitudes are
                       # rescaled so the mean excitatory amplitude is GAIN (ratios between pathways kept as measured);
                       # with the raw mV values a signal fades ~10x per hop and nothing reaches the read-out
-CONDITIONS = ("h01", "rewire", "rewire_matched", "shuffle", "free")
+CONDITIONS = ("h01", "rewire", "rewire_matched", "shuffle", "free", "dense_dale", "dense_pathway")
+PER_WEIGHT = ("free", "dense_dale")     # conditions that train every weight
 FF_SRC, FF_TGT = ("L23E", "L5E"), ("L4E", "L23E")      # ASSUMED (laminar pattern of feedforward projections)
 FB_SRC, FB_TGT = ("L5E", "L6E"), ("L23E", "L5E")       # ASSUMED (feedback)
 
@@ -132,12 +137,14 @@ class Wiring:
             cols = (self.area_of == sa) & np.isin(self.pop_of, [idx[s] for s in srcs])
             prob[np.ix_(rows, cols)] = self.inter_p[key]
         np.fill_diagonal(prob, 0.0)
+        if condition in ("dense_dale", "dense_pathway"):        # run 8: every pair connected (strength scaled to N)
+            prob = np.ones((N, N)) - np.eye(N)
         mask = rng.random((N, N)) < prob
         self.rewire_fraction = 0.0
         slots = None
         if condition in ("rewire", "rewire_matched"):
             mask, self.rewire_fraction, slots = _degree_preserving_rewire(mask, (self.sign > 0).astype(int), rng)
-        if condition == "free":
+        if condition in PER_WEIGHT:
             mask = np.ones((N, N), bool)
             np.fill_diagonal(mask, False)
         self.mask = mask
@@ -177,7 +184,8 @@ class WiredRNN(nn.Module):
     def __init__(self, wiring, n_in, n_out, in_pop="L4E", out_pop="L5E", noise=0.05):
         super().__init__()
         w = wiring
-        self.free = w.condition == "free"
+        self.free = w.condition in PER_WEIGHT
+        self.dale = w.condition == "dense_dale"
         self.N, self.noise = w.N, noise
         self.register_buffer("mask", torch.tensor(w.mask, dtype=torch.float32))
         self.register_buffer("signed_base", torch.tensor(w.base * w.sign[None, :], dtype=torch.float32))
@@ -186,6 +194,12 @@ class WiredRNN(nn.Module):
         G = w.n_groups
         if self.free:
             init = torch.randn(w.N, w.N) * (1.0 / math.sqrt(w.N))
+            if self.dale:                                    # run 8: magnitudes trained, signs fixed by source unit;
+                sign = torch.tensor(w.sign, dtype=torch.float32)  # inhibitory columns scaled up so E and I start
+                n_e, n_i = float((sign > 0).sum()), float((sign < 0).sum())   # balanced (ASSUMED)
+                self.register_buffer("dale_sign", sign * torch.where(sign > 0, 1.0, n_e / n_i))
+                mag = init.abs().clamp_min(1e-4)
+                init = torch.log(torch.expm1(mag))           # softplus^-1, so softplus(W_free) starts at |init|
             self.W_free = nn.Parameter(init * self.mask)
         else:
             self.g = nn.Parameter(torch.zeros(G, G))
@@ -206,6 +220,8 @@ class WiredRNN(nn.Module):
 
     def weight(self):
         if self.free:
+            if self.dale:
+                return self.mask * F.softplus(self.W_free) * self.dale_sign[None, :]
             return self.W_free * self.mask
         gg = self.g.reshape(-1)[self.label]
         return self.mask * self.signed_base * torch.exp(gg)

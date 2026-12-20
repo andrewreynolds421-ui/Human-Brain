@@ -36,7 +36,7 @@ import torch.nn.functional as F
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
-from synth.wired_rnn import CONDITIONS, Wiring, WiredRNN, column_data  # noqa: E402
+from synth.wired_rnn import CONDITIONS, PER_WEIGHT, Wiring, WiredRNN, column_data  # noqa: E402
 import wired_study as ws  # noqa: E402
 import hippo_wired as hw  # noqa: E402
 
@@ -252,7 +252,7 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
                         cue_from=cue_from, answer_from=answer_from)
     model.return_both, model.answer_any = return_both, answer_any
     model.ctx.noise = float(os.environ.get("CTX_NOISE", model.ctx.noise))
-    lr = float(os.environ.get("FREE_LR", "1e-3")) if condition == "free" else (lr or 3e-3)   # run 7 check: FREE_LR
+    lr = float(os.environ.get("FREE_LR", "1e-3")) if condition in PER_WEIGHT else (lr or 3e-3)   # run 7 check: FREE_LR
     if pretrain:                                            # as Stage 81: CA1 -> subiculum -> EC V learns to invert
         g = torch.Generator().manual_seed(seed)             # EC III -> CA1, so recalled content comes back readable
         log(f"pretrain {hw.pretrain_loop(torch, model.core, F.normalize(torch.randn(2000, E, generator=g), dim=-1), steps=1500, seed=seed)}")
@@ -263,6 +263,7 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
     val = [make_batch(chain, rng_val, 256, depths or (0, 1, 2)) for _ in range(2)]
     curve, best_va, best_state, best_step = [], -1.0, None, None
     m_stage = 0
+    stage2_from, stopped_at = None, None
     t1 = time.time()
     for step in range(1, steps + 1):
         model.train()
@@ -304,6 +305,13 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
                 best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
             log(f"{condition}{'' if hippo else '-nohippo'} s{seed} step {step} stage {stage} loss {loss.item():.3f} "
                 f"val {va:.3f} grad ctx {gn_c:.2g} hip {gn_h:.2g} ({time.time() - t1:.0f} s)")
+            if stage == 2 and stage2_from is None:
+                stage2_from = step
+            patience = int(os.environ.get("EARLY_STOP", "0"))  # run 8: stop once every depth is being trained and
+            if patience and stage == 2 and (best_va >= 0.995 or step - max(best_step, stage2_from) >= patience * eval_every):
+                stopped_at = step                                # the check set is perfect or has not improved for
+                log(f"early stop at step {step} (best {best_va:.3f} at {best_step})")   # `patience` checks
+                break
     train_s = time.time() - t1
     model.load_state_dict(best_state)
     model.eval()
@@ -327,7 +335,7 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
                wiring=wiring.stats(), trained_numbers=sum(p.numel() for p in model.parameters()),
                train_s=round(train_s, 1), build_s=round(t1 - t0, 1))
     os.makedirs(out_dir, exist_ok=True)
-    res.update(env={k: os.environ.get(k) for k in ("EC_ALL", "Q_STEPS", "CTX_NOISE", "CTX_GRU", "RATE_FN", "Q_RESET", "STAGE_LAG", "CUE_DETACH", "SEP_CLIP", "Q_CONJ", "FREE_LR")}, store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain,
+    res.update(env={k: os.environ.get(k) for k in ("EC_ALL", "Q_STEPS", "CTX_NOISE", "CTX_GRU", "RATE_FN", "Q_RESET", "STAGE_LAG", "CUE_DETACH", "SEP_CLIP", "Q_CONJ", "FREE_LR", "EARLY_STOP")}, stopped_at=stopped_at, store_from=store_from, cue_from=cue_from, answer_from=answer_from, pretrain=pretrain,
                return_both=return_both, answer_any=answer_any, cue_aux=cue_aux,
                mastery=mastery)
     path = os.path.join(out_dir, f"s1h_{condition}{'' if hippo else '_nohippo'}{tag}_s{seed}.json")
