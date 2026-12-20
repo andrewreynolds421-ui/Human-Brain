@@ -7,7 +7,12 @@ Data (public, s3://bossdb-open-data/iarpa_microns/minnie/minnie65/):
     postsynaptic root are column neurons, summed per ordered pair (count and total cleft size).
   Prepared by scripts/microns/prepare.py into data/microns_column.npz.
 
-Conditions (all 1,347 units, same populations, input units = L4 E cells, read-out units = L5 E cells):
+Newest data (used by default): the v1412 proofread static release, gs://mat_dbs/public/minnie65_phase3_v1/v1412/
+(allen_v1_column_types_slanted_ref = fine types of the column; connections_with_nuclei = neuron-to-neuron synapse
+counts and summed sizes), packed by scripts/microns/prepare.py pack1412 into data/microns_column_v1412.npz.
+Inhibitory types: basket cells -> Allen "F" populations, Martinotti / bipolar / neurogliaform -> "N" (ASSUMED).
+
+Conditions (all units, same populations, input units = L4 E cells, read-out units = L5 E cells):
   microns         the measured partners; each connection's starting strength = Allen pathway amplitude x its
                   measured total cleft size / the mean (synapse size as the strength proxy: ASSUMED)
   microns_rewire  degree-preserving rewire of the measured mask (each neuron keeps its in- and out-degree and its
@@ -27,7 +32,7 @@ import numpy as np
 from .wired_rnn import DT_MS, GAIN, column_data, _degree_preserving_rewire
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "..", "data", "microns_column.npz")
+DATA = os.path.join(HERE, "..", "data", "microns_column_v1412.npz")   # proofread; v117 file kept for reference
 LAYER_EDGES = (580.0, 720.0, 880.0)       # ASSUMED, um
 CONDITIONS = ("microns", "microns_rewire", "microns_table")
 
@@ -40,10 +45,14 @@ class MicronsWiring:
         d = data or column_data()
         rng = np.random.default_rng(seed)
         N = self.N = len(y)
-        layer = np.searchsorted(LAYER_EDGES, y)                  # 0..3 = L2/3, L4, L5, L6
         pops = list(d["pops"])                                   # L23E L23F L23N L4E ... (12)
         lname = ("L23", "L4", "L5", "L6")
-        self.pop_of = np.array([pops.index(lname[l] + ("E" if e else "F")) for l, e in zip(layer, exc)])
+        if "pop" in z:                                           # v1412 file: populations from the fine cell types
+            self.pop_of = np.array([pops.index(str(p)) for p in z["pop"]])
+            layer = np.array([lname.index(str(p)[:-1]) for p in z["pop"]])
+        else:                                                    # v117 file: layer from depth, all I cells "F"
+            layer = np.searchsorted(LAYER_EDGES, y)              # 0..3 = L2/3, L4, L5, L6
+            self.pop_of = np.array([pops.index(lname[l] + ("E" if e else "F")) for l, e in zip(layer, exc)])
         self.pops, self.condition, self.seed = pops, condition, seed
         self.area_of = np.zeros(N, int)
         self.group = self.pop_of.copy()                         # one area: group = population
