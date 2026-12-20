@@ -103,3 +103,17 @@ Average of real-book passage questions (1 to 7+ sentences), and mean battery err
 
 Reader v1 is the better of the two: it helps passage questions in all three networks. v2 only adds about a point of
 SQuAD and is worse in conversation. Continuing a battery network at all (control) already costs some older scores.
+
+### Closing the gap to the previous VEGA (20 Dec 2026)
+
+A gentle continuation (LR0 5e-5, 240k questions, `r134g_*`) was worse on everything: the cost is under-adaptation to the
+new reader, not forgetting. Training the new-reader networks longer (`r134L_*`, another 480k questions) halves the gap:
+
+| mean battery error (lower is better) | previous VEGA | new reader, 480k | new reader, 960k |
+|---|---|---|---|
+| reading | 9.93 | 11.18 | 10.68 |
+| stories | 2.78 | 3.67 | 3.03 |
+| conversation | 12.98 | 13.55 | 13.56 |
+
+At 960k: book-passage questions .429 / .423 / .447 (previous .406 / .386 / .433), SQuAD .317 (previous .294), Wikipedia
+fill-in .592 (previous .677). A third round (`r134M_*`) is running.
