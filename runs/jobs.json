@@ -1,72 +1,22 @@
 [
  {
-  "name": "n132b_words_s0",
+  "name": "c133_before",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
   "seed": 0,
-  "questions": 320000,
-  "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 INIT_PT=$GITHUB_WORKSPACE/runs/w130_wiki_read/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_w130_s0.pt SQUAD=1 SQUAD_NTEST=2000 REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome EV_TAG=n132b_words_s0_ STUDY_BLOCK=128 STUDY=cortex STUDY_READ=6 NIGHT=words",
-  "batch": "132b-2026-12-17",
+  "questions": 0,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 WORLD=big QKINDS=more DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 INIT_PT=$GITHUB_WORKSPACE/runs/m129_conv_copy/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_m129_conv_copy_s0.pt COPY=1 EV_TAG=c133b_ SELF=1",
+  "batch": "133-2026-12-19",
   "round": 1
  },
  {
-  "name": "n132b_words_s1",
+  "name": "c133_self",
   "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
   "seed": 0,
   "questions": 320000,
-  "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 INIT_PT=$GITHUB_WORKSPACE/runs/w130_wiki_read/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_w130_s0.pt SQUAD=1 SQUAD_NTEST=2000 REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome EV_TAG=n132b_words_s1_ STUDY_BLOCK=128 STUDY=cortex STUDY_READ=6 NIGHT=words STUDY_SEED=1",
-  "batch": "132b-2026-12-17",
-  "round": 1
- },
- {
-  "name": "n132b_words_s2",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 320000,
-  "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 INIT_PT=$GITHUB_WORKSPACE/runs/w130_wiki_read/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_w130_s0.pt SQUAD=1 SQUAD_NTEST=2000 REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome EV_TAG=n132b_words_s2_ STUDY_BLOCK=128 STUDY=cortex STUDY_READ=6 NIGHT=words STUDY_SEED=2",
-  "batch": "132b-2026-12-17",
-  "round": 1
- },
- {
-  "name": "n132b_control_s1",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 320000,
-  "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 INIT_PT=$GITHUB_WORKSPACE/runs/w130_wiki_read/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_w130_s0.pt SQUAD=1 SQUAD_NTEST=2000 REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome EV_TAG=n132b_control_s1_ STUDY_BLOCK=128 STUDY=cortex STUDY_READ=6 STUDY_SEED=1",
-  "batch": "132b-2026-12-17",
-  "round": 1
- },
- {
-  "name": "n132b_control_s2",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 320000,
-  "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 INIT_PT=$GITHUB_WORKSPACE/runs/w130_wiki_read/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_w130_s0.pt SQUAD=1 SQUAD_NTEST=2000 REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome EV_TAG=n132b_control_s2_ STUDY_BLOCK=128 STUDY=cortex STUDY_READ=6 STUDY_SEED=2",
-  "batch": "132b-2026-12-17",
-  "round": 1
- },
- {
-  "name": "n132b_anypage_s1",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 320000,
-  "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 INIT_PT=$GITHUB_WORKSPACE/runs/w130_wiki_read/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_w130_s0.pt SQUAD=1 SQUAD_NTEST=2000 REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome EV_TAG=n132b_anypage_s1_ STUDY_BLOCK=128 STUDY=cortex STUDY_SEED=1",
-  "batch": "132b-2026-12-17",
-  "round": 1
- },
- {
-  "name": "n132b_anypage_s2",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-  "seed": 0,
-  "questions": 320000,
-  "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=120000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=5 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 INIT_PT=$GITHUB_WORKSPACE/runs/w130_wiki_read/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_w130_s0.pt SQUAD=1 SQUAD_NTEST=2000 REPO_SC=$GITHUB_WORKSPACE/synthetic-connectome EV_TAG=n132b_anypage_s2_ STUDY_BLOCK=128 STUDY=cortex STUDY_SEED=2",
-  "batch": "132b-2026-12-17",
+  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 WORLD=big QKINDS=more DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 INIT_PT=$GITHUB_WORKSPACE/runs/m129_conv_copy/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_m129_conv_copy_s0.pt COPY=1 EV_TAG=c133_ SELF=1",
+  "batch": "133-2026-12-19",
   "round": 1
  }
 ]

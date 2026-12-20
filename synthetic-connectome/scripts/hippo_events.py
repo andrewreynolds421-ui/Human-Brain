@@ -1018,6 +1018,7 @@ def main():
         if os.environ.get("DIALOG"):                                                            # Stage 118: practice conversations about each life (scripts/dialog.py)
             import dialog as DLG; tasks, allc = DLG.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)
         if os.environ.get("QKINDS"): import qkinds as QK; tasks, allc = QK.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 120: kinds 51-57
+        if os.environ.get("SELF"): import self_talk as ST; tasks, allc = ST.add(tasks, allc); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 133: VEGA and you, kinds 65-70
         if WIKI_QA: import wiki_qa as WQ; tasks, allc = WQ.add(tasks, allc, M); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 126: kinds 61-62
         if os.environ.get("CHAT_EXPORT"):                                                       # Stage 128b: the answer list, for vega_chat (WIKI_QA does not change it)
             json.dump([list(c) for c in allc], open(os.environ["CHAT_EXPORT"], "w")); print("answer list:", len(allc), "->", os.environ["CHAT_EXPORT"], flush=True); raise SystemExit
