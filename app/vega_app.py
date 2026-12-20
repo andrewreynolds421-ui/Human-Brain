@@ -43,25 +43,37 @@ UA = "VEGA-app/1.0 (https://github.com/andrewreynolds421-ui/Human-Brain)"
 PART_SENTS, PART_WORDS = 30, 400                     # the reading network practised on pages of up to 40 sentences / 400 words
 
 
-def wiki_get(params):
-    url = WIKI_API + "?" + urllib.parse.urlencode(dict(params, format="json", formatversion=2))
+WIKI_LINK = re.compile(r"https?://(simple|en)\.(?:m\.)?wikipedia\.org/wiki/([^?#\s]+)", re.I)
+SOURCE = {"simple": "Simple English Wikipedia", "en": "English Wikipedia"}
+STOP_SECTIONS = ("Related pages", "References", "Other websites", "Notes", "Sources", "Further reading", "See also", "External links", "Bibliography", "Citations")
+
+
+def wiki_get(params, api=WIKI_API):
+    url = api + "?" + urllib.parse.urlencode(dict(params, format="json", formatversion=2))
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=20) as r:
         return json.load(r)
 
 
 def lookup(query):
-    """Simple English Wikipedia's own search (a hand-written stand-in: VEGA does not yet choose where to look):
-    (title, plain text of the page, other titles found) or None"""
-    hits = wiki_get(dict(action="query", list="search", srsearch=query, srlimit=4))["query"]["search"]
-    if not hits: return None
-    title = hits[0]["title"]
-    pg = wiki_get(dict(action="query", prop="extracts", explaintext=1, exsectionformat="plain", redirects=1, titles=title))["query"]["pages"][0]
+    """A Wikipedia link (English or Simple English) opens that page; anything else goes to Simple English Wikipedia's own
+    search (a hand-written stand-in: VEGA does not yet choose where to look). (title, plain text, other titles, source) or None"""
+    m = WIKI_LINK.search(query or "")
+    if m:
+        site, title, more = m.group(1).lower(), urllib.parse.unquote(m.group(2)).replace("_", " "), []
+    else:
+        site = "simple"
+        hits = wiki_get(dict(action="query", list="search", srsearch=query, srlimit=4))["query"]["search"]
+        if not hits: return None
+        title, more = hits[0]["title"], [h["title"] for h in hits[1:]]
+    api = f"https://{site}.wikipedia.org/w/api.php"
+    pg = wiki_get(dict(action="query", prop="extracts", explaintext=1, exsectionformat="plain", redirects=1, titles=title), api)["query"]["pages"][0]
+    if pg.get("missing") or not pg.get("extract"): return None
     keep = []
-    for line in (pg.get("extract") or "").splitlines():
+    for line in pg["extract"].splitlines():
         line = line.strip()
-        if line in ("Related pages", "References", "Other websites", "Notes", "Sources", "Further reading"): break
+        if line in STOP_SECTIONS: break
         if len(line.split()) >= 4 or line.endswith((".", "!", "?")): keep.append(line)
-    return pg.get("title", title), "\n".join(keep), [h["title"] for h in hits[1:]]
+    return pg.get("title", title), "\n".join(keep), more, SOURCE[site]
 
 
 def parts(ps):
@@ -253,7 +265,7 @@ class App:
             s.configure(state="disabled")
         else:
             t = self.store.d.get("page_title")
-            self.side_title.configure(text=f"Page: {t}  (Simple English Wikipedia, CC BY-SA 4.0)" if t else "The page (look one up, or paste it here)")
+            self.side_title.configure(text=f"Page: {t}  ({self.store.d.get('page_source') or 'Simple English Wikipedia'}, CC BY-SA 4.0)" if t else "The page (look one up, or paste it here)")
             s.insert("1.0", self.store.d["page"]); s.configure(state="normal")
         s.see("end")
 
@@ -316,6 +328,15 @@ class App:
     def send_reading(self, text):
         m = re.match(r"^\s*(?:/lookup|look\s*up)\s+(.+)$", text, flags=re.I)
         if m: self.write("you:  " + text, "you"); self.do_lookup(m.group(1)); return
+        if re.match(r"^\s*https?://\S+\s*$", text):
+            self.write("you:  " + text, "you")
+            if WIKI_LINK.search(text): self.do_lookup(text)
+            else: self.write("Only Wikipedia links can be opened here (English or Simple English). For another page, paste its text into the box on the right.", "note")
+            return
+        if not is_question(text) and "what" not in words(text) and not re.search(r"_{2,}", text):
+            self.write("you:  " + text, "you")
+            self.write("VEGA can't follow instructions yet (read, summarise, explain). It only answers a question about the page, "
+                       "with one word from it: for example  \"what is computer programming used for?\"  or  \"who wrote the first program?\"", "note"); return
         page = self.side.get("1.0", "end").strip()
         if page != self.store.d["page"]: self.store.d["page_title"] = None          # pasted or edited: no longer the page looked up
         self.store.d["page"] = page; self.store.save()
@@ -343,8 +364,9 @@ class App:
         self.busy = False
         if r.get("failed"): self.write(f"Could not reach Wikipedia ({r['failed']}).", "err", "reading"); return
         if not r.get("page"): self.write(f"Wikipedia has no page for \"{r['lookup']}\".", "note", "reading"); return
-        title, text, more = r["page"]
-        self.store.d.update(page=text, page_title=title); self.store.save()
+        if not words(r["page"][1]): self.write(f"\"{r['page'][0]}\" has no text VEGA can read.", "note", "reading"); return
+        title, text, more, src = r["page"]
+        self.store.d.update(page=text, page_title=title, page_source=src); self.store.save()
         n = len([s for s in sentences(text) if words(s)]); k = len(parts([words(s) for s in sentences(text) if words(s)]))
         self.write(f"Loaded \"{title}\": {n} sentences" + (f", read in {k} parts" if k > 1 else "") + "." +
                    (f"  Other pages found: {', '.join(more)}." if more else ""), "note", "reading")
@@ -372,7 +394,8 @@ class App:
         if mode == "conversation":
             said = r.get("said") or r["answer"]
             self.write("VEGA:  " + said, "vega", mode)
-            if r.get("told") is not None: det += f"  -  was told about this: {round(100 * r['told'])}%"
+            if r["sure"] < 0.5:
+                self.write("      (guessing: this is probably outside the small world it has learned, so its sentence may not make sense)", "note", mode)
             day = self.store.today().isoformat()
             self.store.d["conversation"] += [dict(w=" ".join(q), day=day), dict(w=" ".join(words(said)), day=day)]   # its lessons kept both sides
             self.store.save()
@@ -460,7 +483,9 @@ def check(data, out):
         elif "dead" in r: res[m] = dict(ok=False, dead=r["dead"], log=r.get("log"))
         else: res[m] = dict(ok=r.get("answer") == tests[m][2], **r)
     for w in ws.values(): w.stop()
-    try: lk = lookup("lighthouse"); res["wikipedia"] = dict(title=lk[0], chars=len(lk[1])) if lk else "no page"
+    try:
+        lk = lookup("lighthouse"); res["wikipedia"] = dict(title=lk[0], chars=len(lk[1])) if lk else "no page"
+        lk = lookup("https://en.wikipedia.org/wiki/Computer_programming"); res["wikipedia_link"] = dict(title=lk[0], chars=len(lk[1]), source=lk[3]) if lk else "no page"
     except Exception as e: res["wikipedia"] = f"not reachable: {type(e).__name__}: {e}"
     ok = all(isinstance(res.get(m), dict) and res[m].get("ok") for m in tests)
     json.dump(dict(ok=ok, **res), open(out, "w"), indent=1)
