@@ -19,8 +19,9 @@ change ("i went to the barn" after "i went to the kitchen"): the newest counts. 
   69 others         questions about people of its world asked in these same chats   -> "emma is in the garden" (I / you must not leak)
   70 told_self      the statements themselves: "my name is X" -> "nice to meet you X"; "your name is X" -> "my name is X"; others ->
                     "i will remember that"
-Names: VEGA is called "vega" in half the chats and something else in the rest, so it reads its name from what it was told
-(in the app its first memory is "your name is vega"); the speaker's names come from 196 first names, 62 of which the
+Names: 60% of chats start as the app's does, with "your name is vega" / "my name is vega" already in memory (Stage 133b: in the
+app VEGA then gave the speaker its own name, "nice to meet you vega"; with its name present it must still copy the speaker's);
+in the rest VEGA is told another name or none, so it reads its name from what it was told; the speaker's names come from 196 first names, 62 of which the
 reader has never seen (copied, as Stage 125's open answers). The answer word is the name, place or thing.
 
     SELF=1 SELF_CHATS=6000 SELF_TEST=600 (with DIALOG=1 LIFE=store COPY=1) python scripts/hippo_events.py ...
@@ -159,7 +160,9 @@ class Chat(D.Conv):
 
 def chat(rng):
     c = Chat(rng)
-    if rng.random() < 0.5: c.tell_you()                                           # (the app's first memory: "your name is vega")
+    u0 = rng.random()                                                             # how the chat starts:
+    if u0 < 0.6: c.say_fact("you", "name", "vega", ["your", "name", "is", "vega"], (["my", "name", "is", "vega"], "vega"))   # as the app's: its first memory
+    elif u0 < 0.8: c.tell_you()                                                   # another name, said by the speaker
     if rng.random() < 0.4: c.hello()
     for _ in range(int(rng.integers(4, 9))):
         u = rng.random()
