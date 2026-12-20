@@ -1,0 +1,26 @@
+built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
+dialog: 17752 training turns from 300 lives (59.2 per life), 1154 test turns; answer list 51 -> 147
+dialog turns per kind (train/test): {'dlg41_pronoun': (4568, 315), 'dlg42_correction': (1021, 70), 'dlg43_yesno': (1754, 107), 'dlg44_who': (1483, 100), 'dlg45_what': (715, 40), 'dlg46_howmany': (843, 51), 'dlg47_askback': (901, 56), 'dlg48_smalltalk': (2168, 137), 'dlg49_where': (1063, 64), 'dlg50_told': (3236, 214)}
+question kinds 51-57: 10136 training questions from 300 lives (33.8 per life), 679 test questions; answer list 147 -> 201
+questions per kind (train/test): {'qk51_when': (1218, 94), 'qk52_did': (1645, 117), 'qk53_toldyou': (1867, 117), 'qk54_gave': (1188, 60), 'qk55_got': (1323, 85), 'qk56_property': (1545, 113), 'qk57_kept': (1350, 93)}
+self talk (Stage 133): {'self65_self_name': (4244, 427), 'self66_speaker_name': (4667, 445), 'self67_speaker_facts': (6976, 718), 'self68_self_facts': (6359, 618), 'self69_others': (4270, 459), 'self70_told_self': (25588, 2507)} (train, test turns); answer list 201 -> 387
+books (Stage 134): 163 books to learn from, 12 kept for the test; {'next_line': (37669, 996), 'reply': (17557, 686)} (train, test); dialogue pairs: 24066 ; yardsticks (next word right): {'next_line': {'words': 9251, 'most_common_word': 0.1077, 'bigram': 0.1564}, 'reply': {'words': 5157, 'most_common_word': 0.133, 'bigram': 0.1784}}
+fast life reading vs full re-read, largest difference: 0.0
+not carried over (size changed): []
+<All keys matched successfully>
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/c133_self/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_c133_s0.pt
+{'questions': 16000, 'minutes': 23.9, 'loss': 1.982}
+{'questions': 32000, 'minutes': 47.5, 'loss': 2.503}
+{'questions': 48000, 'minutes': 70.8, 'loss': 1.269}
+{'questions': 64000, 'minutes': 94.2, 'loss': 0.0}
+task weights [0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033, 0.033] errors [0.16, 0.53, 0.05, 0.0, 0.0, 0.28, 0.14, 0.19, 0.16, 0.16, 0.5, 0.2, 0.02, 0.11, 0.02, 0.06, 0.19, 0.09, 0.05, 0.42, 0.06, 0.03, 0.06, 0.2, 0.03, 0.08, 0.08, 0.22, 0.88, 0.85]
+{'questions': 80000, 'minutes': 121.3, 'loss': 3.478}
+{'questions': 96000, 'minutes': 148.7, 'loss': 7.095}
+{'questions': 112000, 'minutes': 175.4, 'loss': 4.691}
+{'questions': 128000, 'minutes': 201.3, 'loss': 0.011}
+task weights [0.03, 0.06, 0.022, 0.018, 0.018, 0.04, 0.029, 0.033, 0.03, 0.03, 0.057, 0.034, 0.019, 0.027, 0.019, 0.023, 0.033, 0.026, 0.022, 0.051, 0.023, 0.021, 0.023, 0.034, 0.021, 0.024, 0.024, 0.035, 0.087, 0.085] errors [0.12, 0.47, 0.05, 0.02, 0.03, 0.3, 0.06, 0.17, 0.17, 0.22, 0.48, 0.16, 0.02, 0.17, 0.03, 0.09, 0.11, 0.08, 0.05, 0.41, 0.03, 0.02, 0.06, 0.12, 0.03, 0.06, 0.09, 0.25, 0.87, 0.83]
+{'questions': 144000, 'minutes': 228.5, 'loss': 2.54}
+{'questions': 160000, 'minutes': 254.6, 'loss': 0.0}
+{'questions': 176000, 'minutes': 280.4, 'loss': 8.012}
+{'questions': 192000, 'minutes': 306.4, 'loss': 5.678}
+task weights [0.028, 0.056, 0.022, 0.02, 0.021, 0.042, 0.023, 0.032, 0.032, 0.036, 0.058, 0.031, 0.02, 0.032, 0.021, 0.026, 0.027, 0.025, 0.022, 0.051, 0.021, 0.02, 0.023, 0.028, 0.021, 0.023, 0.026, 0.039, 0.089, 0.085] errors [0.11, 0.45, 0.05, 0.0, 0.0, 0.33, 0.08, 0.16, 0.14, 0.2, 0.47, 0.12, 0.0, 0.12, 0.02, 0.06, 0.14, 0.08, 0.03, 0.34, 0.08, 0.0, 0.09, 0.14, 0.02, 0.05, 0.08, 0.25, 0.86, 0.8]
