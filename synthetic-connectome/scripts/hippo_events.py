@@ -441,6 +441,15 @@ def build(M, seed):
                 if fill is not None and m.any(): loss = loss + torch.nn.functional.binary_cross_entropy_with_logits(10 * s.sp_cp(torch.cat([h, r], -1))[m, 0], ((ids[:, t + 1] == fill) & (fill > 0)).float()[m], reduction="sum")
             return loss / max(1, n)
 
+        def speak_acc(s, ctx, ids):
+            """Stage 134: words of ids (B, L) said right one at a time, teacher-forced as speak_loss: (right, total)"""
+            T = s.vocab_table(); h = torch.tanh(s.sp_init(ctx)); c = s.sp_c(ctx); r = s.hear(h); ok, n = 0, 0
+            for t in range(ids.shape[1] - 1):
+                h = s.sp_cell(torch.cat([T[ids[:, t]], c, r], -1), h); r = s.hear(h)
+                m = ids[:, t + 1] > 0
+                if m.any(): ok += int((s.speech_logits(h, ctx, r).argmax(-1) == ids[:, t + 1])[m].sum()); n += int(m.sum())
+            return ok, n
+
         def speak(s, ctx, max_len=14, fill=None):
             """greedy: the words VEGA says (Stage 120 fill: the id of the answer word to say where the copy switch fires, 0 = none)"""
             T = s.vocab_table(); h = torch.tanh(s.sp_init(ctx)); c = s.sp_c(ctx); w = torch.ones(ctx.shape[0], dtype=torch.long); out = []
@@ -968,6 +977,15 @@ def main():
             return tot / max(n, 1)
 
         def accuracy(items, hops=None):
+            if items and items[0].get("speech_only"):                                         # Stage 134: speech-only lessons (books): the words said right
+                net.eval(); ok_ = n_ = 0
+                with torch.no_grad():
+                    for k in range(0, len(items), 32):
+                        it = items[k:k + 32]; net(*batch(it)); seqs = [M.enc(i["say"]) for i in it]
+                        ids = torch.zeros(len(it), max(map(len, seqs)), dtype=torch.long)
+                        for r_, sq in enumerate(seqs): ids[r_, :len(sq)] = torch.tensor(sq)
+                        o_, m_ = net.speak_acc(net.ctx, ids); ok_ += o_; n_ += m_
+                net.train(); return ok_ / max(1, n_)
             net.eval(); hit = []
             with torch.no_grad():
                 for k in range(0, len(items), 32):
@@ -1019,6 +1037,7 @@ def main():
             import dialog as DLG; tasks, allc = DLG.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)
         if os.environ.get("QKINDS"): import qkinds as QK; tasks, allc = QK.add(tasks, allc, LIFE); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 120: kinds 51-57
         if os.environ.get("SELF"): import self_talk as ST; tasks, allc = ST.add(tasks, allc); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 133: VEGA and you, kinds 65-70
+        if os.environ.get("BOOKS"): import booktalk as BT; tasks, allc = BT.add(tasks, allc); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 134: speech from books, kinds 71-72
         if WIKI_QA: import wiki_qa as WQ; tasks, allc = WQ.add(tasks, allc, M); T = T if os.environ.get("ONLY_TASKS") else sorted(tasks)   # Stage 126: kinds 61-62
         if os.environ.get("CHAT_EXPORT"):                                                       # Stage 128b: the answer list, for vega_chat (WIKI_QA does not change it)
             json.dump([list(c) for c in allc], open(os.environ["CHAT_EXPORT"], "w")); print("answer list:", len(allc), "->", os.environ["CHAT_EXPORT"], flush=True); raise SystemExit
