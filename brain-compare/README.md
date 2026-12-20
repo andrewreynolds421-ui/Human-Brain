@@ -116,4 +116,12 @@ new reader, not forgetting. Training the new-reader networks longer (`r134L_*`, 
 | conversation | 12.98 | 13.55 | 13.56 |
 
 At 960k: book-passage questions .429 / .423 / .447 (previous .406 / .386 / .433), SQuAD .317 (previous .294), Wikipedia
-fill-in .592 (previous .677). A third round (`r134M_*`) is running.
+fill-in .592 (previous .677). Third round (`r134M_*`, 1.44M questions in all):
+
+| | previous VEGA | new reader, 1.44M |
+|---|---|---|
+| reading: mean error / passages / SQuAD one / Wikipedia fill-in | 9.93 / .406 / .294 / .677 | 10.62 / .433 / .321 / .585 |
+| stories: mean error (check set) / passages | 2.78 (2.47) / .386 | 2.89 (2.07) / .426 |
+| conversation: mean error (check set) / passages | 12.98 (13.85) / .433 | 12.83 (13.59) / .453 |
+
+Conversation now beats the previous VEGA, stories is level, reading is still behind on Wikipedia fill-in.
