@@ -142,6 +142,12 @@ class Store:
         try: self.d = json.load(open(self.path, encoding="utf-8"))
         except Exception: self.d = {}
         self.d.setdefault("conversation", []); self.d.setdefault("stories", []); self.d.setdefault("page", ""); self.d.setdefault("day_shift", 0)
+        self.seed()
+
+    def seed(self):
+        """VEGA's first memory: its name, said to it and said back (as its lessons' chats begin, Stage 133). Memories, not weights."""
+        if not self.d["conversation"]:
+            day = self.today().isoformat(); self.d["conversation"] = [dict(w="your name is vega", day=day), dict(w="my name is vega", day=day)]
 
     def save(self):
         tmp = self.path + ".tmp"; json.dump(self.d, open(tmp, "w", encoding="utf-8"), indent=0); os.replace(tmp, self.path)
@@ -152,12 +158,11 @@ class Store:
 
 HELP = {
     "conversation": (
-        "The conversation network. It learned to talk about a small world: people (emma, tom, mary, henry, ...), "
-        "places (kitchen, garden, barn, school, park, ...), things (cup, ball, hat, key, book, ...) and pets with names. "
-        "Everything you say, and everything it answers, is kept as its memory, with the day it was said.\n"
-        "Try:  emma went to the garden  /  emma picked up the cup  /  where is the cup now  /  who has it now  /  "
-        "is the cup in the barn  /  no the cup is in the barn  /  tom lives in the office  /  emma has a dog called rex  /  "
-        "where was emma yesterday (use Next day)  /  hello  /  thank you"),
+        "The conversation network. It talks about you, about itself, and about a small world: people (emma, tom, mary, ...), places "
+        "(kitchen, garden, barn, school, ...), things (cup, ball, hat, key, ...) and pets. Its first memory is its name; everything you say, "
+        "and everything it answers, is kept as its memory with the day it was said. Say one thing per sentence. Names are its weakest skill.\n"
+        "Try:  what is your name  /  my name is andrew  /  who am i  /  andrew made you  /  who made you  /  i live in the barn  /  where do i live  /  "
+        "emma went to the garden  /  emma picked up the cup  /  where is the cup now  /  no the cup is in the barn  /  thank you"),
     "stories": (
         "The understanding network (bAbI-style stories). Type story sentences; type a question to ask about the story so far. "
         "It answers with a word and shows the sentence its first thought landed on. It has not learned to speak sentences.\n"
@@ -171,7 +176,8 @@ HELP = {
 }
 MODES = [("conversation", "Conversation"), ("stories", "Stories"), ("reading", "Read a page")]
 SELFTEST = {
-    "conversation": ["hello", "emma went to the garden", "emma picked up the cup", "where is the cup now", "who has it now",
+    "conversation": ["hello", "what is your name", "my name is andrew", "who am i", "i live in the barn", "where do i live",
+                     "emma went to the garden", "emma picked up the cup", "where is the cup now", "who has it now",
                      "is the cup in the barn", "no the cup is in the barn", "where is the cup now", "thank you"],
     "stories": ["Mary went to the kitchen. John picked up the football. John went to the garden.", "Where is the football?",
                 "Zorvax travelled to the office.", "Where is zorvax?", "Is Mary in the kitchen?"],
@@ -451,7 +457,9 @@ class App:
 
     # -- buttons ----------------------------------------------------------------------------------------------------
     def clear(self):
-        if self.mode == "conversation": self.store.d["conversation"] = []; self.store.d["day_shift"] = 0; self.write("(VEGA's memory of this chat is cleared.)", "note")
+        if self.mode == "conversation":
+            self.store.d["conversation"] = []; self.store.d["day_shift"] = 0; self.store.seed()
+            self.write("(VEGA's memory of this chat is cleared; it keeps only its name.)", "note")
         elif self.mode == "stories": self.store.d["stories"] = []; self.write("(New story.)", "note")
         else: self.store.d["page"] = ""; self.store.d["page_title"] = None
         self.store.save(); self.show_side()
