@@ -16,7 +16,7 @@ for f in glob.glob(os.path.join(data, "code", "*.py")):
         elif isinstance(n, ast.ImportFrom) and n.module and not n.level: mods.add(n.module.split(".")[0])
 hidden = sorted(m for m in mods if m in sys.stdlib_module_names) + ["numpy", "torch"]
 cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir", "--windowed", "--name", "VEGA",
-       "--add-data", f"{data}{os.pathsep}vega", "--exclude-module", "PIL", "--exclude-module", "matplotlib"]
+       "--add-data", f"{data}{os.pathsep}vega", "--paths", here, "--exclude-module", "PIL", "--exclude-module", "matplotlib"]
 for m in hidden: cmd += ["--hidden-import", m]
 cmd.append(os.path.join(here, "vega_app.py"))
 print(" ".join(cmd), flush=True)

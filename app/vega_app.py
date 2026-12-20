@@ -12,6 +12,8 @@ Three networks, one per tab:
 The built app carries its data (the "vega" folder) inside its own files.
 """
 import argparse, datetime as dt, json, os, queue, re, socket, subprocess, sys, threading, urllib.parse, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hud as HUD                                    # the animated visualizer (app/hud.py)
 
 APP = "VEGA"
 HOME = os.path.join(os.path.expanduser("~"), ".vega")
@@ -178,7 +180,7 @@ class App:
         self.workers, self.pending, self.mode, self.nid = {}, {}, None, 0
         self.nets = json.load(open(os.path.join(data, "nets.json"), encoding="utf-8"))
         BG, FG, PANEL, ACC = "#0f141a", "#d8dee9", "#161d26", "#e0b85a"
-        self.root = r = tk.Tk(); r.title("VEGA"); r.geometry("1080x700"); r.configure(bg=BG); r.minsize(820, 520)
+        self.root = r = tk.Tk(); r.title("VEGA"); r.geometry("1200x780"); r.configure(bg=BG); r.minsize(940, 640)
         st = ttk.Style(r)
         try: st.theme_use("clam")
         except Exception: pass
@@ -195,11 +197,15 @@ class App:
         for m, t in MODES:
             b = ttk.Button(top, text=t, style="Mode.TButton", command=lambda m=m: self.switch(m)); b.pack(side="left", padx=3); self.mbtn[m] = b
         self.status = ttk.Label(top, text="", style="Dim.TLabel"); self.status.pack(side="right")
+        self.store.d.setdefault("theme", "JARVIS")
+        self.b_theme = ttk.Button(top, text="", command=self.next_theme); self.b_theme.pack(side="right", padx=(0, 12))
         self.help = ttk.Label(r, text="", style="Dim.TLabel", wraplength=1040, justify="left"); self.help.pack(fill="x", padx=14, pady=(2, 6))
 
         body = ttk.Frame(r); body.pack(fill="both", expand=True, padx=12)
-        right = ttk.Frame(body, style="Panel.TFrame", width=380); right.pack(side="right", fill="y", padx=(10, 0)); right.pack_propagate(False)
-        self.side_title = ttk.Label(right, text="", style="Panel.TLabel", font=("Segoe UI", 10, "bold"), wraplength=360); self.side_title.pack(anchor="w", padx=10, pady=(8, 4))
+        right = ttk.Frame(body, style="Panel.TFrame", width=420); right.pack(side="right", fill="y", padx=(10, 0)); right.pack_propagate(False)
+        self.hud = HUD.Hud(right, theme=self.store.d["theme"], width=420, height=360); self.hud.pack(fill="x")
+        self.b_theme.configure(text="Look: " + self.hud.theme.title())
+        self.side_title = ttk.Label(right, text="", style="Panel.TLabel", font=("Segoe UI", 10, "bold"), wraplength=400); self.side_title.pack(anchor="w", padx=10, pady=(8, 4))
         self.look = ttk.Frame(right, style="Panel.TFrame")
         self.look_entry = tk.Entry(self.look, bg="#1c2530", fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 10))
         self.look_entry.pack(side="left", fill="x", expand=True, ipady=4); self.look_entry.bind("<Return>", lambda e: self.do_lookup(self.look_entry.get()))
@@ -277,6 +283,13 @@ class App:
         w = self.workers.get(self.mode)
         txt = "not started" if w is None else ("stopped" if w.dead else "ready" if w.ready else "waking up ...")
         self.status.configure(text=f"{self.nets[self.mode]['run']}  -  {txt}")
+        self.hud.set_labels(dict(MODES)[self.mode], self.nets[self.mode]["run"])
+        busy = any(v[0] == self.mode for v in self.pending.values())
+        self.hud.set_state("wake" if w is not None and not w.dead and not w.ready else "offline" if w is None or w.dead else "think" if busy else "idle")
+
+    def next_theme(self):
+        names = list(HUD.THEMES); t = names[(names.index(self.hud.theme) + 1) % len(names)]
+        self.hud.set_theme(t); self.store.d["theme"] = t; self.store.save(); self.b_theme.configure(text="Look: " + t.title())
 
     # -- talking ----------------------------------------------------------------------------------------------------
     def send(self):
@@ -291,6 +304,7 @@ class App:
     def ask(self, q, sents, ages=None, ctx=None):
         self.nid += 1; self.pending[self.nid] = (self.mode, q, sents, ctx)
         self.workers[self.mode].ask(dict(id=self.nid, q=q, sents=sents, ages=ages or [0] * len(sents)))
+        self.hud.set_state("think")
         return self.nid
 
     def send_conversation(self, text):
@@ -360,7 +374,7 @@ class App:
             self.update_status(); return
         if r.get("ready"):
             w.ready = True; self.write(f"Ready. (Its reader knows {r['words']:,} words.)", "note", mode); self.update_status(); return
-        if r.get("error"): self.write("error: " + r["error"], "err", mode); return
+        if r.get("error"): self.write("error: " + r["error"], "err", mode); self.hud.set_state("idle"); return
         m_, q, sents, ctx = self.pending.pop(r.get("id"), (mode, None, None, {}))
         if ctx and "gid" in ctx:                                                     # a part of a page: wait for all parts, keep the surest
             g = self.groups[ctx["gid"]]; g["got"].append((r, sents, ctx))
@@ -372,6 +386,7 @@ class App:
         if mode == "conversation":
             said = r.get("said") or r["answer"]
             self.write("VEGA:  " + said, "vega", mode)
+            if self.mode == mode: self.hud.speak(said, r.get("sure"))
             if r.get("told") is not None: det += f"  -  was told about this: {round(100 * r['told'])}%"
             day = self.store.today().isoformat()
             self.store.d["conversation"] += [dict(w=" ".join(q), day=day), dict(w=" ".join(words(said)), day=day)]   # its lessons kept both sides
@@ -379,6 +394,7 @@ class App:
             if self.mode == mode: self.show_side()
         else:
             self.write("VEGA:  " + r["answer"], "vega", mode)
+            if self.mode == mode: self.hud.speak(r["answer"], r.get("sure"))
             if r.get("source") is not None and sents and r["source"] < len(sents):
                 det += f"  -  first thought on sentence {r.get('source_n', r['source']) + 1}: \"{' '.join(sents[r['source']])}\""
             if r.get("part"): det += f"  ({r['part']}, its surest answer)"
