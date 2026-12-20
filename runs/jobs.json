@@ -1,15 +1,5 @@
 [
  {
-  "name": "b134r_before",
-  "script": "hippo_events.py",
-  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
-  "seed": 0,
-  "questions": 0,
-  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 WORLD=big QKINDS=more DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 INIT_PT=$GITHUB_WORKSPACE/runs/c133_self/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_c133_s0.pt COPY=1 EV_TAG=b134rb_ SELF=1 BOOKS=1",
-  "batch": "134-2026-12-20c",
-  "round": 1
- },
- {
   "name": "b134r_books",
   "script": "hippo_events.py",
   "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
@@ -17,6 +7,6 @@
   "questions": 360000,
   "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 WORLD=big QKINDS=more DAY_SUP=1 DAY_EVAL=1 HOPS=5 LR0=2e-4 INIT_PT=$GITHUB_WORKSPACE/runs/c133_self/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_c133_s0.pt COPY=1 EV_TAG=b134r_ SELF=1 BOOKS=1",
   "batch": "134-2026-12-20c",
-  "round": 1
+  "round": 2
  }
 ]
