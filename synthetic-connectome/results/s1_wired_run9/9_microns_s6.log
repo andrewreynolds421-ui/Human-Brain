@@ -1,0 +1,26 @@
+pretrain {'loop_cos': 1.0, 'loop_top1': 1.0}
+microns s6 step 500 stage 0 loss 1.053 val 0.217 grad ctx 0.00093 hip 5.7 (202 s)
+microns s6 step 1000 stage 0 loss 1.143 val 0.223 grad ctx 0.00057 hip 4.8 (399 s)
+microns s6 step 1500 stage 0 loss 1.094 val 0.225 grad ctx 0.0011 hip 2.8 (596 s)
+mastered 1 link(s) at step 2000 (1.000); next lesson
+microns s6 step 2000 stage 0 loss 0.000 val 0.381 grad ctx 0.0042 hip 0.017 (795 s)
+microns s6 step 2500 stage 1 loss 0.246 val 0.748 grad ctx 0.014 hip 1.8 (1004 s)
+microns s6 step 3000 stage 1 loss 0.193 val 0.787 grad ctx 0.0048 hip 3 (1215 s)
+mastered 2 link(s) at step 3500 (0.901); next lesson
+microns s6 step 3500 stage 1 loss 0.053 val 0.830 grad ctx 0.0016 hip 0.51 (1424 s)
+microns s6 step 4000 stage 2 loss 0.207 val 0.928 grad ctx 0.0078 hip 1.3 (1639 s)
+microns s6 step 4500 stage 2 loss 0.277 val 0.928 grad ctx 0.0053 hip 1.7 (1854 s)
+microns s6 step 5000 stage 2 loss 0.163 val 0.914 grad ctx 0.0078 hip 3.7 (2070 s)
+microns s6 step 5500 stage 2 loss 0.101 val 0.965 grad ctx 0.003 hip 2.5 (2284 s)
+microns s6 step 6000 stage 2 loss 0.001 val 0.982 grad ctx 0.0051 hip 0.03 (2492 s)
+microns s6 step 6500 stage 2 loss 0.064 val 0.992 grad ctx 0.0011 hip 1.3 (2700 s)
+microns s6 step 7000 stage 2 loss 0.007 val 0.984 grad ctx 0.0011 hip 0.13 (2907 s)
+microns s6 step 7500 stage 2 loss 0.008 val 0.979 grad ctx 0.0041 hip 0.12 (3115 s)
+microns s6 step 8000 stage 2 loss 0.085 val 0.980 grad ctx 0.0067 hip 0.97 (3327 s)
+microns s6 step 8500 stage 2 loss 0.058 val 0.980 grad ctx 0.0022 hip 0.71 (3541 s)
+microns s6 step 9000 stage 2 loss 0.000 val 0.977 grad ctx 0.0014 hip 0.0084 (3756 s)
+microns s6 step 9500 stage 2 loss 0.008 val 0.984 grad ctx 0.0081 hip 0.13 (3968 s)
+microns s6 step 10000 stage 2 loss 0.026 val 0.984 grad ctx 0.0039 hip 0.56 (4179 s)
+microns s6 step 10500 stage 2 loss 0.050 val 0.984 grad ctx 0.0028 hip 1.6 (4394 s)
+early stop at step 10500 (best 0.992 at 6500)
+wrote results/s1_wired_run9/s1h_microns_r9_s6.json: test 0.987 {'1 recalls': 1.0, '2 recalls': 0.9841, '3 recalls': 0.9763}
