@@ -1,0 +1,14 @@
+pretrain {'loop_cos': 0.998, 'loop_top1': 1.0}
+h01 s5 step 500 stage 0 loss 1.392 val 0.209 grad ctx 7.3e-05 hip 5.3 (133 s)
+h01 s5 step 1000 stage 0 loss 1.250 val 0.217 grad ctx 0.0002 hip 5 (266 s)
+h01 s5 step 1500 stage 0 loss 1.169 val 0.230 grad ctx 7.1e-05 hip 3.6 (397 s)
+mastered 1 link(s) at step 2000 (0.907); next lesson
+h01 s5 step 2000 stage 0 loss 0.454 val 0.316 grad ctx 0.34 hip 3.7 (529 s)
+h01 s5 step 2500 stage 1 loss 0.540 val 0.627 grad ctx 0.022 hip 5.3 (670 s)
+h01 s5 step 3000 stage 1 loss 0.229 val 0.652 grad ctx 0.015 hip 1.9 (811 s)
+h01 s5 step 3500 stage 1 loss 0.245 val 0.805 grad ctx 0.031 hip 2 (951 s)
+mastered 2 link(s) at step 4000 (0.944); next lesson
+h01 s5 step 4000 stage 1 loss 0.116 val 0.854 grad ctx 0.029 hip 2.8 (1090 s)
+h01 s5 step 4500 stage 2 loss 0.001 val 1.000 grad ctx 0.045 hip 0.055 (1236 s)
+early stop at step 4500 (best 1.000 at 4500)
+wrote results/s1_wired_run8/s1h_h01_r8_s5.json: test 0.999 {'1 recalls': 1.0, '2 recalls': 0.9986, '3 recalls': 0.9985}
