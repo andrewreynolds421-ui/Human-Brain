@@ -105,3 +105,27 @@ def test_chain2_stories_have_distinct_places_and_a_curriculum():
     spec["chain"].stage = 0
     _, _, dep = spec["batch"](rng, 32)
     assert set(dep.tolist()) == {0}
+
+
+def test_ei_cell_like_gru():
+    """EICell takes and returns states like nn.GRUCell, and learns (its pathway scales change)."""
+    from synth.ei_cell import EICell
+    cell = EICell(10, condition="h01", seed=0)
+    x = torch.randn(4, 10)
+    h = cell(x)
+    assert h.shape == (4, cell.hidden_size)
+    h2 = cell(x, h)
+    h2.pow(2).mean().backward()
+    assert cell.net.g.grad is not None and cell.net.g.grad.abs().sum() > 0
+
+
+def test_dense_controls():
+    """dense_dale keeps each source unit's sign; dense_pathway is fully connected with Dale signs."""
+    from synth.wired_rnn import Wiring, WiredRNN
+    for cond in ("dense_dale", "dense_pathway"):
+        w = Wiring(n_per_area=40, condition=cond, seed=0)
+        net = WiredRNN(w, 3, 2)
+        W = net.weight().detach()
+        assert w.mask.mean() > 0.95
+        sign = torch.tensor(w.sign, dtype=torch.float32)
+        assert ((W * sign[None, :]) >= 0).all()
