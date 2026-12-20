@@ -1,0 +1,167 @@
+{
+ "note": "S1 runs 8 and 9 on GitHub machines, 4 networks per machine",
+ "shards": [
+  {
+   "name": "shard00",
+   "jobs": [
+    "run8 h01 0",
+    "run8 rewire_matched 0",
+    "run8 shuffle 0",
+    "run8 free 0"
+   ]
+  },
+  {
+   "name": "shard01",
+   "jobs": [
+    "run8 dense_dale 0",
+    "run8 dense_pathway 0",
+    "run8 h01 1",
+    "run8 rewire_matched 1"
+   ]
+  },
+  {
+   "name": "shard02",
+   "jobs": [
+    "run8 shuffle 1",
+    "run8 free 1",
+    "run8 dense_dale 1",
+    "run8 dense_pathway 1"
+   ]
+  },
+  {
+   "name": "shard03",
+   "jobs": [
+    "run8 h01 2",
+    "run8 rewire_matched 2",
+    "run8 shuffle 2",
+    "run8 free 2"
+   ]
+  },
+  {
+   "name": "shard04",
+   "jobs": [
+    "run8 dense_dale 2",
+    "run8 dense_pathway 2",
+    "run8 h01 3",
+    "run8 rewire_matched 3"
+   ]
+  },
+  {
+   "name": "shard05",
+   "jobs": [
+    "run8 shuffle 3",
+    "run8 free 3",
+    "run8 dense_dale 3",
+    "run8 dense_pathway 3"
+   ]
+  },
+  {
+   "name": "shard06",
+   "jobs": [
+    "run8 h01 4",
+    "run8 rewire_matched 4",
+    "run8 shuffle 4",
+    "run8 free 4"
+   ]
+  },
+  {
+   "name": "shard07",
+   "jobs": [
+    "run8 dense_dale 4",
+    "run8 dense_pathway 4",
+    "run8 h01 5",
+    "run8 rewire_matched 5"
+   ]
+  },
+  {
+   "name": "shard08",
+   "jobs": [
+    "run8 shuffle 5",
+    "run8 free 5",
+    "run8 dense_dale 5",
+    "run8 dense_pathway 5"
+   ]
+  },
+  {
+   "name": "shard09",
+   "jobs": [
+    "run8 h01 6",
+    "run8 rewire_matched 6",
+    "run8 shuffle 6",
+    "run8 free 6"
+   ]
+  },
+  {
+   "name": "shard10",
+   "jobs": [
+    "run8 dense_dale 6",
+    "run8 dense_pathway 6",
+    "run8 h01 7",
+    "run8 rewire_matched 7"
+   ]
+  },
+  {
+   "name": "shard11",
+   "jobs": [
+    "run8 shuffle 7",
+    "run8 free 7",
+    "run8 dense_dale 7",
+    "run8 dense_pathway 7"
+   ]
+  },
+  {
+   "name": "shard12",
+   "jobs": [
+    "run9 microns 0",
+    "run9 microns_rewire 0",
+    "run9 microns_table 0",
+    "run9 microns 1"
+   ]
+  },
+  {
+   "name": "shard13",
+   "jobs": [
+    "run9 microns_rewire 1",
+    "run9 microns_table 1",
+    "run9 microns 2",
+    "run9 microns_rewire 2"
+   ]
+  },
+  {
+   "name": "shard14",
+   "jobs": [
+    "run9 microns_table 2",
+    "run9 microns 3",
+    "run9 microns_rewire 3",
+    "run9 microns_table 3"
+   ]
+  },
+  {
+   "name": "shard15",
+   "jobs": [
+    "run9 microns 4",
+    "run9 microns_rewire 4",
+    "run9 microns_table 4",
+    "run9 microns 5"
+   ]
+  },
+  {
+   "name": "shard16",
+   "jobs": [
+    "run9 microns_rewire 5",
+    "run9 microns_table 5",
+    "run9 microns 6",
+    "run9 microns_rewire 6"
+   ]
+  },
+  {
+   "name": "shard17",
+   "jobs": [
+    "run9 microns_table 6",
+    "run9 microns 7",
+    "run9 microns_rewire 7",
+    "run9 microns_table 7"
+   ]
+  }
+ ]
+}
