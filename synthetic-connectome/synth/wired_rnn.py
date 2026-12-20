@@ -213,8 +213,12 @@ class WiredRNN(nn.Module):
         self.bias = nn.Parameter(torch.zeros(G))
         k_in = w.pops.index(in_pop)
         k_out = w.pops.index(out_pop)
-        self.register_buffer("in_units", torch.tensor(np.nonzero((w.area_of == 0) & (w.pop_of == k_in))[0]))
-        self.register_buffer("out_units", torch.tensor(np.nonzero((w.area_of == 1) & (w.pop_of == k_out))[0]))
+        if hasattr(w, "in_idx"):                                 # single-column wirings (MICrONS) name their own
+            self.register_buffer("in_units", torch.tensor(w.in_idx))     # input and read-out units
+            self.register_buffer("out_units", torch.tensor(w.out_idx))
+        else:
+            self.register_buffer("in_units", torch.tensor(np.nonzero((w.area_of == 0) & (w.pop_of == k_in))[0]))
+            self.register_buffer("out_units", torch.tensor(np.nonzero((w.area_of == 1) & (w.pop_of == k_out))[0]))
         self.U = nn.Linear(n_in, len(self.in_units), bias=False)
         self.V = nn.Linear(len(self.out_units), n_out)
 

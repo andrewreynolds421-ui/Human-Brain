@@ -64,7 +64,7 @@ class CortexHippo(nn.Module):
         self.register_buffer("ec_units", torch.tensor(np.nonzero(sel)[0]))
         # run 4 (cortex fixes): recalled content also enters 9/46d L2/3E (ASSUMED: hippocampal output reaches many
         # association areas through entorhinal deep layers); and the answer may come at any thinking step
-        b_units = np.nonzero((wiring.area_of == 1) & (wiring.pop_of == k["L23E"]))[0]
+        b_units = np.nonzero((wiring.area_of == (0 if hasattr(wiring, "in_idx") else 1)) & (wiring.pop_of == k["L23E"]))[0]
         self.register_buffer("ret_units", torch.tensor(b_units))
         self.ret = nn.Linear(E, len(b_units), bias=False)
         self.return_both, self.answer_any = False, False
@@ -247,7 +247,11 @@ def run(condition, seed, steps, hippo=True, out_dir=".", data=None, lr=None, bat
     torch.set_flush_denormal(True)
     t0 = time.time()
     chain = ws.Chain(version=2)
-    wiring = Wiring(n_per_area=500, condition=condition, seed=seed, data=data)
+    if condition.startswith("microns"):                     # run 9: neuron-level wiring of the MICrONS column
+        from synth.microns_wiring import MicronsWiring
+        wiring = MicronsWiring(condition=condition, seed=seed, data=data)
+    else:
+        wiring = Wiring(n_per_area=500, condition=condition, seed=seed, data=data)
     model = CortexHippo(wiring, chain.D, chain.n_out, seed, hippo=hippo, store_from=store_from,
                         cue_from=cue_from, answer_from=answer_from)
     model.return_both, model.answer_any = return_both, answer_any
@@ -351,7 +355,7 @@ def _one(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--condition", default="h01", choices=CONDITIONS)
+    ap.add_argument("--condition", default="h01", choices=CONDITIONS + ("microns", "microns_rewire", "microns_table"))
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=8000)
     ap.add_argument("--no_hippo", action="store_true")
