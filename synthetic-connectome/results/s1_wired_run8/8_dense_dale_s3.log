@@ -1,0 +1,24 @@
+pretrain {'loop_cos': 1.0, 'loop_top1': 1.0}
+dense_dale s3 step 500 stage 0 loss 1.056 val 0.209 grad ctx 0.0018 hip 4.8 (191 s)
+dense_dale s3 step 1000 stage 0 loss 1.106 val 0.221 grad ctx 0.0008 hip 5.2 (383 s)
+dense_dale s3 step 1500 stage 0 loss 1.104 val 0.219 grad ctx 0.00067 hip 4.4 (570 s)
+dense_dale s3 step 2000 stage 0 loss 1.040 val 0.219 grad ctx 0.00081 hip 1.9 (760 s)
+dense_dale s3 step 2500 stage 0 loss 1.280 val 0.223 grad ctx 0.0011 hip 3.4 (950 s)
+dense_dale s3 step 3000 stage 0 loss 1.224 val 0.227 grad ctx 0.00063 hip 2 (1141 s)
+dense_dale s3 step 3500 stage 0 loss 1.315 val 0.230 grad ctx 0.00049 hip 3.2 (1328 s)
+dense_dale s3 step 4000 stage 0 loss 1.101 val 0.219 grad ctx 0.00026 hip 2.2 (1512 s)
+dense_dale s3 step 4500 stage 0 loss 1.283 val 0.234 grad ctx 0.00039 hip 2.4 (1698 s)
+dense_dale s3 step 5000 stage 0 loss 1.067 val 0.207 grad ctx 0.00036 hip 1.5 (1883 s)
+dense_dale s3 step 5500 stage 0 loss 1.162 val 0.260 grad ctx 0.076 hip 3.1 (2066 s)
+mastered 1 link(s) at step 6000 (0.950); next lesson
+dense_dale s3 step 6000 stage 0 loss 0.278 val 0.336 grad ctx 0.33 hip 1.2 (2257 s)
+dense_dale s3 step 6500 stage 1 loss 1.052 val 0.502 grad ctx 0.18 hip 4.5 (2457 s)
+dense_dale s3 step 7000 stage 1 loss 0.624 val 0.512 grad ctx 0.27 hip 4.7 (2660 s)
+dense_dale s3 step 7500 stage 1 loss 0.632 val 0.564 grad ctx 0.24 hip 1.3 (2854 s)
+dense_dale s3 step 8000 stage 1 loss 0.242 val 0.729 grad ctx 0.27 hip 0.79 (3048 s)
+dense_dale s3 step 8500 stage 1 loss 0.275 val 0.834 grad ctx 0.17 hip 2.8 (3237 s)
+mastered 2 link(s) at step 9000 (0.913); next lesson
+dense_dale s3 step 9000 stage 1 loss 0.123 val 0.865 grad ctx 0.62 hip 1.2 (3429 s)
+dense_dale s3 step 9500 stage 2 loss 0.023 val 1.000 grad ctx 0.32 hip 0.63 (3630 s)
+early stop at step 9500 (best 1.000 at 9500)
+wrote results/s1_wired_run8/s1h_dense_dale_r8_s3.json: test 1.000 {'1 recalls': 1.0, '2 recalls': 1.0, '3 recalls': 0.9985}
