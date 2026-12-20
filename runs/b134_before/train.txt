@@ -1,0 +1,42 @@
+built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
+dialog: 17752 training turns from 300 lives (59.2 per life), 1154 test turns; answer list 51 -> 147
+dialog turns per kind (train/test): {'dlg41_pronoun': (4568, 315), 'dlg42_correction': (1021, 70), 'dlg43_yesno': (1754, 107), 'dlg44_who': (1483, 100), 'dlg45_what': (715, 40), 'dlg46_howmany': (843, 51), 'dlg47_askback': (901, 56), 'dlg48_smalltalk': (2168, 137), 'dlg49_where': (1063, 64), 'dlg50_told': (3236, 214)}
+question kinds 51-57: 10136 training questions from 300 lives (33.8 per life), 679 test questions; answer list 147 -> 201
+questions per kind (train/test): {'qk51_when': (1218, 94), 'qk52_did': (1645, 117), 'qk53_toldyou': (1867, 117), 'qk54_gave': (1188, 60), 'qk55_got': (1323, 85), 'qk56_property': (1545, 113), 'qk57_kept': (1350, 93)}
+self talk (Stage 133): {'self65_self_name': (3484, 333), 'self66_speaker_name': (4744, 468), 'self67_speaker_facts': (6943, 710), 'self68_self_facts': (6408, 633), 'self69_others': (4173, 422), 'self70_told_self': (24107, 2358)} (train, test turns); answer list 201 -> 387
+books (Stage 134): 163 books to learn from, 12 kept for the test; {'next_line': (37669, 996), 'reply': (17557, 686)} (train, test); dialogue pairs: 24066 ; yardsticks (next word right): {'next_line': {'words': 9251, 'most_common_word': 0.1077, 'bigram': 0.1564}, 'reply': {'words': 5157, 'most_common_word': 0.133, 'bigram': 0.1784}}
+fast life reading vs full re-read, largest difference: 0.0
+not carried over (size changed): []
+<All keys matched successfully>
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/c133_self/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h5_c133_s0.pt
+life1_now 0.7624 [0.562]
+life2_long_ago 0.6429 [0.474]
+life3_told_once 0.9896 [0.997]
+life4_changed 0.9955 [0.954]
+life5_never 0.9935 None
+dlg41_pronoun 0.7016 [0.762, 0.619, 0.5, 0.667]
+dlg42_correction 0.9571 [0.971, 0.778]
+dlg43_yesno 0.729 [0.607]
+dlg44_who 0.9 [0.8]
+dlg45_what 0.775 [0.789]
+dlg46_howmany 0.6078 [0.467, 0.1, 0.4, 0.0]
+dlg47_askback 0.8036 [1.0]
+dlg48_smalltalk 0.9897 None
+dlg49_where 0.8125 [0.714]
+dlg50_told 0.9797 None
+qk51_when 0.9255 [0.918]
+qk52_did 0.8718 [0.726]
+qk53_toldyou 0.8889 [0.876]
+qk54_gave 1.0 [0.95]
+qk55_got 0.6706 [0.812, 0.671]
+qk56_property 0.9204 [0.913]
+qk57_kept 0.9892 [1.0]
+self65_self_name 0.8889 [0.871]
+self66_speaker_name 0.7671 [0.845]
+self67_speaker_facts 0.9465 [0.931]
+self68_self_facts 0.8989 [0.905]
+self69_others 0.9005 [0.894]
+self70_told_self 0.6302 None
+book71_next_line 0.0817 None
+book72_reply 0.1212 None
+by delay (days): {'0': {'n': 768, 'acc': 0.8659}, '1': {'n': 528, 'acc': 0.858}, '2-3': {'n': 756, 'acc': 0.8307}, '4-7': {'n': 964, 'acc': 0.8423}, '8-14': {'n': 1048, 'acc': 0.8254}, '15-29': {'n': 978, 'acc': 0.8742}}
