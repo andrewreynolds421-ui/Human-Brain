@@ -14,6 +14,7 @@ jobs:
     outputs:
       seeds: ${{ steps.p.outputs.seeds }}
       words: ${{ steps.p.outputs.words }}
+      tag: ${{ steps.p.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -22,6 +23,7 @@ jobs:
           import json
           d = json.load(open("runs/ears_jobs.json"))
           print("seeds=" + json.dumps(d["seeds"]))
+          print("tag=" + d.get("tag", ""))
           print("words=" + json.dumps([{"seed": s, "cond": c} for s in d["seeds"] for c in d["conds"]]))
           PY
   prep:
@@ -71,7 +73,7 @@ jobs:
         with: {name: "a1-s${{ matrix.seed }}", path: "/tmp/ears/models/a1_s${{ matrix.seed }}.pt", retention-days: 90}
       - name: push the A1 description
         run: |
-          D=runs/ears_a1_s${{ matrix.seed }}; mkdir -p $D; cp /tmp/res/*.json $D/; tail -c 100000 /tmp/res_a1.txt > $D/train.txt
+          D=runs/ears_${{ needs.plan.outputs.tag }}a1_s${{ matrix.seed }}; mkdir -p $D; cp /tmp/res/*.json $D/; tail -c 100000 /tmp/res_a1.txt > $D/train.txt
           git config user.name "vega-runs"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add runs && git commit -q -m "ears a1 s${{ matrix.seed }}"
           for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin claude/project-thread-39nmw0 && git push -q origin HEAD:claude/project-thread-39nmw0 && break; sleep $((RANDOM % 20 + 5)); done
@@ -103,11 +105,11 @@ jobs:
           cd synthetic-connectome && python3 scripts/ears.py words --seed ${{ matrix.job.seed }} --cond ${{ matrix.job.cond }} 2>&1 | tee /tmp/train.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: "belt-${{ matrix.job.cond }}-s${{ matrix.job.seed }}", path: "/tmp/ears/models/belt_*.pt", retention-days: 90}
+        with: {name: "belt-${{ needs.plan.outputs.tag }}${{ matrix.job.cond }}-s${{ matrix.job.seed }}", path: "/tmp/ears/models/belt_*.pt", retention-days: 90}
       - name: push the results (or the log)
         if: always()
         run: |
-          D=runs/ears_${{ matrix.job.cond }}_s${{ matrix.job.seed }}; mkdir -p $D
+          D=runs/ears_${{ needs.plan.outputs.tag }}${{ matrix.job.cond }}_s${{ matrix.job.seed }}; mkdir -p $D
           cp /tmp/res/*.json $D/ 2>/dev/null || true; tail -c 100000 /tmp/train.txt > $D/train.txt 2>/dev/null || true
           echo "${{ job.status }}" > $D/status.txt
           git config user.name "vega-runs"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
