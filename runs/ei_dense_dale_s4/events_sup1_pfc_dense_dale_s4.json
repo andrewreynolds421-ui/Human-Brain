@@ -1,0 +1,257 @@
+{
+ "seed": 4,
+ "questions": 160000,
+ "training": [
+  {
+   "questions": 16000,
+   "minutes": 1.5,
+   "loss": 1.364
+  },
+  {
+   "questions": 32000,
+   "minutes": 2.9,
+   "loss": 2.035
+  },
+  {
+   "questions": 48000,
+   "minutes": 4.4,
+   "loss": 0.017
+  },
+  {
+   "questions": 64000,
+   "minutes": 5.8,
+   "loss": 0.108
+  },
+  {
+   "questions": 80000,
+   "minutes": 7.2,
+   "loss": 1.538
+  },
+  {
+   "questions": 96000,
+   "minutes": 8.7,
+   "loss": 1.256
+  },
+  {
+   "questions": 112000,
+   "minutes": 10.1,
+   "loss": 0.986
+  },
+  {
+   "questions": 128000,
+   "minutes": 11.6,
+   "loss": 0.008
+  },
+  {
+   "questions": 144000,
+   "minutes": 13.1,
+   "loss": 1.426
+  },
+  {
+   "questions": 160000,
+   "minutes": 14.6,
+   "loss": 1.509
+  }
+ ],
+ "tasks": {
+  "qa1_single-supporting-fact": 0.985,
+  "qa2_two-supporting-facts": 0.845,
+  "qa3_three-supporting-facts": 0.548,
+  "qa4_two-arg-relations": 0.837,
+  "qa5_three-arg-relations": 0.841,
+  "qa6_yes-no-questions": 0.993,
+  "qa7_counting": 0.826,
+  "qa8_lists-sets": 0.869,
+  "qa9_simple-negation": 0.991,
+  "qa10_indefinite-knowledge": 0.938,
+  "qa11_basic-coreference": 0.966,
+  "qa12_conjunction": 0.999,
+  "qa13_compound-coreference": 0.971,
+  "qa14_time-reasoning": 0.936,
+  "qa15_basic-deduction": 1.0,
+  "qa16_basic-induction": 0.924,
+  "qa17_positional-reasoning": 0.478,
+  "qa18_size-reasoning": 0.909,
+  "qa19_path-finding": 0.142,
+  "qa20_agents-motivations": 1.0
+ },
+ "step_hits": {
+  "qa1_single-supporting-fact": [
+   0.996
+  ],
+  "qa2_two-supporting-facts": [
+   0.975,
+   0.837
+  ],
+  "qa3_three-supporting-facts": [
+   0.973,
+   0.828,
+   0.517
+  ],
+  "qa4_two-arg-relations": [
+   0.847
+  ],
+  "qa5_three-arg-relations": [
+   0.977
+  ],
+  "qa6_yes-no-questions": [
+   0.987
+  ],
+  "qa7_counting": [
+   0.971,
+   0.863,
+   0.993
+  ],
+  "qa8_lists-sets": [
+   0.994,
+   0.934,
+   0.803
+  ],
+  "qa9_simple-negation": [
+   0.99
+  ],
+  "qa10_indefinite-knowledge": [
+   0.977
+  ],
+  "qa11_basic-coreference": [
+   0.993,
+   0.962
+  ],
+  "qa12_conjunction": [
+   0.994
+  ],
+  "qa13_compound-coreference": [
+   0.99,
+   0.969
+  ],
+  "qa14_time-reasoning": [
+   0.945,
+   0.912
+  ],
+  "qa15_basic-deduction": [
+   1.0,
+   1.0
+  ],
+  "qa16_basic-induction": [
+   1.0,
+   0.905,
+   0.887
+  ],
+  "qa17_positional-reasoning": [
+   0.982,
+   0.95
+  ],
+  "qa18_size-reasoning": [
+   0.571,
+   0.683
+  ],
+  "qa19_path-finding": [
+   0.6,
+   0.621
+  ],
+  "qa20_agents-motivations": [
+   1.0
+  ]
+ },
+ "config": {
+  "reader": "stage 73",
+  "sup": 1,
+  "roles": false,
+  "sem": false,
+  "space": false,
+  "space_sup": false,
+  "entities": false,
+  "reward": false,
+  "hindsight": false,
+  "passages": true,
+  "one_answer_list": 60,
+  "hops": 3,
+  "tag": "events_sup1_pfc_dense_dale_",
+  "n_params": 810991
+ },
+ "passed_95": 8,
+ "mean_error": 15.01,
+ "recipe": {
+  "wd": 0.0,
+  "sched": "",
+  "drop": 0.0,
+  "mix": false,
+  "prio": false,
+  "fade": 0.0,
+  "aug": 0.0,
+  "val": false,
+  "rel": 0,
+  "daystamp": false,
+  "speak": false,
+  "know": false,
+  "monitor": false,
+  "wm": 0,
+  "think": false,
+  "conclude": false,
+  "seq": false
+ },
+ "train_sample": {
+  "qa1_single-supporting-fact": 0.98,
+  "qa2_two-supporting-facts": 0.8267,
+  "qa3_three-supporting-facts": 0.6133,
+  "qa4_two-arg-relations": 0.85,
+  "qa5_three-arg-relations": 0.8167,
+  "qa6_yes-no-questions": 1.0,
+  "qa7_counting": 0.85,
+  "qa8_lists-sets": 0.8433,
+  "qa9_simple-negation": 1.0,
+  "qa10_indefinite-knowledge": 0.95,
+  "qa11_basic-coreference": 0.96,
+  "qa12_conjunction": 1.0,
+  "qa13_compound-coreference": 0.93,
+  "qa14_time-reasoning": 0.9267,
+  "qa15_basic-deduction": 1.0,
+  "qa16_basic-induction": 0.92,
+  "qa17_positional-reasoning": 0.51,
+  "qa18_size-reasoning": 0.91,
+  "qa19_path-finding": 0.1567,
+  "qa20_agents-motivations": 1.0
+ },
+ "world": {
+  "same": 0.918,
+  "held_names": 0.805,
+  "held_objects_places": 0.845,
+  "long": 0.891
+ },
+ "passages": {
+  "1": 0.295,
+  "2": 0.3033,
+  "3": 0.27,
+  "4": 0.3167,
+  "5": 0.2567,
+  "6": 0.2267,
+  "7+": 0.25
+ },
+ "passages_reader": {
+  "1": 0.3602,
+  "2": 0.3115,
+  "3": 0.2967,
+  "4": 0.3633,
+  "5": 0.2833,
+  "6": 0.31,
+  "7+": 0.2867
+ },
+ "passages_both": {
+  "1": 0.4406,
+  "2": 0.3689,
+  "3": 0.3433,
+  "4": 0.4133,
+  "5": 0.3033,
+  "6": 0.3233,
+  "7+": 0.2833
+ },
+ "passages_most_frequent": {
+  "1": 0.1762,
+  "2": 0.2869,
+  "3": 0.2967,
+  "4": 0.2833,
+  "5": 0.2367,
+  "6": 0.3233,
+  "7+": 0.2733
+ }
+}
