@@ -119,6 +119,7 @@ def add(tasks, allc):
     rng = np.random.default_rng(134); B = load()
     if not B["train"]: raise SystemExit(f"BOOKS: no books found in {DIRS}")
     tr, te = make(B["train"], N_TRAIN, rng, "train"), make(B["test"], N_TEST, rng, "test")
+    if int(E("BOOKS_EVAL_TRAIN", 0)): te = {k: tr[k][:N_TEST] for k in tr}                 # (a diagnosis: test on lessons it practised)
     for k in KINDS:
         if k in tasks: raise ValueError(f"book kind {k} is already used")
         for it in tr[k] + te[k]: it["cands"] = allc; it["y"] = -1
