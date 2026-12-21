@@ -38,3 +38,41 @@ they choose from their whole vocabulary, not 1,109 words, so the numbers are not
 - The learned A1 is not more brain-like than the cochlea, and random A1 cells fit better than either.
 - Hearing words adds little to the brain match beyond speech rate (.220 with speech rate added); VEGA's reader,
   which knows what words mean, fits far better (.348).
+
+# Stage 136: the ears speak the reader's language (21 Dec 2026)
+
+`scripts/ears_reader.py`. The Stage 135 belt (network 0) gets a new last layer that ends in the reader's own
+128-number word vector, trained 10 passes (softmax over cosine similarity to the reader vectors of the 4,108
+readable words heard at least twice). The reader (the app's `reader_s0` with its 5,000 grown words) is not changed.
+Tested on the 12 held-out stories (storytellers never heard). `hear2read_s0.json`.
+
+| test | result |
+|---|---|
+| heard word -> nearest of all 26,865 words VEGA can read | **55 % right** (top-10: 72 %) |
+| same, choosing among the 1,109 Stage 135 words | 56 % (the Stage 135 word classifier: 68 %) |
+| words VEGA can read but never heard (757 words) | not recognised (top-10 0.3 %); right word's median rank 5,840 of 26,865 (chance 13,433) |
+
+**Listening to a story.** The reader reads each held-out story from what the ears heard instead of from the text;
+next-word loss in nats per word (lower = it follows the story better):
+
+| the reader gets | loss |
+|---|---|
+| the text | 6.93 |
+| **the heard vectors** | **7.44** |
+| the heard vectors snapped to the nearest word | 7.71 |
+| nothing (every word unknown) | 10.30 |
+
+Hearing closes 85 % of the gap between hearing nothing and reading the text.
+
+**Brain check (UTS03, top-10 % reliable voxels).** The reader's state after the last 20 words:
+
+| reader driven by | all reliable | STS bank | middle temporal | inferior parietal | Broca (pars triangularis) | precuneus |
+|---|---|---|---|---|---|---|
+| speech rate only | .199 | .194 | .113 | .103 | .110 | .126 |
+| ears' word vector alone (no reader) | .211 | .237 | .135 | .104 | .119 | .111 |
+| **heard speech** | **.278** | .242 | .163 | .160 | .179 | .148 |
+| text | .335 | .290 | .212 | .213 | .249 | .216 |
+
+(Regions: both hemispheres, voxels with noise ceiling > 0.3.) Passing heard words through the reader lifts the
+match in the higher language areas well above hearing alone; about half the gap to reading the text remains, and
+it is largest where meaning is built (parietal, Broca, precuneus) - the cost of the 45 % of words misheard.
