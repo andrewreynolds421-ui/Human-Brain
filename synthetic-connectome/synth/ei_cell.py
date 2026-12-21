@@ -18,20 +18,30 @@ from .wired_rnn import Wiring, WiredRNN
 
 
 class EICell(nn.Module):
-    def __init__(self, input_size, condition="h01", seed=0, n_per_area=64, micro=2, data=None):
+    def __init__(self, input_size, condition="h01", seed=0, n_per_area=64, micro=2, data=None, size=None):
+        """size: exact number of units wanted (e.g. VEGA's P = 256). The smallest wiring with at least `size` units is
+        built and `size` of its units are kept at random (the rest are dropped from W, time constants and biases)."""
         super().__init__()
+        if size is not None:
+            n_per_area = 4
+            while Wiring(n_per_area=n_per_area, condition=condition, seed=seed, data=data).N < size:
+                n_per_area += 2
         w = Wiring(n_per_area=n_per_area, condition=condition, seed=seed, data=data)
         self.net = WiredRNN(w, n_in=1, n_out=1)          # only its weights, time constants and biases are used
-        self.hidden_size, self.input_size, self.micro = w.N, input_size, micro
-        self.U = nn.Linear(input_size, w.N)
+        keep = torch.arange(w.N) if size is None else torch.sort(torch.randperm(
+            w.N, generator=torch.Generator().manual_seed(seed))[:size]).values
+        self.register_buffer("keep", keep)
+        self.hidden_size, self.input_size, self.micro = len(keep), input_size, micro
+        self.U = nn.Linear(input_size, len(keep))
 
     def forward(self, inp, h=None):
         c = self.net
         if h is None:
             h = torch.zeros(inp.shape[0], self.hidden_size, device=inp.device)
-        W = c.weight()
-        alpha = torch.sigmoid(c.alpha_logit)[c.group]
-        b = c.bias[c.group]
+        k = self.keep
+        W = c.weight()[k][:, k]
+        alpha = torch.sigmoid(c.alpha_logit)[c.group][k]
+        b = c.bias[c.group][k]
         u = self.U(inp)
         x = h
         for _ in range(self.micro):
