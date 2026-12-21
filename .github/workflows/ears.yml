@@ -1,0 +1,115 @@
+# Stage 135: VEGA's ears, on this branch only. Triggered by a push of runs/ears_jobs.json.
+# prep (download the 84 spoken stories, cochleagram them) -> A1 per seed -> word sounds per seed x condition.
+# Results (JSON, logs) are pushed back to this branch under runs/ears_*; networks are kept as workflow artifacts.
+name: ears
+on:
+  push:
+    branches: [claude/project-thread-39nmw0]
+    paths: [runs/ears_jobs.json]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      seeds: ${{ steps.p.outputs.seeds }}
+      words: ${{ steps.p.outputs.words }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          d = json.load(open("runs/ears_jobs.json"))
+          print("seeds=" + json.dumps(d["seeds"]))
+          print("words=" + json.dumps([{"seed": s, "cond": c} for s in d["seeds"] for c in d["conds"]]))
+          PY
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy scipy soundfile
+      - name: TextGrids and cochleagrams of the 84 stories (OpenNeuro ds003020)
+        env: {EARS_DATA: /tmp/ears}
+        run: |
+          mkdir -p /tmp/ears/tg && cd /tmp/ears
+          B=https://s3.amazonaws.com/openneuro.org
+          curl -s "$B?list-type=2&prefix=ds003020/derivatives/TextGrids/&max-keys=1000" | grep -oE '<Key>[^<]+' | sed 's/<Key>//' > tg.list
+          cat tg.list | xargs -P 8 -I{} sh -c 'curl -s --retry 4 -o "tg/$(basename "{}")" "'$B'/{}"'
+          ls tg | wc -l
+          cd "$GITHUB_WORKSPACE/synthetic-connectome" && python3 scripts/ears.py prep --jobs 4
+          tar cf /tmp/ears.tar -C /tmp/ears tg coch
+      - uses: actions/upload-artifact@v4
+        with: {name: ears-data, path: /tmp/ears.tar, retention-days: 30, compression-level: 0}
+  a1:
+    needs: [plan, prep]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJson(needs.plan.outputs.seeds) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy scipy soundfile
+      - uses: actions/download-artifact@v4
+        with: {name: ears-data, path: /tmp}
+      - name: learn A1, seed ${{ matrix.seed }}
+        env: {EARS_DATA: /tmp/ears, EARS_RES: /tmp/res}
+        run: |
+          mkdir -p /tmp/ears && tar xf /tmp/ears.tar -C /tmp/ears
+          export A1_MIN=$(python3 -c 'import json;print(json.load(open("runs/ears_jobs.json")).get("a1_min",15))')
+          cd synthetic-connectome && python3 scripts/ears.py a1 --seed ${{ matrix.seed }} 2>&1 | tee /tmp/res_a1.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: "a1-s${{ matrix.seed }}", path: "/tmp/ears/models/a1_s${{ matrix.seed }}.pt", retention-days: 90}
+      - name: push the A1 description
+        run: |
+          D=runs/ears_a1_s${{ matrix.seed }}; mkdir -p $D; cp /tmp/res/*.json $D/; tail -c 100000 /tmp/res_a1.txt > $D/train.txt
+          git config user.name "vega-runs"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runs && git commit -q -m "ears a1 s${{ matrix.seed }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin claude/project-thread-39nmw0 && git push -q origin HEAD:claude/project-thread-39nmw0 && break; sleep $((RANDOM % 20 + 5)); done
+  words:
+    needs: [plan, a1]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.words) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy scipy soundfile
+      - uses: actions/download-artifact@v4
+        with: {name: ears-data, path: /tmp}
+      - uses: actions/download-artifact@v4
+        with: {name: "a1-s${{ matrix.job.seed }}", path: /tmp/ears/models}
+      - name: word sounds, ${{ matrix.job.cond }} seed ${{ matrix.job.seed }}
+        env: {EARS_DATA: /tmp/ears, EARS_RES: /tmp/res}
+        timeout-minutes: 330
+        run: |
+          mkdir -p /tmp/ears && tar xf /tmp/ears.tar -C /tmp/ears
+          export EPOCHS=$(python3 -c 'import json;print(json.load(open("runs/ears_jobs.json")).get("epochs",20))')
+          cd synthetic-connectome && python3 scripts/ears.py words --seed ${{ matrix.job.seed }} --cond ${{ matrix.job.cond }} 2>&1 | tee /tmp/train.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "belt-${{ matrix.job.cond }}-s${{ matrix.job.seed }}", path: "/tmp/ears/models/belt_*.pt", retention-days: 90}
+      - name: push the results (or the log)
+        if: always()
+        run: |
+          D=runs/ears_${{ matrix.job.cond }}_s${{ matrix.job.seed }}; mkdir -p $D
+          cp /tmp/res/*.json $D/ 2>/dev/null || true; tail -c 100000 /tmp/train.txt > $D/train.txt 2>/dev/null || true
+          echo "${{ job.status }}" > $D/status.txt
+          git config user.name "vega-runs"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runs && git commit -q -m "ears ${{ matrix.job.cond }} s${{ matrix.job.seed }}: ${{ job.status }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin claude/project-thread-39nmw0 && git push -q origin HEAD:claude/project-thread-39nmw0 && break; sleep $((RANDOM % 20 + 5)); done
