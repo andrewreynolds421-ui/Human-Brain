@@ -1,62 +1,185 @@
-[
- {
-  "name": "ei_gru_s0",
-  "script": "hippo_events.py",
-  "flags": "--sup 1",
-  "seed": 0,
-  "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
-  "batch": "s1-step4-2026-12-21",
-  "round": 1
- },
- {
-  "name": "ei_gru_s1",
-  "script": "hippo_events.py",
-  "flags": "--sup 1",
-  "seed": 1,
-  "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
-  "batch": "s1-step4-2026-12-21",
-  "round": 1
- },
- {
-  "name": "ei_dense_dale_s0",
-  "script": "hippo_events.py",
-  "flags": "--sup 1",
-  "seed": 0,
-  "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale",
-  "batch": "s1-step4-2026-12-21",
-  "round": 1
- },
- {
-  "name": "ei_dense_dale_s1",
-  "script": "hippo_events.py",
-  "flags": "--sup 1",
-  "seed": 1,
-  "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale",
-  "batch": "s1-step4-2026-12-21",
-  "round": 1
- },
- {
-  "name": "ei_h01_s0",
-  "script": "hippo_events.py",
-  "flags": "--sup 1",
-  "seed": 0,
-  "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=h01",
-  "batch": "s1-step4-2026-12-21",
-  "round": 1
- },
- {
-  "name": "ei_h01_s1",
-  "script": "hippo_events.py",
-  "flags": "--sup 1",
-  "seed": 1,
-  "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=h01",
-  "batch": "s1-step4-2026-12-21",
-  "round": 1
- }
-]
+{
+ "per_machine": 2,
+ "jobs": [
+  {
+   "name": "ei_gru_s2",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 2,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_gru_s3",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 3,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_gru_s4",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 4,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_gru_s5",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 5,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_dense_dale_s2",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 2,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_dense_dale_s3",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 3,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_dense_dale_s4",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 4,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_dense_dale_s5",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 5,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_h01_s2",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 2,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=h01",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_h01_s3",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 3,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=h01",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_h01_s4",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 4,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=h01",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_h01_s5",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 5,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=h01",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_dense_dale_m4_s0",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 0,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale PFC_MICRO=4",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_dense_dale_m4_s1",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 1,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale PFC_MICRO=4",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_dense_dale_m4_s2",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 2,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale PFC_MICRO=4",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_dense_dale_m4_s3",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 3,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale PFC_MICRO=4",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_dense_dale_m4_s4",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 4,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale PFC_MICRO=4",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  },
+  {
+   "name": "ei_dense_dale_m4_s5",
+   "script": "hippo_events.py",
+   "flags": "--sup 1",
+   "seed": 5,
+   "questions": 160000,
+   "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale PFC_MICRO=4",
+   "batch": "s1-step4-2026-12-21",
+   "round": 2
+  }
+ ]
+}
