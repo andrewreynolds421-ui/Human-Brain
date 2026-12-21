@@ -1122,7 +1122,11 @@ def main():
                 elif WIKI_SHARE and WIKI_QA and 0 < sum(t in WQ.KINDS for t in T) < len(T):    # Stage 127: this share of task batches is reading (the subject's pages)
                     wk = np.array([t in WQ.KINDS for t in T]); pk = wk if rng.random() < WIKI_SHARE else ~wk
                     ts = rng.choice(np.nonzero(pk)[0], n, p=tw[pk] / tw[pk].sum())
-                else: ts = rng.choice(len(T), n, p=tw)
+                else:
+                    p_ = tw
+                    if BOOK_SHARE and any(t in (71, 72) for t in T):                          # Stage 135: book speech gets a fixed share; the rest by the usual weights
+                        bk = np.array([t in (71, 72) for t in T]); p_ = np.where(bk, BOOK_SHARE / bk.sum(), np.asarray(tw) * (1 - BOOK_SHARE) / max(1e-9, float(np.asarray(tw)[~bk].sum())))
+                    ts = rng.choice(len(T), n, p=p_ / p_.sum())
                 out = []
                 for k in ts:
                     tr = tasks[T[k]]["train"]; out.append(clutter(augment(tr[int(rng.integers(len(tr)))], T[k])))
@@ -1141,7 +1145,7 @@ def main():
             err = np.array([1 - accuracy(tasks[t][src][:64]) for t in T])
             tw = 0.5 / len(T) + 0.5 * (err + 0.02) / (err + 0.02).sum()
             return err
-        PASS = None; STUDY = None
+        PASS = None; STUDY = None; BOOK_SHARE = float(os.environ.get("BOOK_SHARE", 0))
         if os.environ.get("PASSAGES"):
             raw = json.load(gzip.open(os.environ["PASSAGES"], "rt")); PASS = {sp: {b: [passage_item(it) for it in raw[sp][b]] for b in raw[sp]} for sp in raw}
         path = os.path.join(DATA, f"{tag}s{a.seed}.pt"); ck = path + ".ckpt"; start = 0; log = []; t0 = time.time(); last = time.time(); used = 0.0; CK_NIGHT = None; NIGHT = None
