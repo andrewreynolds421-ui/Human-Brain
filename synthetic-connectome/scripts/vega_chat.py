@@ -23,7 +23,7 @@ TAG = "@@VEGA "                                    # the worker's replies; anyth
 # What each network is, and the switches it was trained with (only those that shape the network; data switches are left out).
 NETS = {
     "conversation": dict(
-        title="Conversation", run="b134r_books", speaks=True,    # Stages 133-134: knows itself and the speaker (I / you); speech practised on books
+        title="Conversation", run="b135_books", speaks=True,     # Stages 133-134: knows itself and the speaker (I / you); speech practised on books
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
         env=dict(LIFE="store", DIALOG="1", WORLD="big", QKINDS="more", DAY_SUP="1", HOPS="5", COPY="1", SELF="1")),
     "stories": dict(
