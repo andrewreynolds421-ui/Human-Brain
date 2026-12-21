@@ -16,7 +16,7 @@ test stories). A word is cut out of running speech using the dataset's word timi
 | cochlea + belt (no A1) | 64.8 / 64.4 % | 88 % |
 | cochlea + random A1 + belt | 60.9 / 61.2 % | 86 % |
 | sounds paired with the wrong words (control) | 6.8 / 6.8 % (= always the commonest word) | 21 % |
-| random A1, 40 epochs instead of 20 | 59.8 / see runs | |
+| random A1, 40 epochs instead of 20 | 59.8 / 59.8 % (longer training did not help) | |
 
 People recognise words cut out of fluent speech only about half the time (Pollack & Pickett 1964), though
 they choose from their whole vocabulary, not 1,109 words, so the numbers are not directly comparable.
