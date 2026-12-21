@@ -137,4 +137,13 @@ the new slots start with ~2 % of the answer mix). Then 480k questions (`r135_*`)
 | stories | 2.78 / 19 | 2.89 / 17 | 2.60 / 18 | **2.52 / 19** |
 | conversation | 12.98 / 8 | 12.83 / 9 | 12.85 / 8 | **12.49 / 10** |
 
-Room to think helps at once (untrained column), and training adds more. Round 2 (`r135b_*`) is running.
+Room to think helps at once (untrained column), and training adds more. Two more rounds (`r135b_*`, `r135c_*`):
+
+| mean battery error / tests passed at 95 % | previous VEGA | round 1 | round 2 | round 3 |
+|---|---|---|---|---|
+| reading | 9.93 / 18 | 10.21 / 20 | **10.03 / 21** | 10.06 / 20 |
+| stories | 2.78 / 19 | 2.52 / 19 | 2.32 / 19 | **2.25 / 20** |
+| conversation | 12.98 / 8 | 12.49 / 10 | **12.09 / 9** | 12.24 / 10 |
+
+Reading and conversation level off after round 2, stories still edges down. Best set: r135b_read, r135c_stories,
+r135b_conv (reader v1, 8 thought slots). Still behind the previous VEGA: Wikipedia fill-in (.59 vs .68).
