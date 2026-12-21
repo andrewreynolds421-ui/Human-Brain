@@ -1,0 +1,62 @@
+[
+ {
+  "name": "ei_gru_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1",
+  "seed": 0,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
+  "batch": "s1-step4-2026-12-21",
+  "round": 1
+ },
+ {
+  "name": "ei_gru_s1",
+  "script": "hippo_events.py",
+  "flags": "--sup 1",
+  "seed": 1,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
+  "batch": "s1-step4-2026-12-21",
+  "round": 1
+ },
+ {
+  "name": "ei_dense_dale_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1",
+  "seed": 0,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale",
+  "batch": "s1-step4-2026-12-21",
+  "round": 1
+ },
+ {
+  "name": "ei_dense_dale_s1",
+  "script": "hippo_events.py",
+  "flags": "--sup 1",
+  "seed": 1,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=dense_dale",
+  "batch": "s1-step4-2026-12-21",
+  "round": 1
+ },
+ {
+  "name": "ei_h01_s0",
+  "script": "hippo_events.py",
+  "flags": "--sup 1",
+  "seed": 0,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=h01",
+  "batch": "s1-step4-2026-12-21",
+  "round": 1
+ },
+ {
+  "name": "ei_h01_s1",
+  "script": "hippo_events.py",
+  "flags": "--sup 1",
+  "seed": 1,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=h01",
+  "batch": "s1-step4-2026-12-21",
+  "round": 1
+ }
+]

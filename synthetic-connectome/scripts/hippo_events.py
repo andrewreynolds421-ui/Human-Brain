@@ -89,6 +89,9 @@ KNOW = False         # Stage 105 step 2: a familiarity check - does memory hold 
 MONITOR = False      # Stage 105 step 2: inner speech - VEGA reads back what it said and learns to understand it as it meant it
 WM_SLOTS = 0         # Stage 106a: prefrontal working memory as separate slots; a basal-ganglia-like gate picks which slot each new
                      # thought goes into, or none (PBWM, O'Reilly & Frank 2006), and the slots are read by attention
+PFC_CELL = os.environ.get("PFC_CELL", "gru")   # S1 step 4 (side study, 21 Dec 2026): "gru" (default) or a synth.wired_rnn condition, e.g. "dense_dale" =
+# the prefrontal working memory as a signed excitatory/inhibitory rate network (synth/ei_cell.py, EICell) instead of a GRU
+PFC_FRESH = int(os.environ.get("PFC_FRESH", 0))   # 1: under INIT_PT, start the prefrontal cell from scratch (the GRU control for a fresh EICell)
 SMALL = float(os.environ.get("SMALL", 0))   # Stage 127: a small learner brain - the memory network's own widths (prefrontal P, gist and role D, working-memory
                      # slots, the answer / loop / speech hidden layers) times SMALL; the reader (language cortex) is shared and unchanged. 0 / unset: full size
 D_SLOT = 128 if not SMALL else max(8, round(128 * SMALL))
@@ -302,7 +305,7 @@ def build(M, seed):
             super().__init__()
             s.wk = nn.Linear(E, D_KEY); s.pp = nn.Linear(D_KEY, N_DG)                              # EC -> DG / CA3 key (as Stage 75)
             s.ksal = nn.Linear(H, 1); s.sal = nn.Linear(E, 1); s.sproj = nn.Linear(H, D)           # key strength (role), importance, event gist
-            s.pfc0 = nn.Linear(H, P); s.pfc = nn.GRUCell((1 + NR) * E + D + (D_REL if REL == 2 else 0), P)                             # prefrontal working memory
+            s.pfc0 = nn.Linear(H, P); s.pfc = nn.GRUCell((1 + NR) * E + D + (D_REL if REL == 2 else 0), P) if PFC_CELL == "gru" else __import__("synth.ei_cell", fromlist=["EICell"]).EICell((1 + NR) * E + D + (D_REL if REL == 2 else 0), condition=PFC_CELL, seed=seed, size=P)                             # prefrontal working memory
             s.cue_q = nn.Linear(P, E); s.qs = nn.Linear(P, D); s.tw = nn.Linear(P, 3)              # cue word, gist cue, time (recency / before / after)
             s.beta = nn.Parameter(torch.tensor(10.0)); s.temp = nn.Parameter(torch.tensor(5.0))
             s.reent = nn.Sequential(nn.Linear(E + P, HID), nn.Tanh(), nn.Linear(HID, E))           # big loop (Stage 84); starts as a copy
@@ -724,6 +727,7 @@ def main():
     if REL == 3 and not a.roles: ap.error("--rel 3 reads facts by role: it needs --roles")
     ENTITIES = a.entities; REWARD = a.reward; HINDSIGHT = a.hindsight; ROLES = a.roles; SEM = a.sem; SPACE_SUP = a.space_sup; SPACE = a.space or a.space_sup
     os.makedirs(OUT, exist_ok=True); os.makedirs(DATA, exist_ok=True); tag = f"events_sup{a.sup}_" + ("roles_" if a.roles else "") + ("sem_" if a.sem else "") + ("spacesup_" if a.space_sup else "space_" if a.space else "") + ("entities_" if a.entities else "") + ("reward_" if a.reward else "") + ("hindsight_" if a.hindsight else "") + ("bigreader_" if os.environ.get("BIG_READER") else "") + ("val_" if a.val else "") + (f"wd{a.wd:g}_" if a.wd else "") + (f"{a.sched}_" if a.sched else "") + (f"drop{a.drop:g}_" if a.drop else "") + ("mix_" if a.mix else "") + ("prio_" if a.prio else "") + (f"fade{a.fade:g}_" if a.fade else "") + (f"aug{a.aug:g}_" if a.aug else "") + (f"rel{a.rel}_" if a.rel else "") + (f"life{LIFE}_" if LIFE else "") + (f"lifemix{LIFE_MIX}_" if LIFE_MIX else "") + ("daysup_" if DAY_SUP else "") + ("dayrec_" if DAY_RECALL else "") + ("day_" if a.daystamp else "") + ("speak_" if a.speak else "") + ("know_" if a.know else "") + ("monitor_" if a.monitor else "") + (f"wm{a.wm}_" if a.wm else "") + ("think_" if a.think else "") + ("conclude_" if a.conclude else "") + ("seq_" if a.seq else "") + ("ponder_" if a.ponder else "") + ("chain_" if os.environ.get("CHAIN_DIR") else "") + (f"h{HOPS}_" if HOPS != 3 else "") + ("wiki_" if WIKI_QA else "") + (f"small{SMALL:g}_" if SMALL else "") + os.environ.get("EV_TAG", "")
+    if PFC_CELL != "gru" or PFC_FRESH: tag += f"pfc_{PFC_CELL}{'_fresh' if PFC_FRESH else ''}_"   # S1 step 4: own file names
 
     def run(M, C, tok, seed, res):
         torch = M.torch; torch.set_num_threads(int(os.environ.get("THREADS", 2)))
@@ -1133,7 +1137,7 @@ def main():
             z = torch.load(ck, weights_only=False); net.load_state_dict(z["net"]); opt.load_state_dict(z["opt"]); start = z["step"]; log = z["log"]; rng.bit_generator.state = z["rng"]; used = z.get("used", 0.0); CK_NIGHT = z.get("night")
             print("resumed at step", start, flush=True)
         if start == 0 and os.environ.get("INIT_PT") and not os.path.exists(path):
-            sd0 = fix_keys(torch.load(os.environ["INIT_PT"])); own = net.state_dict(); bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape]
+            sd0 = fix_keys(torch.load(os.environ["INIT_PT"])); own = net.state_dict(); bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape] + [k for k in sd0 if k.startswith("pfc.") and (PFC_FRESH or PFC_CELL != "gru")]
             if SMALL and bad: sd0, bad = narrow_init(sd0, own, bad)                       # Stage 127: the small brain starts from the full one's leading units
             print("not carried over (size changed):", bad); print(net.load_state_dict({k: v for k, v in sd0.items() if k not in bad}, strict=False)); print("warm start from", os.environ["INIT_PT"], flush=True)
             rd_ = os.environ["INIT_PT"][:-3] + "_reader.pt"                                        # a network trained with nights carries the reader they made
