@@ -218,3 +218,28 @@ def brain(seed, W=20):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("cmd"); ap.add_argument("--seed", type=int, default=0); a = ap.parse_args()
     {"train": train, "test": test, "brain": brain}[a.cmd](a.seed)
+
+
+# ---------------------------------------------------------------- Stage 137b: top-down help from the reader
+def decode(M, H, utt_lens, scale, lam, allr, T, K=50):
+    """Pick each heard word with the reader's expectation: score = log p_ears(word) + lam * log p_reader(word | the words
+    picked so far in this utterance). MODEL: top-down prediction in speech perception - listeners hear a word more easily
+    when context predicts it (Miller, Heise & Lichten 1951; predictive coding accounts, e.g. Sohoglu et al. 2012).
+    lam = 0 is the ears alone. Returns readable-word indices into allr."""
+    g = GV.fused(M); m = M.m; null = m.null.reshape(1, 1, -1)
+    lpe = torch.log_softmax(cos_logits(H, T, scale), 1)
+    top = lpe.topk(K, 1); ids_all = allr
+    out = []; k = 0
+    bos = m.e(torch.tensor([[1]]))
+    with torch.no_grad():
+        for n in utt_lens:
+            h = None; x = torch.cat([bos, torch.zeros_like(null)], -1)
+            for t in range(n):
+                o, h = g(x, h)
+                lr = m.o.log_prob(torch.cat([o[:, -1], null[:, 0]], -1))[0]              # over the reader's own words
+                cand = ids_all[top.indices[k]]
+                rl = torch.where(cand < M.V, lr[cand.clamp(max=M.V - 1)], lr[3])         # grown words: as <unk>
+                best = int(top.indices[k][int((top.values[k] + lam * rl).argmax())])
+                out.append(best)
+                x = torch.cat([m.e(ids_all[best].reshape(1, 1)), null], -1); k += 1
+    return out

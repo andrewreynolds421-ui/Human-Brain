@@ -97,3 +97,9 @@ The question is given as text; the story is given three ways.
   are looser than written text.
 - Verdict: VEGA can answer some questions about a story it heard, clearly above the control, but hearing is the
   bottleneck - it mishears half the words.
+
+**Top-down help (Stage 137b, negative).** `ears_reader.decode`: each heard word picked by log p(ears) + lam x log p(reader's
+next-word prediction, given the words picked so far in the utterance), from the ears' top 50. Words right among readable
+words on the 6 choice stories: lam 0: 54.3 %, 0.3: 54.3 %, 0.6: 51.4 %, 1.0: 45.4 %. The reader's expectation does not
+help: on spoken stories it predicts the next word poorly (6.9 nats a word, about 1 in 1,000), too weakly to correct the
+ears. Not used.
