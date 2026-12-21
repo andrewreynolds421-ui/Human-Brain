@@ -186,6 +186,8 @@ def describe_fields(w):
 
 def load_a1(torch, seed, cond):
     ck = torch.load(DATA / "models" / f"a1_s{seed}.pt", weights_only=False)
+    if cond == "randa1":
+        torch.manual_seed(seed)                                                          # the same random fields every time
     net = a1_net(torch)
     if cond != "randa1":
         net.load_state_dict(ck["state"])
