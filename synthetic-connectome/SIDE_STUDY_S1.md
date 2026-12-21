@@ -491,3 +491,21 @@ table p = 0.08; MICrONS measured vs h01 p = 0.91.
   good as any measured wiring. For VEGA that points to `synth/ei_cell.py` with `condition="dense_dale"` as the
   brain-like working memory to try against the GRU (step 4), not to neuron-level wiring.
 * Verdict: S1 stays a side study; the measured wiring is not promoted.
+
+## Step 4: the signed cortex as VEGA's working memory (test branch `claude/s1-ei-pfc`)
+
+VEGA's prefrontal working memory (`hippo_events.py` `s.pfc`, a 256-unit GRUCell) replaced by `synth/ei_cell.py`
+EICell (256 rate units, Dale signs) via `PFC_CELL`; default stays `gru`. Trained from scratch, `--sup 1`,
+160,000 questions, bAbI + book passages, 6 seeds per arm, on GitHub's machines (`.github/workflows/vega-ei.yml` on
+the test branch; ~15 min per network). Results in `runs/ei_*` on that branch.
+
+| Working memory | bAbI mean (6 seeds) | tasks >= 95 % | qa3 (3 facts) | passages | vs GRU |
+|---|---|---|---|---|---|
+| GRU (current VEGA) | 85.5 % | 9.0 | 60 % | 30.5 % | - |
+| Signed dense (dense_dale) | 84.3 % | 8.3 | 55 % | 29.8 % | -1.2, p = 0.006 |
+| H01-wired | 83.3 % | 7.3 | 49 % | 30.0 % | -2.2, p = 0.002 |
+| Signed dense, 4 micro steps | 83.1 % | 7.8 | 50 % | 29.6 % | -2.4, p = 0.001 |
+
+The GRU stays ahead by 1-2 points on every seed; giving the signed cortex more steps per item does not help. The GRU
+has ~3x the trainable weights (429k vs 144k) and multiplicative gates, which the rate network lacks. Verdict: the
+signed cortex is not promoted into VEGA.
