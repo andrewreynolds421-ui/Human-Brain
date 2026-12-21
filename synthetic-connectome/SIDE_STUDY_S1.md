@@ -447,3 +447,47 @@ hippocampus solves 1-link recall whenever the cue is right). 8,000 batches, 4 se
 * Find out why dense fails (too many weights for 8,000 batches, or no inhibition): a dense signed (Dale) control.
 
 Cost: about 9 h on 4 CPU cores. No GPU.
+
+## Runs 8 and 9: 8 seeds, up to 32,000 batches, dense controls and MICrONS wiring
+
+Same task as run 7 (`Q_CONJ=1`: the item is (a+b) mod 6 of two cue words, then 1-3 hippocampal recall links),
+`EARLY_STOP=8` (stop at >= 99.5 % or after 4,000 batches without improvement), 8 seeds per cortex. Run on GitHub's
+free machines (`.github/workflows/s1.yml`, 18 shards of 4 networks, 20 Dec 16:10 - 21 Dec 01:10 UTC).
+Run 9 wires the cortex from the MICrONS v1412 proofread column (1,352 neurons, 75,280 connected pairs, mouse VISp,
+`synth/microns_wiring.py`); its rewire keeps every neuron's in- and out-degree, its table draws a new mask from the
+column's own 8 x 8 type-to-type probabilities.
+
+| Run | Cortex | test accuracy per seed 0-7 (%) | mean | seeds >= 95 % | 3-link mean |
+|---|---|---|---|---|---|
+| 8 | Dense, Dale signs, every weight trained | 100 / 100 / 100 / 100 / 100 / 73 / 85 / 44 | 88 % | 5/8 | 79 % |
+| 8 | H01 matched rewire | 70 / 99 / 100 / 100 / 64 / 63 / 42 / 100 | 80 % | 4/8 | 65 % |
+| 8 | H01 table | 74 / 99 / 78 / 42 / 100 / 100 / 70 / 68 | 79 % | 3/8 | 64 % |
+| 8 | Shuffled H01 table | 99 / 42 / 66 / 85 / 22 / 100 / 42 / 43 | 62 % | 2/8 | 44 % |
+| 8 | Dense, no signs (free) | 25 / 24 / 24 / 26 / 24 / 23 / 24 / 25 | 24 % | 0/8 | 14 % |
+| 8 | Dense, Dale signs, per-pathway scales only | 25 / 26 / 25 / 19 / 25 / 25 / 23 / 25 | 24 % | 0/8 | 11 % |
+| 9 | MICrONS degree-preserving rewire | 100 / 71 / 100 / 77 / 79 / 100 / 100 / 100 | 91 % | 5/8 | 81 % |
+| 9 | MICrONS measured partners | 100 / 90 / 67 / 69 / 64 / 67 / 99 / 84 | 80 % | 2/8 | 63 % |
+| 9 | MICrONS type table | 100 / 71 / 36 / 62 / 43 / 83 / 84 / 100 | 72 % | 2/8 | 53 % |
+
+Permutation tests on the 8 seed means (two-sided): h01 vs free p = 0.0004; dense_dale vs h01 p = 0.38; h01 vs
+rewire_matched p = 0.97; h01 vs shuffle p = 0.21; MICrONS measured vs its rewire p = 0.14; MICrONS rewire vs type
+table p = 0.08; MICrONS measured vs h01 p = 0.91.
+
+1. **Dale's law plus enough trainable freedom is what makes the task learnable.** Both dense nets without that
+   combination sit at guessing level on all 8 seeds: no signs (free), or signs but only one trained scale per pathway
+   (dense_pathway). Dense with signs and every weight trained is the best cortex (88 %, 5/8 perfect). Sparse wiring
+   with per-pathway scales also works (79-91 %): sparsity gives each unit a different input mix, which a dense mask
+   with shared pathway scales does not.
+2. **The measured partners are not what helps.** H01 = its matched rewire (79 vs 80 %), and MICrONS's measured
+   partners do worse than the same neurons rewired with degrees kept (80 vs 91 %, p = 0.14). Keeping each neuron's
+   degree may matter (MICrONS rewire vs type table 91 vs 72 %, p = 0.08), but no wiring comparison passes p < 0.05.
+3. **Human (H01) and mouse (MICrONS) wiring train equally well** (79 vs 80 %).
+4. Seed spread is large for every working cortex (42-100 %): one seed proves nothing either way.
+
+## What it means for S1 (after run 9)
+
+* The pre-registered test (measured wiring beats a degree-preserving rewire) failed again, now on two datasets.
+* Robust result: excitatory/inhibitory signs (Dale's law) are needed; with them, a dense trainable net is at least as
+  good as any measured wiring. For VEGA that points to `synth/ei_cell.py` with `condition="dense_dale"` as the
+  brain-like working memory to try against the GRU (step 4), not to neuron-level wiring.
+* Verdict: S1 stays a side study; the measured wiring is not promoted.
