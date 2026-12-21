@@ -34,7 +34,13 @@ from .wired_rnn import DT_MS, GAIN, column_data, _degree_preserving_rewire
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data", "microns_column_v1412.npz")   # proofread; v117 file kept for reference
 LAYER_EDGES = (580.0, 720.0, 880.0)       # ASSUMED, um
-CONDITIONS = ("microns", "microns_rewire", "microns_table")
+CONDITIONS = ("microns", "microns_rewire", "microns_table", "microns_human", "microns_human_rewire")
+# Human-shaped column (run 10), from Loomba et al. 2022 (Science, connectomic comparison of mouse and human cortex):
+# the interneuron pool is ~2.5x larger in human, the interneuron-to-interneuron network ~10x expanded, and the
+# inhibitory/excitatory input balance onto pyramidal cells is not much changed.
+HUMAN_I_FACTOR = 2.5        # interneurons x2.5 (Loomba 2022)
+HUMAN_II_NETWORK = 10.0     # I->I synapse count x10 (Loomba 2022); with 2.5x more cells that is x1.6 in probability
+                            # (10 / 2.5^2): ASSUMED reading of "10x expanded"
 
 
 class MicronsWiring:
@@ -44,15 +50,24 @@ class MicronsWiring:
         y, exc, pre, post, size = z["y_um"], z["exc"].astype(bool), z["pre"], z["post"], z["size"]
         d = data or column_data()
         rng = np.random.default_rng(seed)
-        N = self.N = len(y)
+        N = len(y)
         pops = list(d["pops"])                                   # L23E L23F L23N L4E ... (12)
         lname = ("L23", "L4", "L5", "L6")
         if "pop" in z:                                           # v1412 file: populations from the fine cell types
-            self.pop_of = np.array([pops.index(str(p)) for p in z["pop"]])
+            pop_of = np.array([pops.index(str(p)) for p in z["pop"]])
             layer = np.array([lname.index(str(p)[:-1]) for p in z["pop"]])
         else:                                                    # v117 file: layer from depth, all I cells "F"
             layer = np.searchsorted(LAYER_EDGES, y)              # 0..3 = L2/3, L4, L5, L6
-            self.pop_of = np.array([pops.index(lname[l] + ("E" if e else "F")) for l, e in zip(layer, exc)])
+            pop_of = np.array([pops.index(lname[l] + ("E" if e else "F")) for l, e in zip(layer, exc)])
+        mask = np.zeros((N, N), bool)
+        strength = np.zeros((N, N), np.float32)
+        mask[post, pre] = True                                   # W[target, source]
+        strength[post, pre] = size / size.mean()
+        np.fill_diagonal(mask, False)
+        if condition.startswith("microns_human"):
+            mask, strength, exc, pop_of, layer = _humanize(mask, strength, exc, pop_of, layer, rng)
+            N = len(exc)
+        self.N, self.pop_of = N, pop_of
         self.pops, self.condition, self.seed = pops, condition, seed
         self.area_of = np.zeros(N, int)
         self.group = self.pop_of.copy()                         # one area: group = population
@@ -62,11 +77,6 @@ class MicronsWiring:
         self.in_idx = np.nonzero(self.pop_of == pops.index("L4E"))[0]
         self.out_idx = np.nonzero(self.pop_of == pops.index("L5E"))[0]
 
-        mask = np.zeros((N, N), bool)
-        strength = np.zeros((N, N), np.float32)
-        mask[post, pre] = True                                   # W[target, source]
-        strength[post, pre] = size / size.mean()
-        np.fill_diagonal(mask, False)
         cls = layer * 2 + (~exc).astype(int)                     # 8 classes for the measured table
         P8 = np.zeros((8, 8))
         for a in range(8):
@@ -78,7 +88,7 @@ class MicronsWiring:
         prob = P8[cls][:, cls]
         np.fill_diagonal(prob, 0.0)
         self.rewire_fraction, slots = 0.0, None
-        if condition == "microns_rewire":
+        if condition in ("microns_rewire", "microns_human_rewire"):
             mask, self.rewire_fraction, slots = _degree_preserving_rewire(mask, exc.astype(int), rng)
         elif condition == "microns_table":
             mask = rng.random((N, N)) < prob
@@ -92,7 +102,7 @@ class MicronsWiring:
         self.alpha0 = np.clip(DT_MS / d["tau_m"][self.pop_of], 0.05, 1.0).astype(np.float32)
         G = self.n_groups
         self.label = (self.group[:, None] * G + self.group[None, :]).astype(np.int64)
-        if condition == "microns_rewire":                       # moved connections keep label and strength
+        if condition in ("microns_rewire", "microns_human_rewire"):   # moved connections keep label and strength
             tgt, src, (ot, os_) = slots
             lab, base = self.label.copy(), self.base.copy()
             lab[tgt, src] = self.group[ot] * G + self.group[os_]
@@ -105,3 +115,30 @@ class MicronsWiring:
                     sizes=dict(zip(self.pops, map(int, self.sizes))),
                     rewired_edges_per_edge=round(self.rewire_fraction, 3), P8=np.round(self.P8, 4).tolist(),
                     n_in=int(len(self.in_idx)), n_out=int(len(self.out_idx)))
+
+
+def _humanize(mask, strength, exc, pop_of, layer, rng):
+    """Human-shaped column: clone interneurons to HUMAN_I_FACTOR x as many (each clone copies its parent's inputs
+    and outputs: ASSUMED), thin I->E connections so each pyramidal cell keeps its number of inhibitory inputs
+    (balance unchanged), and add random I->I connections until the I->I synapse count is HUMAN_II_NETWORK x the
+    mouse column's."""
+    inh = np.nonzero(~exc)[0]
+    n_new = int(round(len(inh) * (HUMAN_I_FACTOR - 1)))
+    parents = np.concatenate([np.tile(inh, n_new // len(inh)), rng.choice(inh, n_new % len(inh), replace=False)])
+    idx = np.concatenate([np.arange(len(exc)), parents])          # every new unit's original neuron
+    ii0 = mask[np.ix_(~exc, ~exc)].sum()
+    mask, strength = mask[np.ix_(idx, idx)].copy(), strength[np.ix_(idx, idx)].copy()
+    exc, pop_of, layer = exc[idx], pop_of[idx], layer[idx]
+    np.fill_diagonal(mask, False)
+    I, E = ~exc, exc
+    ie = np.zeros_like(mask); ie[np.ix_(E, I)] = True              # I -> E entries (target E, source I)
+    mask &= ~(ie & (rng.random(mask.shape) > 1.0 / HUMAN_I_FACTOR))
+    ii = np.zeros_like(mask); ii[np.ix_(I, I)] = True; np.fill_diagonal(ii, False)
+    need = int(round(ii0 * HUMAN_II_NETWORK)) - int((mask & ii).sum())
+    free_t, free_s = np.nonzero(ii & ~mask)
+    if need > 0:
+        pick = rng.choice(len(free_t), min(need, len(free_t)), replace=False)
+        mask[free_t[pick], free_s[pick]] = True
+        strength[free_t[pick], free_s[pick]] = 1.0
+    strength[~mask] = 0.0
+    return mask, strength, exc, pop_of, layer

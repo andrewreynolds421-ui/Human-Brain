@@ -1,5 +1,5 @@
 #!/bin/bash
-# One S1 network on a GitHub machine (or anywhere): s1_ci_job.sh <run8|run9> <condition> <seed>
+# One S1 network on a GitHub machine (or anywhere): s1_ci_job.sh <run8|run9|run10> <condition> <seed>
 # Same settings as results/s1_wired_run8/run8.sh and results/s1_wired_run9/run9.sh, but path-independent.
 set -u
 cd "$(dirname "$0")/.."
@@ -7,6 +7,7 @@ run=$1; c=$2; s=$3
 case $run in
   run8) OUT=results/s1_wired_run8; TAG=_r8;;
   run9) OUT=results/s1_wired_run9; TAG=_r9;;
+  run10) OUT=results/s1_wired_run10; TAG=_r10;;
 esac
 mkdir -p $OUT
 [ -f $OUT/done_${c}_${s} ] && exit 0

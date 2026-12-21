@@ -129,3 +129,14 @@ def test_dense_controls():
         assert w.mask.mean() > 0.95
         sign = torch.tensor(w.sign, dtype=torch.float32)
         assert ((W * sign[None, :]) >= 0).all()
+
+
+def test_microns_human_column():
+    import numpy as np
+    from synth.microns_wiring import MicronsWiring, HUMAN_I_FACTOR, HUMAN_II_NETWORK
+    m, h = MicronsWiring("microns"), MicronsWiring("microns_human", seed=1)
+    em, im, eh, ih = m.sign > 0, m.sign < 0, h.sign > 0, h.sign < 0
+    assert abs(ih.sum() / im.sum() - HUMAN_I_FACTOR) < 0.01
+    assert abs(h.mask[np.ix_(ih, ih)].sum() / m.mask[np.ix_(im, im)].sum() - HUMAN_II_NETWORK) < 0.01
+    # inhibitory inputs per pyramidal cell about unchanged
+    assert abs(h.mask[np.ix_(eh, ih)].sum(1).mean() / m.mask[np.ix_(em, im)].sum(1).mean() - 1) < 0.05

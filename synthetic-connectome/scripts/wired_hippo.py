@@ -37,6 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 from synth.wired_rnn import CONDITIONS, PER_WEIGHT, Wiring, WiredRNN, column_data  # noqa: E402
+from synth.microns_wiring import CONDITIONS as MICRONS_CONDITIONS  # noqa: E402
 import wired_study as ws  # noqa: E402
 import hippo_wired as hw  # noqa: E402
 
@@ -355,7 +356,7 @@ def _one(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--condition", default="h01", choices=CONDITIONS + ("microns", "microns_rewire", "microns_table"))
+    ap.add_argument("--condition", default="h01", choices=CONDITIONS + MICRONS_CONDITIONS)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=8000)
     ap.add_argument("--no_hippo", action="store_true")
