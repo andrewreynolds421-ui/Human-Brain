@@ -76,3 +76,24 @@ Hearing closes 85 % of the gap between hearing nothing and reading the text.
 (Regions: both hemispheres, voxels with noise ceiling > 0.3.) Passing heard words through the reader lifts the
 match in the higher language areas well above hearing alone; about half the gap to reading the text remains, and
 it is largest where meaning is built (parietal, Broca, precuneus) - the cost of the 45 % of words misheard.
+
+# Stage 137: answering questions about a story VEGA heard (21 Dec 2026)
+
+`scripts/ears_listen.py`, `listen_s0.json`. 720 fill-in-the-blank questions from the 12 held-out stories, made exactly as
+VEGA's Wikipedia reading test makes them (5-20 utterances, cut at pauses of 0.25 s; one utterance with a content word
+replaced by "what"; VEGA must find where it was said and copy the word). The app's reading network, unchanged, answers.
+The question is given as text; the story is given three ways.
+
+| the story given as | right | found the right utterance |
+|---|---|---|
+| the transcript (reading) | **36.9 %** | 85 % |
+| what VEGA's ears heard (each word = the reader word the ears chose) | **5.8 %** | 45 % |
+| a different part of the story (control) | 1.5 % | 9 % |
+
+- Only 33 % of the answer words were heard right (content words are rarer and harder than the 55 % average), and only
+  50 % of all words in these passages. When the answer word was heard right, VEGA answered 16 % right (reading: 37 %):
+  the misheard words around it also make the utterance harder to find.
+- Reading these speech transcripts (37 %) is already harder for VEGA than Wikipedia pages (56-68 %): spoken stories
+  are looser than written text.
+- Verdict: VEGA can answer some questions about a story it heard, clearly above the control, but hearing is the
+  bottleneck - it mishears half the words.
