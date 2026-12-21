@@ -125,3 +125,16 @@ fill-in .592 (previous .677). Third round (`r134M_*`, 1.44M questions in all):
 | conversation: mean error (check set) / passages | 12.98 (13.85) / .433 | 12.83 (13.59) / .453 |
 
 Conversation now beats the previous VEGA, stories is level, reading is still behind on Wikipedia fill-in.
+
+## Stage 135: longer thinking, 8 thought slots instead of 5 (21 Dec 2026)
+
+`WIDEN_HOPS=5 HOPS=8` carries the r134M networks into 8 slots, every weight in place (the decoder's output is unchanged;
+the new slots start with ~2 % of the answer mix). Then 480k questions (`r135_*`).
+
+| mean battery error / tests passed at 95 % | previous VEGA | new reader, 5 slots | 8 slots, untrained | 8 slots, trained |
+|---|---|---|---|---|
+| reading | 9.93 / 18 | 10.62 / 17 | 10.36 / 18 | 10.21 / 20 |
+| stories | 2.78 / 19 | 2.89 / 17 | 2.60 / 18 | **2.52 / 19** |
+| conversation | 12.98 / 8 | 12.83 / 9 | 12.85 / 8 | **12.49 / 10** |
+
+Room to think helps at once (untrained column), and training adds more. Round 2 (`r135b_*`) is running.
