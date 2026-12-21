@@ -1,0 +1,24 @@
+pretrain {'loop_cos': 0.999, 'loop_top1': 1.0}
+microns_table s7 step 500 stage 0 loss 1.261 val 0.219 grad ctx 0.00075 hip 4.7 (276 s)
+microns_table s7 step 1000 stage 0 loss 1.110 val 0.217 grad ctx 0.0007 hip 4.6 (549 s)
+microns_table s7 step 1500 stage 0 loss 0.910 val 0.221 grad ctx 0.00088 hip 2.9 (827 s)
+microns_table s7 step 2000 stage 0 loss 0.861 val 0.234 grad ctx 0.046 hip 2.9 (1106 s)
+mastered 1 link(s) at step 2500 (1.000); next lesson
+microns_table s7 step 2500 stage 0 loss 0.000 val 0.334 grad ctx 0.0048 hip 0.017 (1381 s)
+microns_table s7 step 3000 stage 1 loss 0.914 val 0.453 grad ctx 0.0066 hip 0.13 (1665 s)
+microns_table s7 step 3500 stage 1 loss 0.740 val 0.412 grad ctx 0.0044 hip 0.17 (1948 s)
+microns_table s7 step 4000 stage 1 loss 0.604 val 0.408 grad ctx 0.0031 hip 0.12 (2231 s)
+microns_table s7 step 4500 stage 1 loss 1.098 val 0.412 grad ctx 0.01 hip 0.16 (2510 s)
+microns_table s7 step 5000 stage 1 loss 1.132 val 0.441 grad ctx 0.0044 hip 1.5 (2792 s)
+microns_table s7 step 5500 stage 1 loss 0.641 val 0.613 grad ctx 0.007 hip 4.3 (3077 s)
+microns_table s7 step 6000 stage 1 loss 0.473 val 0.625 grad ctx 0.0078 hip 2.7 (3359 s)
+microns_table s7 step 6500 stage 1 loss 0.480 val 0.684 grad ctx 0.013 hip 2.3 (3643 s)
+microns_table s7 step 7000 stage 1 loss 0.337 val 0.764 grad ctx 0.012 hip 12 (3928 s)
+microns_table s7 step 7500 stage 1 loss 0.055 val 0.750 grad ctx 0.0066 hip 0.49 (4211 s)
+microns_table s7 step 8000 stage 1 loss 0.146 val 0.832 grad ctx 0.0072 hip 0.95 (4493 s)
+microns_table s7 step 8500 stage 1 loss 0.213 val 0.826 grad ctx 0.0019 hip 1.3 (4778 s)
+mastered 2 link(s) at step 9000 (0.975); next lesson
+microns_table s7 step 9000 stage 1 loss 0.000 val 0.945 grad ctx 0.00072 hip 0.0089 (5068 s)
+microns_table s7 step 9500 stage 2 loss 0.016 val 1.000 grad ctx 0.0026 hip 2 (5372 s)
+early stop at step 9500 (best 1.000 at 9500)
+wrote results/s1_wired_run9/s1h_microns_table_r9_s7.json: test 0.997 {'1 recalls': 1.0, '2 recalls': 0.9986, '3 recalls': 0.9926}
