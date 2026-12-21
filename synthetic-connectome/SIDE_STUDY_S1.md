@@ -509,3 +509,30 @@ the test branch; ~15 min per network). Results in `runs/ei_*` on that branch.
 The GRU stays ahead by 1-2 points on every seed; giving the signed cortex more steps per item does not help. The GRU
 has ~3x the trainable weights (429k vs 144k) and multiplicative gates, which the rate network lacks. Verdict: the
 signed cortex is not promoted into VEGA.
+
+## Run 10: a human-shaped MICrONS column
+
+The MICrONS v1412 column reshaped with [Loomba et al. 2022](https://par.nsf.gov/biblio/10422063-connectomic-comparison-mouse-human-cortex):
+interneurons x2.5 (164 -> 410, each new one a copy of a measured interneuron's inputs and outputs), I->I synapses x10
+(3,589 -> 35,890; I->I probability 13 % -> 21 %), and I->E connections thinned so each pyramidal cell keeps ~22
+inhibitory inputs (balance unchanged, as Loomba found). `synth/microns_wiring.py` `microns_human`; control
+`microns_human_rewire` (degree-preserving rewire of that mask). Same task and settings as runs 8-9, 8 seeds.
+
+| Cortex | test accuracy per seed 0-7 (%) | mean | seeds >= 95 % | 3-link mean |
+|---|---|---|---|---|
+| Human-shaped column | 81 / 43 / 100 / 96 / 78 / 100 / 82 / 100 | 85 % | 4/8 | 71 % |
+| Human-shaped, rewired | 100 / 42 / 100 / 100 / 44 / 48 / 100 / 70 | 76 % | 4/8 | 61 % |
+| Mouse column (run 9) | 100 / 90 / 67 / 69 / 64 / 67 / 99 / 84 | 80 % | 2/8 | 63 % |
+| Mouse column, rewired (run 9) | 100 / 71 / 100 / 77 / 79 / 100 / 100 / 100 | 91 % | 5/8 | 81 % |
+
+Permutation tests: human vs mouse column p = 0.56; human vs its rewire p = 0.43. The first 4 seeds in (2, 3, 6, 7:
+95 vs 80 %) looked like a gain; the full 8 do not support one. The human inhibitory network neither helps nor hurts
+this task.
+
+## Verdict after runs 8-10 and step 4
+
+* Robust: Dale's-law signs are needed for a rate cortex to learn the task at all (free and dense per-pathway nets at
+  guessing level, p = 0.0004).
+* Not supported: measured wiring (H01, MICrONS, human-shaped MICrONS) beats rewired or table-drawn copies; a signed
+  cortex beats VEGA's GRU working memory (GRU +1.2 points, p = 0.006).
+* S1 stays a side study; nothing is promoted to main VEGA.
