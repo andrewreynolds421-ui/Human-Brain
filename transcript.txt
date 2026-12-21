@@ -1,0 +1,77 @@
+== conversation
+Waking the conversation network (b135_books) ...
+Ready. (Its reader knows 21,869 words.)
+you:  hello
+VEGA:  hello
+      answer word: hello  -  sure: 94%
+you:  what is your name
+VEGA:  my name is vega
+      answer word: vega  -  sure: 94%
+you:  my name is andrew
+VEGA:  nice to meet you andrew
+      (guessing: this is probably outside the small world it has learned, so its sentence may not make sense)
+      answer word: andrew  -  sure: 12%
+you:  who am i
+VEGA:  you are andrew
+      answer word: andrew  -  sure: 100%
+you:  i live in the barn
+VEGA:  i will remember that
+      answer word: remember  -  sure: 100%
+you:  where do i live
+VEGA:  you live in the barn
+      answer word: barn  -  sure: 100%
+you:  emma went to the garden
+VEGA:  i will remember that
+      answer word: remember  -  sure: 100%
+you:  emma picked up the cup
+VEGA:  i will remember that
+      answer word: remember  -  sure: 100%
+you:  where is the cup now
+VEGA:  the cup is in the garden now
+      answer word: garden  -  sure: 100%
+you:  who has it now
+VEGA:  cup has it now
+      answer word: cup  -  sure: 90%
+you:  is the cup in the barn
+VEGA:  no the cup is not in the barn
+      answer word: no  -  sure: 88%
+you:  no the cup is in the barn
+VEGA:  i will remember that
+      answer word: remember  -  sure: 100%
+you:  where is the cup now
+VEGA:  the cup is in the barn now
+      answer word: barn  -  sure: 100%
+you:  thank you
+VEGA:  you are welcome
+      answer word: welcome  -  sure: 99%
+
+== stories
+Waking the stories network (b129_understanding) ...
+Ready. (Its reader knows 21,869 words.)
+you:  Mary went to the kitchen.
+you:  John picked up the football.
+you:  John went to the garden.
+you:  Where is the football?
+VEGA:  garden
+      answer word: garden  (copied from what it was told)  -  sure: 98%  -  first thought on sentence 2: "john picked up the football"
+you:  Zorvax travelled to the office.
+you:  Where is zorvax?
+VEGA:  office
+      answer word: office  (copied from what it was told)  -  sure: 100%  -  first thought on sentence 4: "zorvax travelled to the office"
+you:  Is Mary in the kitchen?
+VEGA:  yes
+      answer word: yes  -  sure: 99%  -  first thought on sentence 1: "mary went to the kitchen"
+
+== reading
+Waking the read a page network (s130_random) ...
+Ready. (Its reader knows 76,869 words.)
+you:  The keeper lived in a small what beside the tower
+VEGA:  cottage
+      answer word: cottage  (copied from what it was told)  -  sure: 30%  -  first thought on sentence 3: "the keeper lived in a small cottage beside the tower"
+you:  It stands on a ___ rock at the mouth of the river
+VEGA:  granite
+      answer word: granite  (copied from what it was told)  -  sure: 60%  -  first thought on sentence 2: "it stands on a granite rock at the mouth of the river"
+you:  when was the lighthouse built
+VEGA:  harbour
+      answer word: harbour  (copied from what it was told)  -  sure: 90%  -  first thought on sentence 1: "the lighthouse was built in 1874 by the harbour company"
+(look-up test: page loaded: True; answered: True; Wikipedia text left out of this transcript and the screenshot)
