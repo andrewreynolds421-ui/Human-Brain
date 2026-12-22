@@ -103,3 +103,27 @@ next-word prediction, given the words picked so far in the utterance), from the 
 words on the 6 choice stories: lam 0: 54.3 %, 0.3: 54.3 %, 0.6: 51.4 %, 1.0: 45.4 %. The reader's expectation does not
 help: on spoken stories it predicts the next word poorly (6.9 nats a word, about 1 in 1,000), too weakly to correct the
 ears. Not used.
+
+# Stage 138: the ears learn to spell what they hear (reading along) (22 Dec 2026)
+
+`scripts/ears_spell.py`, workflow `ears-spell.yml`. Andrew: train the ears "along with seeing the word itself". The ears
+hear whole utterances with their text in view and learn to write them letter by letter (CTC; started from the Stage 135
+word belt). Each test word is then spelled and looked up among the 26,865 words VEGA can read (nearest spelling).
+12 held-out stories as always. One GitHub machine, 290 minutes each.
+
+| trained on | passes | letter error | heard words looked up right | words never heard, looked up right |
+|---|---|---|---|---|
+| 72 stories, 10 h | ~45 | 41 % | 28 % | **8 %** |
+| + LibriSpeech train-clean-100, 110 h | ~1 | **39 %** | 24 % | **10 %** |
+| (Stage 136 whole-word route, for comparison) | | | 55 % | 0 % |
+
+Story questions (Stage 137's 720) with the stories speller's words: 2.5 % right (whole-word route: 5.8 %; reading 36.9 %).
+
+- Reading along gives VEGA its first way to hear words it never heard: 8-10 % of them come out right, against none
+  by the whole-word route.
+- For words it has heard, spelling is worse than the whole-word route (24-28 % vs 55 %), so the story questions get
+  worse with spelling alone.
+- 100 hours of audiobooks in one pass already beat 10 hours in 45 passes on letters and on new words: more hearing
+  helps, and that run has had only one pass. It continues (run `libri2`).
+- Next: use both routes together, as readers do (whole words when known, spelling for new ones: the dual-route
+  model of reading, Coltheart et al. 2001).
