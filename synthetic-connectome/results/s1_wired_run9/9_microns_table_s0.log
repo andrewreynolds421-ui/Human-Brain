@@ -1,0 +1,14 @@
+pretrain {'loop_cos': 1.0, 'loop_top1': 1.0}
+microns_table s0 step 500 stage 0 loss 1.104 val 0.221 grad ctx 0.0029 hip 3.3 (227 s)
+microns_table s0 step 1000 stage 0 loss 1.048 val 0.229 grad ctx 0.00025 hip 3.4 (454 s)
+microns_table s0 step 1500 stage 0 loss 1.111 val 0.223 grad ctx 0.00019 hip 5 (679 s)
+mastered 1 link(s) at step 2000 (0.944); next lesson
+microns_table s0 step 2000 stage 0 loss 0.344 val 0.328 grad ctx 0.027 hip 2.7 (910 s)
+microns_table s0 step 2500 stage 1 loss 0.817 val 0.559 grad ctx 0.0027 hip 3.7 (1147 s)
+microns_table s0 step 3000 stage 1 loss 0.644 val 0.576 grad ctx 0.0081 hip 3.2 (1384 s)
+microns_table s0 step 3500 stage 1 loss 0.297 val 0.762 grad ctx 0.009 hip 3.9 (1621 s)
+mastered 2 link(s) at step 4000 (0.994); next lesson
+microns_table s0 step 4000 stage 1 loss 0.000 val 0.941 grad ctx 0.002 hip 0.016 (1858 s)
+microns_table s0 step 4500 stage 2 loss 0.000 val 1.000 grad ctx 0.013 hip 0.055 (2103 s)
+early stop at step 4500 (best 1.000 at 4500)
+wrote results/s1_wired_run9/s1h_microns_table_r9_s0.json: test 0.999 {'1 recalls': 1.0, '2 recalls': 1.0, '3 recalls': 0.9955}

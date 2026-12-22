@@ -1,0 +1,200 @@
+{
+ "study": "S1 run 3: wired cortex + data-wired hippocampus (side study)",
+ "condition": "shuffle",
+ "hippocampus": true,
+ "seed": 2,
+ "task": "chain2",
+ "steps": 16000,
+ "batch": 32,
+ "lr": 0.003,
+ "scored_at": "best check-set point, step 4000",
+ "test_accuracy": 1.0,
+ "test_trials": 2048,
+ "accuracy_by_depth": {
+  "1 recalls": 1.0,
+  "2 recalls": 1.0,
+  "3 recalls": 1.0
+ },
+ "accuracy_10pct_cortex_silenced": 1.0,
+ "curve": [
+  [
+   500,
+   0.3301
+  ],
+  [
+   1000,
+   0.7715
+  ],
+  [
+   1500,
+   0.8262
+  ],
+  [
+   2000,
+   0.9473
+  ],
+  [
+   2500,
+   0.9238
+  ],
+  [
+   3000,
+   0.9902
+  ],
+  [
+   3500,
+   0.998
+  ],
+  [
+   4000,
+   1.0
+  ],
+  [
+   4500,
+   1.0
+  ],
+  [
+   5000,
+   1.0
+  ],
+  [
+   5500,
+   1.0
+  ],
+  [
+   6000,
+   1.0
+  ],
+  [
+   6500,
+   1.0
+  ],
+  [
+   7000,
+   1.0
+  ],
+  [
+   7500,
+   1.0
+  ],
+  [
+   8000,
+   1.0
+  ],
+  [
+   8500,
+   1.0
+  ],
+  [
+   9000,
+   1.0
+  ],
+  [
+   9500,
+   1.0
+  ],
+  [
+   10000,
+   1.0
+  ],
+  [
+   10500,
+   1.0
+  ],
+  [
+   11000,
+   1.0
+  ],
+  [
+   11500,
+   1.0
+  ],
+  [
+   12000,
+   1.0
+  ],
+  [
+   12500,
+   1.0
+  ],
+  [
+   13000,
+   1.0
+  ],
+  [
+   13500,
+   1.0
+  ],
+  [
+   14000,
+   1.0
+  ],
+  [
+   14500,
+   1.0
+  ],
+  [
+   15000,
+   1.0
+  ],
+  [
+   15500,
+   1.0
+  ],
+  [
+   16000,
+   1.0
+  ]
+ ],
+ "wiring": {
+  "condition": "shuffle",
+  "seed": 2,
+  "units": 1000,
+  "synapses": 55360,
+  "density": 0.0554,
+  "sizes": {
+   "L23E": 125,
+   "L23F": 26,
+   "L23N": 42,
+   "L4E": 120,
+   "L4F": 12,
+   "L4N": 20,
+   "L5E": 62,
+   "L5F": 7,
+   "L5N": 12,
+   "L6E": 64,
+   "L6F": 4,
+   "L6N": 6
+  },
+  "rewired_edges_per_edge": 0.0,
+  "inter_p": {
+   "ff": 0.05,
+   "fb": 0.1540816326530612
+  },
+  "pathway_params": 576,
+  "pop_params": 48,
+  "n_pop": 12
+ },
+ "trained_numbers": 1385879,
+ "train_s": 5668.7,
+ "build_s": 48.2,
+ "env": {
+  "EC_ALL": null,
+  "Q_STEPS": null,
+  "CTX_NOISE": null,
+  "CTX_GRU": null,
+  "RATE_FN": "bounded",
+  "Q_RESET": "1",
+  "STAGE_LAG": null,
+  "CUE_DETACH": "1",
+  "SEP_CLIP": "1"
+ },
+ "store_from": "words",
+ "cue_from": "cortex_then_recall",
+ "answer_from": "recall",
+ "pretrain": true,
+ "return_both": true,
+ "answer_any": false,
+ "cue_aux": 1.0,
+ "mastery": true
+}

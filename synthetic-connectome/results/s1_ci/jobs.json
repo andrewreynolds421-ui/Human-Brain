@@ -1,0 +1,41 @@
+{
+ "note": "S1 run 10: human-shaped MICrONS column (Loomba 2022: 2.5x interneurons, 10x I->I network), 4 networks per machine (rerun: first run 10 results were not committed)",
+ "shards": [
+  {
+   "name": "r10_shard00",
+   "jobs": [
+    "run10 microns_human 0",
+    "run10 microns_human_rewire 0",
+    "run10 microns_human 1",
+    "run10 microns_human_rewire 1"
+   ]
+  },
+  {
+   "name": "r10_shard01",
+   "jobs": [
+    "run10 microns_human 2",
+    "run10 microns_human_rewire 2",
+    "run10 microns_human 3",
+    "run10 microns_human_rewire 3"
+   ]
+  },
+  {
+   "name": "r10_shard02",
+   "jobs": [
+    "run10 microns_human 4",
+    "run10 microns_human_rewire 4",
+    "run10 microns_human 5",
+    "run10 microns_human_rewire 5"
+   ]
+  },
+  {
+   "name": "r10_shard03",
+   "jobs": [
+    "run10 microns_human 6",
+    "run10 microns_human_rewire 6",
+    "run10 microns_human 7",
+    "run10 microns_human_rewire 7"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,164 @@
+{
+ "study": "S1 run 3: wired cortex + data-wired hippocampus (side study)",
+ "condition": "rewire_matched",
+ "hippocampus": true,
+ "seed": 7,
+ "task": "chain2",
+ "steps": 32000,
+ "batch": 32,
+ "lr": 0.003,
+ "scored_at": "best check-set point, step 11000",
+ "test_accuracy": 0.9995,
+ "test_trials": 2048,
+ "accuracy_by_depth": {
+  "1 recalls": 1.0,
+  "2 recalls": 1.0,
+  "3 recalls": 0.9985
+ },
+ "accuracy_10pct_cortex_silenced": 0.6226,
+ "curve": [
+  [
+   500,
+   0.209
+  ],
+  [
+   1000,
+   0.2363
+  ],
+  [
+   1500,
+   0.207
+  ],
+  [
+   2000,
+   0.2266
+  ],
+  [
+   2500,
+   0.3496
+  ],
+  [
+   3000,
+   0.4414
+  ],
+  [
+   3500,
+   0.4902
+  ],
+  [
+   4000,
+   0.4375
+  ],
+  [
+   4500,
+   0.4785
+  ],
+  [
+   5000,
+   0.4648
+  ],
+  [
+   5500,
+   0.4746
+  ],
+  [
+   6000,
+   0.4707
+  ],
+  [
+   6500,
+   0.5254
+  ],
+  [
+   7000,
+   0.5996
+  ],
+  [
+   7500,
+   0.6152
+  ],
+  [
+   8000,
+   0.6133
+  ],
+  [
+   8500,
+   0.6328
+  ],
+  [
+   9000,
+   0.6836
+  ],
+  [
+   9500,
+   0.8457
+  ],
+  [
+   10000,
+   0.9648
+  ],
+  [
+   10500,
+   0.9941
+  ],
+  [
+   11000,
+   0.998
+  ]
+ ],
+ "wiring": {
+  "condition": "rewire_matched",
+  "seed": 7,
+  "units": 1000,
+  "synapses": 48416,
+  "density": 0.0484,
+  "sizes": {
+   "L23E": 125,
+   "L23F": 26,
+   "L23N": 42,
+   "L4E": 120,
+   "L4F": 12,
+   "L4N": 20,
+   "L5E": 62,
+   "L5F": 7,
+   "L5N": 12,
+   "L6E": 64,
+   "L6F": 4,
+   "L6N": 6
+  },
+  "rewired_edges_per_edge": 5.188,
+  "inter_p": {
+   "ff": 0.05,
+   "fb": 0.1540816326530612
+  },
+  "pathway_params": 576,
+  "pop_params": 48,
+  "n_pop": 12
+ },
+ "trained_numbers": 1385879,
+ "train_s": 3100.5,
+ "build_s": 56.8,
+ "env": {
+  "EC_ALL": null,
+  "Q_STEPS": null,
+  "CTX_NOISE": null,
+  "CTX_GRU": null,
+  "RATE_FN": "bounded",
+  "Q_RESET": "1",
+  "STAGE_LAG": null,
+  "CUE_DETACH": "1",
+  "SEP_CLIP": "1",
+  "Q_CONJ": "1",
+  "FREE_LR": null,
+  "EARLY_STOP": "8"
+ },
+ "stopped_at": 11000,
+ "store_from": "words",
+ "cue_from": "cortex_then_recall",
+ "answer_from": "recall",
+ "pretrain": true,
+ "return_both": true,
+ "answer_any": false,
+ "cue_aux": 1.0,
+ "mastery": true
+}

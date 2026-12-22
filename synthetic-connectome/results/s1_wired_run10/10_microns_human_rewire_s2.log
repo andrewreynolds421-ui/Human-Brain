@@ -1,0 +1,13 @@
+pretrain {'loop_cos': 0.997, 'loop_top1': 1.0}
+microns_human_rewire s2 step 500 stage 0 loss 1.277 val 0.197 grad ctx 0.00053 hip 7.4 (227 s)
+microns_human_rewire s2 step 1000 stage 0 loss 1.242 val 0.229 grad ctx 0.00031 hip 5.4 (458 s)
+microns_human_rewire s2 step 1500 stage 0 loss 1.130 val 0.221 grad ctx 0.00076 hip 4.1 (687 s)
+mastered 1 link(s) at step 2000 (1.000); next lesson
+microns_human_rewire s2 step 2000 stage 0 loss 0.001 val 0.357 grad ctx 0.013 hip 0.049 (916 s)
+microns_human_rewire s2 step 2500 stage 1 loss 0.769 val 0.617 grad ctx 0.0071 hip 6.5 (1151 s)
+microns_human_rewire s2 step 3000 stage 1 loss 0.800 val 0.785 grad ctx 0.028 hip 13 (1388 s)
+mastered 2 link(s) at step 3500 (0.994); next lesson
+microns_human_rewire s2 step 3500 stage 1 loss 0.001 val 0.941 grad ctx 0.018 hip 0.052 (1625 s)
+microns_human_rewire s2 step 4000 stage 2 loss 0.000 val 1.000 grad ctx 0.0077 hip 0.036 (1876 s)
+early stop at step 4000 (best 1.000 at 4000)
+wrote results/s1_wired_run10/s1h_microns_human_rewire_r10_s2.json: test 1.000 {'1 recalls': 1.0, '2 recalls': 1.0, '3 recalls': 1.0}

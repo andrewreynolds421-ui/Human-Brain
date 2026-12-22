@@ -1,0 +1,13 @@
+pretrain {'loop_cos': 1.0, 'loop_top1': 1.0}
+rewire_matched s2 step 500 stage 0 loss 1.150 val 0.221 grad ctx 9.5e-05 hip 5.1 (234 s)
+rewire_matched s2 step 1000 stage 0 loss 1.146 val 0.230 grad ctx 0.0002 hip 4.2 (471 s)
+rewire_matched s2 step 1500 stage 0 loss 1.104 val 0.227 grad ctx 0.0057 hip 2.1 (707 s)
+mastered 1 link(s) at step 2000 (1.000); next lesson
+rewire_matched s2 step 2000 stage 0 loss 0.002 val 0.346 grad ctx 0.044 hip 0.15 (941 s)
+rewire_matched s2 step 2500 stage 1 loss 0.329 val 0.787 grad ctx 0.02 hip 6.8 (1187 s)
+mastered 2 link(s) at step 3000 (0.932); next lesson
+rewire_matched s2 step 3000 stage 1 loss 0.017 val 0.863 grad ctx 0.018 hip 0.6 (1431 s)
+rewire_matched s2 step 3500 stage 2 loss 0.046 val 0.979 grad ctx 0.03 hip 3.3 (1683 s)
+rewire_matched s2 step 4000 stage 2 loss 0.005 val 0.998 grad ctx 0.011 hip 1.6 (1938 s)
+early stop at step 4000 (best 0.998 at 4000)
+wrote results/s1_wired_run8/s1h_rewire_matched_r8_s2.json: test 0.997 {'1 recalls': 1.0, '2 recalls': 0.9986, '3 recalls': 0.9911}
