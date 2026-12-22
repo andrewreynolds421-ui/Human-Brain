@@ -77,14 +77,27 @@ def ask(p, sents, q):
 def main(seed, per_story=int(os.environ.get("LISTEN_Q", 60))):
     torch.set_num_threads(4); rng = np.random.default_rng(137 + seed)
     M, data, vocab, cnt, a1n, mu, sd, belt = R.setup(seed)
-    ck = torch.load(E.DATA / "models" / f"hear2read_s{seed}.pt", weights_only=False)
-    net = R.Hear2Read(belt); net.load_state_dict(ck["state"])
+    HEAR = os.environ.get("HEAR", "vector")                                             # vector (Stage 136) | spell (Stage 138)
+    if HEAR == "spell":                                                                 # each word: spelled by the ears, looked up
+        import ears_spell as S
+        net = S.Speller(); net.load_state_dict(torch.load(os.environ["SPELLER"], weights_only=False)["state"])
+        lex = S.Lexicon([M.itos[int(i)] for i in R.readable(M)])
+    else:
+        ck = torch.load(E.DATA / "models" / f"hear2read_s{seed}.pt", weights_only=False)
+        net = R.Hear2Read(belt); net.load_state_dict(ck["state"])
     import vega_chat as VC
     sp = lambda w: VC.words(w)                                                          # VEGA's spelling of a heard word
     readable = lambda w: R.tok(M, w) is not None
     qs = []
     for st in E.TEST:
-        us = utterances(st); hw = heard_words(seed, M, net, a1n, mu, sd, st, us)
+        us = utterances(st)
+        if HEAR == "spell":
+            C = E.load_coch([st]); its = [(st, max(int(a * 100) - E.PAD, 0), int(b * 100) + E.PAD, w) for u in us for a, b, w in u]
+            ws = [lex.nearest(x.replace(" ", "")) for x in S.spell_words(net, a1n, mu, sd, its, C)]; hw, k = [], 0
+            for u in us:
+                hw.append(ws[k:k + len(u)]); k += len(u)
+        else:
+            hw = heard_words(seed, M, net, a1n, mu, sd, st, us)
         text = [[w for _, _, w in u] for u in us]
         made = 0; tries = 0
         while made < per_story and tries < per_story * 20:
@@ -116,7 +129,7 @@ def main(seed, per_story=int(os.environ.get("LISTEN_Q", 60))):
             print(i, {k: round(float(np.mean(v)), 3) for k, v in res.items()}, f"{time.time() - t0:.0f} s", flush=True)
     w.stdin.close(); w.wait()
     hr = np.array([it["heard_right"] for it in qs]); hv = np.array(res["heard"])
-    out = {"config": {"seed": seed, "questions": len(qs), "stories": E.TEST, "gap_s": GAP, "network": "reading (s130_random)"},
+    out = {"config": {"seed": seed, "hear": HEAR, "questions": len(qs), "stories": E.TEST, "gap_s": GAP, "network": "reading (s130_random)"},
            "right": {k: float(np.mean(v)) for k, v in res.items()},
            "found_the_sentence": {k: float(np.mean(v)) for k, v in src.items()},
            "heard": {"answer_word_heard_right": float(hr.mean()),
@@ -125,7 +138,7 @@ def main(seed, per_story=int(os.environ.get("LISTEN_Q", 60))):
                      "words_heard_right_in_stories": float(np.mean([a == b for it in qs for s, h in zip(it["text"], it["heard"]) for a, b in zip(s, h)]))},
            "reference": "VEGA's own reading test on unseen Wikipedia pages (wiki cloze): about 0.56-0.68 (battery)"}
     E.RES.mkdir(parents=True, exist_ok=True)
-    json.dump(out, open(E.RES / f"listen_s{seed}.json", "w"), indent=1)
+    json.dump(out, open(E.RES / f"listen{'_spell' if HEAR == 'spell' else ''}_s{seed}.json", "w"), indent=1)
     print(json.dumps(out, indent=1))
 
 

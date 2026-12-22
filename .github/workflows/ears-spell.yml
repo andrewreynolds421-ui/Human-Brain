@@ -1,0 +1,104 @@
+# Stage 138: the ears learn to spell what they hear (reading along), with LibriSpeech audiobooks, on this branch only.
+# Triggered by a push of runs/spell_jobs.json: {"tag": "...", "seed": 0, "minutes": 290, "libri": true,
+#   "libri_run": <run id holding libri-data, or null to prepare it>, "resume_run": <run id holding the speller to continue, or null>}
+# Uses the Stage 135 ears (A1, word belt) and stories from run 50734731463. Results (JSON) are pushed to runs/ears_spell_<tag>/.
+name: ears-spell
+on:
+  push:
+    branches: [claude/project-thread-39nmw0]
+    paths: [runs/spell_jobs.json]
+permissions:
+  contents: write
+  actions: read
+env:
+  EARS_RUN: "50734731463"
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      cfg: ${{ steps.p.outputs.cfg }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "cfg=$(python3 -c 'import json;print(json.dumps(json.load(open("runs/spell_jobs.json"))))')" >> "$GITHUB_OUTPUT"
+  prep:
+    needs: plan
+    if: fromJson(needs.plan.outputs.cfg).libri && !fromJson(needs.plan.outputs.cfg).libri_run
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy scipy soundfile
+      - name: LibriSpeech train-clean-100 and dev-clean -> cochleagrams
+        env: {EARS_DATA: /tmp/ears, LIBRI: /tmp/libri}
+        run: cd synthetic-connectome && python3 scripts/ears_spell.py prep_libri && ls -la /tmp/libri && df -h /
+      - uses: actions/upload-artifact@v4
+        with: {name: libri-data, path: "/tmp/libri/*.npz", retention-days: 30, compression-level: 0}
+  train:
+    needs: [plan, prep]
+    if: always() && needs.plan.result == 'success' && (needs.prep.result == 'success' || needs.prep.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy scipy soundfile rapidfuzz
+      - name: the Stage 135 ears and stories, LibriSpeech, and the speller to continue
+        env:
+          CFG: ${{ needs.plan.outputs.cfg }}
+        run: |
+          mkdir -p /tmp/ears/models /tmp/libri /tmp/dl
+          gh run download $EARS_RUN -n ears-data -D /tmp/dl -R ${{ github.repository }} && tar xf /tmp/dl/ears.tar -C /tmp/ears && rm /tmp/dl/ears.tar
+          S=$(python3 -c 'import json,os;print(json.loads(os.environ["CFG"])["seed"])')
+          gh run download $EARS_RUN -n a1-s$S -D /tmp/ears/models -R ${{ github.repository }}
+          gh run download $EARS_RUN -n belt-full-s$S -D /tmp/ears/models -R ${{ github.repository }}
+          LR=$(python3 -c 'import json,os;c=json.loads(os.environ["CFG"]);print(c.get("libri_run") or "${{ github.run_id }}" if c.get("libri") else "")')
+          if [ -n "$LR" ]; then gh run download $LR -n libri-data -D /tmp/libri -R ${{ github.repository }}; fi
+          RR=$(python3 -c 'import json,os;print(json.loads(os.environ["CFG"]).get("resume_run") or "")')
+          if [ -n "$RR" ]; then gh run download $RR -p 'speller-*' -D /tmp/dl -R ${{ github.repository }} && find /tmp/dl -name 'speller_*.pt' -exec cp {} /tmp/ears/models/ \; ; fi
+          ls -la /tmp/ears/models /tmp/libri; df -h /
+      - name: train
+        env:
+          CFG: ${{ needs.plan.outputs.cfg }}
+          EARS_DATA: /tmp/ears
+          LIBRI: /tmp/libri
+          EARS_RES: /tmp/res
+        timeout-minutes: 300
+        run: |
+          S=$(python3 -c 'import json,os;print(json.loads(os.environ["CFG"])["seed"])')
+          export SPELL_MIN=$(python3 -c 'import json,os;print(json.loads(os.environ["CFG"]).get("minutes",290))')
+          L=$(python3 -c 'import json,os;print("--libri" if json.loads(os.environ["CFG"]).get("libri") else "")')
+          cd synthetic-connectome && python3 scripts/ears_spell.py train --seed $S $L 2>&1 | tee /tmp/train.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "speller-${{ fromJson(needs.plan.outputs.cfg).tag }}", path: "/tmp/ears/models/speller_*.pt", retention-days: 90}
+      - name: tests (spelling, and the 720 story questions) with VEGA's reader and reading network from the app release
+        env:
+          CFG: ${{ needs.plan.outputs.cfg }}
+          EARS_DATA: /tmp/ears
+          EARS_RES: /tmp/res
+          VEGA: /tmp/vega
+        run: |
+          gh release download vega-app-20261221-0021 -p VEGA-linux.tar.gz -D /tmp -R ${{ github.repository }}
+          tar xzf /tmp/VEGA-linux.tar.gz -C /tmp VEGA/_internal/vega && mv /tmp/VEGA/_internal/vega /tmp/vega && rm /tmp/VEGA-linux.tar.gz
+          S=$(python3 -c 'import json,os;print(json.loads(os.environ["CFG"])["seed"])')
+          L=$(python3 -c 'import json,os;print("--libri" if json.loads(os.environ["CFG"]).get("libri") else "")')
+          T=$(python3 -c 'import json,os;print("_libri" if json.loads(os.environ["CFG"]).get("libri") else "")')
+          cd synthetic-connectome
+          python3 scripts/ears_spell.py test --seed $S $L 2>&1 | tail -40 | tee -a /tmp/train.txt
+          HEAR=spell SPELLER=/tmp/ears/models/speller_s$S$T.pt python3 scripts/ears_listen.py --seed $S 2>&1 | tail -30 | tee -a /tmp/train.txt
+      - name: push the results (or the log)
+        if: always()
+        run: |
+          D=runs/ears_spell_${{ fromJson(needs.plan.outputs.cfg).tag }}; mkdir -p $D
+          cp /tmp/res/*.json $D/ 2>/dev/null || true; tail -c 100000 /tmp/train.txt > $D/train.txt 2>/dev/null || true
+          echo "${{ job.status }}" > $D/status.txt
+          git config user.name "vega-runs"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runs && git commit -q -m "ears spell ${{ fromJson(needs.plan.outputs.cfg).tag }}: ${{ job.status }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin claude/project-thread-39nmw0 && git push -q origin HEAD:claude/project-thread-39nmw0 && break; sleep $((RANDOM % 20 + 5)); done
