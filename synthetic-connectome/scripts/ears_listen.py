@@ -79,9 +79,9 @@ def main(seed, per_story=int(os.environ.get("LISTEN_Q", 60))):
     M, data, vocab, cnt, a1n, mu, sd, belt = R.setup(seed)
     HEAR = os.environ.get("HEAR", "vector")                                             # vector (Stage 136) | spell (Stage 138)
     if HEAR == "spell":                                                                 # each word: spelled by the ears, looked up
-        import ears_spell as S
-        net = S.Speller(); net.load_state_dict(torch.load(os.environ["SPELLER"], weights_only=False)["state"])
-        lex = S.Lexicon([M.itos[int(i)] for i in R.readable(M)])
+        import ears_spell as SP
+        net = SP.Speller(); net.load_state_dict(torch.load(os.environ["SPELLER"], weights_only=False)["state"])
+        lex = SP.Lexicon([M.itos[int(i)] for i in R.readable(M)])
     else:
         ck = torch.load(E.DATA / "models" / f"hear2read_s{seed}.pt", weights_only=False)
         net = R.Hear2Read(belt); net.load_state_dict(ck["state"])
@@ -93,7 +93,7 @@ def main(seed, per_story=int(os.environ.get("LISTEN_Q", 60))):
         us = utterances(st)
         if HEAR == "spell":
             C = E.load_coch([st]); its = [(st, max(int(a * 100) - E.PAD, 0), int(b * 100) + E.PAD, w) for u in us for a, b, w in u]
-            ws = [lex.nearest(x.replace(" ", "")) for x in S.spell_words(net, a1n, mu, sd, its, C)]; hw, k = [], 0
+            ws = [lex.nearest(x.replace(" ", "")) for x in SP.spell_words(net, a1n, mu, sd, its, C)]; hw, k = [], 0
             for u in us:
                 hw.append(ws[k:k + len(u)]); k += len(u)
         else:
