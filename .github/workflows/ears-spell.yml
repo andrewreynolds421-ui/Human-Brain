@@ -93,8 +93,17 @@ jobs:
           L=$(python3 -c 'import json,os;print("--libri" if json.loads(os.environ["CFG"]).get("libri") else "")')
           T=$(python3 -c 'import json,os;print("_libri" if json.loads(os.environ["CFG"]).get("libri") else "")')
           cd synthetic-connectome
+          if python3 -c 'import json,os,sys;sys.exit(0 if json.loads(os.environ["CFG"]).get("dual") else 1)'; then
+            # Stage 139: train the whole-word route (Stage 136) on this A1 and belt, then use both routes together
+            EPOCHS=10 python3 scripts/ears_reader.py train --seed $S 2>&1 | tail -12 | tee -a /tmp/train.txt
+            python3 scripts/ears_spell.py dual --seed $S $L 2>&1 | tail -4 | tee -a /tmp/train.txt
+            B=$(python3 -c "import json;print(json.load(open('/tmp/res/dual_s$S$T.json'))['chosen_beta_on_dev'])")
+            HEAR=vector python3 scripts/ears_listen.py --seed $S 2>&1 | tail -30 | tee -a /tmp/train.txt
+            HEAR=dual DUAL_BETA=$B SPELLER=/tmp/ears/models/speller_s$S$T.pt python3 scripts/ears_listen.py --seed $S 2>&1 | tail -30 | tee -a /tmp/train.txt
+          else
           python3 scripts/ears_spell.py test --seed $S $L 2>&1 | tail -40 | tee -a /tmp/train.txt
           HEAR=spell SPELLER=/tmp/ears/models/speller_s$S$T.pt python3 scripts/ears_listen.py --seed $S 2>&1 | tail -30 | tee -a /tmp/train.txt
+          fi
       - name: push the results (or the log)
         if: always()
         run: |

@@ -114,16 +114,24 @@ word belt). Each test word is then spelled and looked up among the 26,865 words 
 | trained on | passes | letter error | heard words looked up right | words never heard, looked up right |
 |---|---|---|---|---|
 | 72 stories, 10 h | ~45 | 41 % | 28 % | **8 %** |
-| + LibriSpeech train-clean-100, 110 h | ~1 | **39 %** | 24 % | **10 %** |
+| + LibriSpeech train-clean-100, 110 h | ~1 | 39 % | 24 % | 10 % |
+| same, continued | ~2 | **36 %** | **29 %** | **14 %** |
 | (Stage 136 whole-word route, for comparison) | | | 55 % | 0 % |
 
-Story questions (Stage 137's 720) with the stories speller's words: 2.5 % right (whole-word route: 5.8 %; reading 36.9 %).
+Story questions (Stage 137's 720) with the spelled words: 2.5 % right (stories speller), 2.9 % (LibriSpeech, 2 passes);
+whole-word route 5.8 %; reading 36.9 %.
 
 - Reading along gives VEGA its first way to hear words it never heard: 8-10 % of them come out right, against none
   by the whole-word route.
 - For words it has heard, spelling is worse than the whole-word route (24-28 % vs 55 %), so the story questions get
   worse with spelling alone.
 - 100 hours of audiobooks in one pass already beat 10 hours in 45 passes on letters and on new words: more hearing
-  helps, and that run has had only one pass. It continues (run `libri2`).
+  helps. A second pass improved every measure again (never-heard words 10 -> 14 %); a third pass runs (`libri3`).
 - Next: use both routes together, as readers do (whole words when known, spelling for new ones: the dual-route
   model of reading, Coltheart et al. 2001).
+
+# Stage 139: both routes together (dual route) — running
+
+`ears_spell.py dual`. For each heard word: the whole-word route's log p(word | sound) and the edit distance from the
+spelled letters to each readable word. Two ways to mix, one weight chosen on the 6 dev stories: a sum
+(log p - beta x distance), or a gate (whole word when it is sure, else spelling). Results: `dual_s0_libri.json`.

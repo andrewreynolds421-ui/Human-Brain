@@ -256,6 +256,66 @@ def test(seed, libri):
     json.dump(out, open(E.RES / f"spell_s{seed}{tag}.json", "w"), indent=1)
     print(json.dumps(out, indent=1))
 
+BETAS = [0, 0.25, 0.5, 1, 1.5, 2, 3, 5, 1000]                                           # 0: whole words only; 1000: spelling only
+GATES = [-0.5, -1, -2, -3, -4]                  # "g-x": trust whole words when sure (log p >= x), else spell (negative betas code gates)
+MIXES = BETAS + GATES
+
+
+def dual_parts(hnet, snet, a1n, mu, sd, items, C, words, T):
+    """both routes for each heard word: the whole-word route's log-probability of every readable word (Stage 136)
+    and the edit distance from what the ears spelled to every readable word (Stage 138)"""
+    import ears_reader as R
+    from rapidfuzz.process import cdist
+    from rapidfuzz.distance import Levenshtein
+    H = R.heard_vectors(hnet, a1n, items, C, mu, sd)
+    with torch.no_grad():
+        lp = torch.log_softmax(R.cos_logits(H, T, hnet.scale), 1)
+    sp = [x.replace(" ", "") for x in spell_words(snet, a1n, mu, sd, items, C)]
+    D = torch.from_numpy(cdist(sp, words, scorer=Levenshtein.distance, dtype=np.int32, workers=-1)).float()
+    return lp, D
+
+
+def dual_pick(hnet, snet, a1n, mu, sd, items, C, words, T, betas):
+    """the word each route-mix picks: argmax of log p(word | sound) - beta * spelling distance; one list per beta"""
+    out = [[] for _ in betas]
+    for k in range(0, len(items), 512):
+        lp, D = dual_parts(hnet, snet, a1n, mu, sd, items[k:k + 512], C, words, T)
+        sp_pick = (lp - 1000 * D).argmax(1); mx, wd = lp.max(1)
+        for j, b in enumerate(betas):
+            out[j] += ((lp - b * D).argmax(1) if b >= 0 else torch.where(mx >= b, wd, sp_pick)).tolist()
+    return out
+
+
+def dual(seed, libri):
+    """Stage 139: both routes together, as readers use them (Coltheart et al. 2001): whole words, and spelling.
+    One mixing weight, chosen on the 6 dev stories; scored on the 12 test stories"""
+    torch.set_num_threads(int(os.environ.get("THREADS", 4)))
+    import ears_reader as R
+    M, data, vocab, cnt, a1n, mu, sd, belt = R.setup(seed)
+    hck = torch.load(E.DATA / "models" / f"hear2read_s{seed}.pt", weights_only=False)
+    hnet = R.Hear2Read(belt); hnet.load_state_dict(hck["state"]); hnet.eval()
+    tag = "_libri" if libri else ""
+    snet = Speller(); snet.load_state_dict(torch.load(E.DATA / "models" / f"speller_s{seed}{tag}.pt", weights_only=False)["state"])
+    allr = R.readable(M); words = [M.itos[int(i)] for i in allr]; T = R.word_vectors(M, allr)
+    col = {int(i): k for k, i in enumerate(allr)}
+    heard_train = set(w for *_, w in data["train"]); tgt = set(int(i) for i in hck["targets"])
+    res = {"config": {"seed": seed, "libri": libri, "readable_words": len(words), "mixes": "beta >= 0: log p(word|sound) - beta * spelling distance; beta < 0: whole word if its log p >= beta, else spelling"}}
+    for part in ("dev", "test"):
+        items = [x for x in data[part] if R.tok(M, x[3]) is not None][:int(os.environ.get("DUAL_N", 10 ** 9))]
+        C = E.load_coch({st for st, *_ in items})
+        y = np.array([col[R.tok(M, w)] for *_, w in items]); seen = np.array([w in heard_train for *_, w in items])
+        picks = dual_pick(hnet, snet, a1n, mu, sd, items, C, words, T, MIXES)
+        res[part] = {"words": len(items), "never_heard": int((~seen).sum()),
+                     "by_beta": [{"beta": b, "all": float((np.array(p) == y).mean()), "heard": float((np.array(p) == y)[seen].mean()),
+                                  "never_heard": float((np.array(p) == y)[~seen].mean())} for b, p in zip(MIXES, picks)]}
+        print(part, json.dumps(res[part]), flush=True)
+    best = max(res["dev"]["by_beta"], key=lambda r: r["all"])["beta"]
+    res["chosen_beta_on_dev"] = best
+    res["test_at_chosen"] = next(r for r in res["test"]["by_beta"] if r["beta"] == best)
+    E.RES.mkdir(parents=True, exist_ok=True)
+    json.dump(res, open(E.RES / f"dual_s{seed}{tag}.json", "w"), indent=1)
+    print(json.dumps(res["test_at_chosen"]), "beta", best)
+
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("cmd"); ap.add_argument("--seed", type=int, default=0)
@@ -266,3 +326,5 @@ if __name__ == "__main__":
         train(a.seed, a.libri)
     elif a.cmd == "test":
         test(a.seed, a.libri)
+    elif a.cmd == "dual":
+        dual(a.seed, a.libri)
