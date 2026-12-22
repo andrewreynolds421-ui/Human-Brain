@@ -31,7 +31,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q numpy scipy soundfile
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy scipy soundfile
       - name: LibriSpeech train-clean-100 and dev-clean -> cochleagrams
         env: {EARS_DATA: /tmp/ears, LIBRI: /tmp/libri}
         run: cd synthetic-connectome && python3 scripts/ears_spell.py prep_libri && ls -la /tmp/libri && df -h /
