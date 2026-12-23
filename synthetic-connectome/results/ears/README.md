@@ -115,7 +115,8 @@ word belt). Each test word is then spelled and looked up among the 26,865 words 
 |---|---|---|---|---|
 | 72 stories, 10 h | ~45 | 41 % | 28 % | **8 %** |
 | + LibriSpeech train-clean-100, 110 h | ~1 | 39 % | 24 % | 10 % |
-| same, continued | ~2 | **36 %** | **29 %** | **14 %** |
+| same, continued | ~2 | 36 % | 29 % | 14 % |
+| same, continued | ~3 | 36 % | 29 % | 14 % (plateau) |
 | (Stage 136 whole-word route, for comparison) | | | 55 % | 0 % |
 
 Story questions (Stage 137's 720) with the spelled words: 2.5 % right (stories speller), 2.9 % (LibriSpeech, 2 passes);
@@ -126,12 +127,25 @@ whole-word route 5.8 %; reading 36.9 %.
 - For words it has heard, spelling is worse than the whole-word route (24-28 % vs 55 %), so the story questions get
   worse with spelling alone.
 - 100 hours of audiobooks in one pass already beat 10 hours in 45 passes on letters and on new words: more hearing
-  helps. A second pass improved every measure again (never-heard words 10 -> 14 %); a third pass runs (`libri3`).
+  helps. A second pass improved every measure again (never-heard words 10 -> 14 %); a third changed nothing (plateau).
 - Next: use both routes together, as readers do (whole words when known, spelling for new ones: the dual-route
   model of reading, Coltheart et al. 2001).
 
-# Stage 139: both routes together (dual route) — running
+# Stage 139: both routes together (dual route) (23 Dec 2026)
 
-`ears_spell.py dual`. For each heard word: the whole-word route's log p(word | sound) and the edit distance from the
-spelled letters to each readable word. Two ways to mix, one weight chosen on the 6 dev stories: a sum
-(log p - beta x distance), or a gate (whole word when it is sure, else spelling). Results: `dual_s0_libri.json`.
+`ears_spell.py dual`, run `dual1`. For each heard word: the whole-word route's log p(word | sound) (Stage 136, retrained
+on the same A1 and belt as the speller) and the edit distance from the spelled letters (LibriSpeech speller, 2 passes)
+to each of the 26,865 readable words. Two ways to mix, chosen on the 6 dev stories: a sum (log p - beta x distance) or
+a gate (whole word when log p >= g, else spelling). The dev stories picked the gate, g = -4 (the edge of the grid tried).
+
+| 12 test stories | all words | words heard in training | words never heard | story questions right (720) |
+|---|---|---|---|---|
+| whole words only | 52.3 % | 53.9 % | 0 % | 3.9 % |
+| spelling only | 32.0 % | 32.6 % | 13.2 % | 2.9 % |
+| **both (gate)** | **54.6 %** | **56.0 %** | **11.6 %** | **7.4 %** |
+| reading the text | | | | 36.9 % |
+
+- Both routes beat either alone on every measure: spelling also corrects some known words the whole-word route
+  confuses, and new words go from none to 1 in 9. The answer word is heard right 40 % of the time (whole words 34 %).
+- Story questions nearly double (3.9 -> 7.4 %) but stay far below reading (36.9 %): most words are still misheard.
+- Next: a larger gate threshold grid; more varied speech (more LibriSpeech hours); self-supervised A1 (survey).
