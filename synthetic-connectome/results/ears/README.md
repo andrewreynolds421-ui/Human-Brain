@@ -149,3 +149,21 @@ a gate (whole word when log p >= g, else spelling). The dev stories picked the g
   confuses, and new words go from none to 1 in 9. The answer word is heard right 40 % of the time (whole words 34 %).
 - Story questions nearly double (3.9 -> 7.4 %) but stay far below reading (36.9 %): most words are still misheard.
 - Next: a larger gate threshold grid; more varied speech (more LibriSpeech hours); self-supervised A1 (survey).
+
+# Stages 140-141: more speech, and self-taught ears (26 Dec 2026)
+
+Andrew: "lets do both". `ears_spell.py prep_shard` (LibriSpeech train-clean-360 in 6 pieces), `ears_ssl.py`,
+workflow `ears-more.yml`. Same 12 held-out stories, 270-290 min per pass on one GitHub machine.
+
+| speller | letter error | heard words looked up right | never-heard words looked up right |
+|---|---|---|---|
+| Stage 138, 100 h, 2 runs (`libri2`) | **36 %** | **29 %** | **14 %** |
+| Stage 140, 460 h with text, 3 runs | 37 % | 23 % | 13 % |
+| Stage 141, self-taught on 460 h without text (1 run), then 100 h with text, 2 runs | 40 % | 27 % | 12 % |
+
+- Self-taught ears: guessing the sound category (of 100) of hidden 150 ms stretches, they got to 44 % right
+  (the commonest category is 2.5 %), so they did learn the structure of speech. But starting the speller from them
+  made it slightly worse, not better, at the same text and time.
+- 4.6 times more read-aloud speech did not help either after 3 runs (about 0.6 passes over it).
+- Both point to the same bottleneck: the frozen A1 (Stage 135, learned on the stories only) and a small belt, not the
+  amount of speech. The best ears stay Stage 138 `libri2` + the Stage 139 dual route.
