@@ -1,0 +1,18 @@
+# Stage 142: VEGA's eyes on COCO photos, joined to VEGA's reader (26 Dec 2026)
+
+`scripts/eyes_coco.py`, workflow `eyes-coco.yml`, run e1 (51878902469). 118,287 COCO photos (112 px, eyes see 96 px),
+5 descriptions each, read by VEGA's frozen reader. One GitHub machine per condition, 280 minutes each.
+Tests: the 5,000 COCO val photos, never seen.
+
+| condition | photo for a description, of 1,000: top 1 / top 5 | naming the objects (mean AP, 60 kinds) |
+|---|---|---|
+| eyes trained with words (`ground`, ~8 passes) | **4.8 % / 16.0 %** | **0.19** |
+| eyes left random, only the links trained | 1.6 % / 5.6 % | 0.07 |
+| descriptions paired with the wrong photos | 0.1 % / 0.5 % (chance 0.1 %) | 0.04 (chance 0.04) |
+
+- The eyes learn to put VEGA's words to things: best named are person (0.85), tennis racket, airplane, bus, pizza,
+  table, toilet; worst are small things (scissors, mouse, remote, parking meter). 20 of the 80 kinds are not yet
+  named because their word is not among the 4,176 words the eyes were taught, or VEGA can't read it as one word.
+- For scale, CLIP-sized models reach about 30-60 % top 1 on this test with millions of photos and far larger nets;
+  this is a small own network after 8 passes on one CPU machine.
+- Self-taught first (two glances at a scene, no words; 1.06 M glances): `ssl_s0.json`. Run e2 joins words to them.
