@@ -1,0 +1,68 @@
+# Stage 137: a VEGA with reward and punishment (the dopamine circuit trains the language networks)
+
+Andrew's ask (21 Dec 2026): "There should also be a version with a reward system", one like the mesocorticolimbic
+circuit. That circuit already exists in the spiking model (`synth/basal_ganglia.py`, `DopamineSystem`, Stages 25-31):
+64 SNc/VTA dopamine cells, a reward input, a lateral habenula -> RMTg punishment input, and a striosomal critic that
+learns to predict the reward. Its dopamine signal trains the spiking model's synapses (`learning/rstdp.py`), and since
+Stage 130 it also chooses VEGA's lessons. It has never trained the reading, memory and answer networks. Those networks
+learn by correction only (CHARTER.md, brain-region table). Stage 96 gave them reward once, as a policy gradient on hard
+recall choices, and it hurt (12.9 % mean bAbI error with correction, against 10.4 % with correction alone).
+
+## What is built
+
+`DOPA=1` in `scripts/hippo_events.py`, with the circuit in `scripts/dopamine.py`. Every lesson:
+
+| Part | Brain reference | What it does |
+|---|---|---|
+| Reward and punishment inputs | Lateral hypothalamus / PPTg reward input; lateral habenula -> RMTg punishment input (Matsumoto & Hikosaka 2007; Jhou et al. 2009) | The answer VEGA actually says, marked as the tests mark it: right = reward, wrong = punishment |
+| Critic | Striosomes and ventral striatum (nucleus accumbens) (Gerfen 1984; O'Doherty et al. 2004) | Reads the prefrontal state the answer comes from and how sure the answer is, and predicts the chance of reward. It learns from the language networks; they do not learn to please it |
+| VTA dopamine | Schultz, Dayan & Montague 1997 | delta = reward - prediction. A burst when better than expected, a pause when worse. The pause is 0.9 as deep as the burst, as the spiking DopamineSystem measures (+1 for an unpredicted reward, -0.9 for an unpredicted error) |
+| Mesocortical and mesolimbic gating | Dopamine-gated plasticity in cortex and hippocampus (Reynolds et al. 2001; Lisman & Grace 2005; Fremaux & Gerstner 2016) | Each lesson's correction is weighted by 1 + abs(delta), with the batch mean kept at 1. Surprises are learned more, outcomes it already predicted less. The overall learning rate is unchanged |
+| D1 "go" and D2 "no-go" | Frank 2004; Shen et al. 2008 | The answer it said is pushed up by a burst and down by a pause (weight 0.3). A confident wrong answer is punished directly, which correction alone does not do |
+
+Correction stays. This differs from Stage 96 in three ways: reward acts on the answer said rather than on each recall
+step, recall stays soft, and dopamine scales learning instead of replacing it.
+
+**Stand-ins (stated):** a rate copy of the circuit, not the spiking cells (a brian2 run takes several seconds per lesson,
+for 60,000 lessons). The critic is a small two-layer network, not a three-factor striosome. The gain of 1 and the push
+weight of 0.3 are round numbers, not fitted. Dopamine moving from the outcome to the cue (temporal difference within a
+question) is not modelled; the critic's prediction stands in for the cue response.
+
+The results file gets a `dopamine` section, one row per 1,000 steps: accuracy, the critic's prediction, its Brier score,
+the mean burst on reward, the mean pause, and the largest lesson weight. If the circuit works as in the brain, the burst
+on reward shrinks as the critic learns to predict success (Schultz 1998), while errors still cause a pause.
+
+## Runs
+
+These are the same as `o133_read` (from `s130_random`, plus 960,000 questions, wiki, SQuAD, new names, random lessons),
+so `o133_read` is the seed-0 control. The code without `DOPA` is unchanged: with no weights, the weighted losses equal the
+old means.
+
+| Run | Seed | What |
+|---|---|---|
+| r137_reward | 0 | full circuit |
+| r137_reward_s1 | 1 | full circuit, second seed |
+| r137_control_s1 | 1 | no dopamine (seed-1 control) |
+| r137_gate_only | 0 | gating only, no D1/D2 push (`DOPA_ACT=0`) |
+
+About 3.3 h each, on four free GitHub machines at once.
+
+**Local smoke test** (1,600 questions, 40 test items per kind, a stand-in wiki made from book paragraphs): it ran from
+start to finish. The critic predicted 81 % against 76 % actually right; mean burst on reward +0.14, mean pause -0.59,
+largest weight 1.69.
+
+## Checklist (CHARTER.md)
+
+1. **General or narrow?** General. It changes how every lesson is learned and adds no test-specific part.
+2. **Brain reference?** The mesocorticolimbic dopamine system: VTA, nucleus accumbens and striosomes, lateral habenula,
+   D1/D2 striatum. The table above lists the references.
+3. **Training or a design change?** Training. The charter lists reward among the training methods to try before
+   changing the design. The networks keep the same shape; only how they learn changes. The critic sits outside them.
+4. **Learned or hand-written?** Learned. The critic learns what to expect. The reward is the test's own right or wrong
+   mark, the same one correction uses.
+5. **Full brain and small brains?** Yes. The circuit is the same at any size, and a small brain can carry its own.
+6. **Hardware and money?** Free GitHub machines. The critic is small (a 64-unit layer) next to the networks it watches.
+7. **Its own networks?** Yes.
+8. **Honest measure?** The fixed battery and the o133 tests: bAbI tasks passed, mean error, wiki cloze, two pages,
+   SQuAD, new names. **Failure:** the reward runs are no better than both controls (seed 0 `o133_read`, seed 1
+   `r137_control_s1`) on wiki and SQuAD, or they lose more than 2 points on the battery.
