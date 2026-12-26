@@ -66,3 +66,34 @@ largest weight 1.69.
 8. **Honest measure?** The fixed battery and the o133 tests: bAbI tasks passed, mean error, wiki cloze, two pages,
    SQuAD, new names. **Failure:** the reward runs are no better than both controls (seed 0 `o133_read`, seed 1
    `r137_control_s1`) on wiki and SQuAD, or they lose more than 2 points on the battery.
+
+## Results (26 Dec 2026)
+
+Four runs, all finished, 960,000 questions each. Test sets: bAbI 20 tasks + nested containers, 1,000 wiki items per
+kind, 2,000 SQuAD items per kind (one point is about one standard error on SQuAD).
+
+| Run | bAbI mean error | tasks passed | wiki cloze | two pages | SQuAD one | SQuAD two | new names | minutes |
+|---|---|---|---|---|---|---|---|---|
+| o133_read (control, seed 0) | 9.93 % | 18 | 67.7 % | 69.4 % | 29.4 % | 27.8 % | 85.0 % | 194 |
+| r137_reward (seed 0) | 9.99 % | 17 | 69.5 % | 68.0 % | 29.5 % | 28.8 % | 84.2 % | 209 |
+| r137_gate_only (seed 0) | 9.84 % | 18 | 68.6 % | 68.9 % | 29.8 % | 27.1 % | 84.3 % | 257 |
+| r137_control_s1 (control, seed 1) | 22.22 % | 8 | 70.1 % | 68.2 % | 29.2 % | 28.8 % | 75.9 % | 180 |
+| r137_reward_s1 (seed 1) | 21.95 % | 8 | 69.3 % | 66.2 % | 30.6 % | 30.8 % | 75.9 % | 251 |
+
+What this shows:
+- **No clear gain, and no harm.** Every difference from its own control is within about 2 points, in both directions.
+  SQuAD is a little higher with reward in both seeds (+0.1 / +1.0 and +1.4 / +2.0), about one to two standard errors;
+  wiki two pages is a little lower in both (-1.4, -2.0). By the failure line set before the runs, this does not yet
+  count as a success. Unlike Stage 96, reward did not hurt.
+- **The D1/D2 push adds nothing measurable** over gating alone (gate_only is level with the full circuit).
+- **The dopamine signal behaves like the brain's.** In the seed-1 runs, which start almost from scratch (8 % right in
+  the first block), the burst on reward falls from +0.89 to +0.30 as the critic learns to predict success, while
+  errors still pause the cells (Schultz 1998). The critic stays calibrated throughout (predicted vs actual right within
+  0.5 points in every block).
+- **Seed 1 is not a second copy of seed 0.** The seed also picks the data split, so a seed-1 run does not match the
+  seed-0 starting network (it starts at 8 % right and ends at 22 % bAbI error). The seed-1 pair is still a fair
+  comparison with each other, but it is a different condition from seed 0.
+- Dopamine runs took 8-40 % longer on the same machines (wall time varies between machines).
+
+Next, if reward is kept: make the signal stronger (the lesson weights only reached 1.7x), or reward more than right
+and wrong, such as learning progress (Stage 130's signal) or the surprise of a new fact.
