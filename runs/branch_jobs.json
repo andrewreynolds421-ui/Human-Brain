@@ -1,0 +1,12 @@
+[
+ {
+  "name": "r137b_wiki_more",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 480000,
+  "env": "WIKI_QA=1 COPY=1 BIG_VOCAB=$GITHUB_WORKSPACE/runs/v119_grow_vocab_s0/grown_vocab_s0.pt WIKI_TRAIN=600000 WIKI_NTEST=1000 PASSAGES=data/passages.json.gz HOPS=8 LR0=2e-4 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain NOVEL=1 SQUAD=1 SQUAD_NTEST=2000 INIT_PT=$GITHUB_WORKSPACE/runs/r137_wiki_more/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h8_wiki_r137_wiki_more_s0.pt EV_TAG=r137b_wiki_more_ LONG_READER=$GITHUB_WORKSPACE/runs/r134_long_reader/long_reader_s0.pt WIKI_SHARE=0.8",
+  "batch": "137-2026-12-26",
+  "note": "Stage 137 round 2: r137_wiki_more + 480k q, 600k distinct page questions"
+ }
+]

@@ -221,6 +221,38 @@ def load_all():
     return tasks, allc
 
 
+def widen_hops(sd0, own, bad, h0):
+    """Stage 135 (Andrew, 21 Dec 2026: "train the longer-thinking version"): carry a network trained with h0 thought slots
+    into one with more (HOPS). Every weight the h0 slots had keeps its place; the new slots start silent (zero weights in, the
+    answer mix leans away from them), so the widened network answers as before until training teaches it to use them."""
+    import torch
+    H1 = HOPS; dh = H1 - h0; sd0 = dict(sd0); done = []
+    for k in bad:
+        o, n = sd0[k], own[k]
+        if k in ("mix.weight", "mix.bias"):                                       # rows: NR blocks of h0 thoughts, then the decoder (+ entities)
+            extra = 1 + (1 if ENTITIES else 0); NR = (o.shape[0] - extra) // h0; w = torch.zeros_like(n)
+            for b in range(NR): w[b * H1:b * H1 + h0] = o[b * h0:(b + 1) * h0]
+            w[NR * H1:] = o[NR * h0:]
+            if k == "mix.bias":
+                for b in range(NR): w[b * H1 + h0:(b + 1) * H1] = o[:NR * h0].min() - 2.0
+        elif k == "dec.0.weight":                                                 # columns: st, q | NR * h0 recalls of E | h0 counts | the rest
+            PH = own["pfc0.weight"].shape[0] + own["pfc0.weight"].shape[1]; NR = (own["mix.weight"].shape[0] - 1 - (1 if ENTITIES else 0)) // H1
+            E = ((n.shape[1] - o.shape[1]) // dh - 1) // NR; w = torch.zeros_like(n); w[:, :PH] = o[:, :PH]
+            for i in range(NR * h0):
+                b, j = divmod(i, h0); w[:, PH + (b * H1 + j) * E:PH + (b * H1 + j + 1) * E] = o[:, PH + i * E:PH + (i + 1) * E]
+            c0, c1 = PH + NR * h0 * E, PH + NR * H1 * E; w[:, c1:c1 + h0] = o[:, c0:c0 + h0]; w[:, c1 + H1:] = o[:, c0 + h0:]
+        elif k in ("recw.weight", "recw.bias"):                                   # rows: everything recognised, then one gain per thought
+            w = torch.zeros_like(n); w[:1 + h0] = o
+        elif k == "know.0.weight":                                                # columns: 3 per thought, then 16 from the question
+            w = torch.zeros_like(n); w[:, :3 * h0] = o[:, :3 * h0]; w[:, 3 * H1:] = o[:, 3 * h0:]
+        elif k == "age_read.weight":                                              # columns: 30 days per thought
+            w = torch.zeros_like(n); w[:, :30 * h0] = o
+        else: continue
+        assert w.shape == n.shape, (k, w.shape, n.shape); sd0[k] = w; done.append(k)
+    print("widened from", h0, "to", H1, "thoughts:", done, flush=True)
+    return sd0, [k for k in bad if k not in done]
+
+
 def narrow_init(sd0, own, bad):
     """Stage 127 (SMALL): carry a wider network's weights into a narrower one by weight selection (the leading units of each
     width; Xu et al. 2024, "Initializing models with larger ones"). Only dimensions that are one pure width are cut: 256 -> P
@@ -732,6 +764,8 @@ def main():
             import reader_adapter as RA
             M = RA.BigM(torch, os.environ["BIG_READER"]); print("reading network:", M.name, "width", M.H, flush=True)
         if os.environ.get("STORY_READER"): M.m.load_state_dict(torch.load(os.environ["STORY_READER"]), strict=False); print("reading network:", os.environ["STORY_READER"], flush=True)   # Stage 91
+        if os.environ.get("LONG_READER"):                                                    # Stage 134: the reader taught on whole passages (scripts/long_reader.py), same shape
+            M.m.load_state_dict({k: v for k, v in torch.load(os.environ["LONG_READER"]).items() if not k.startswith("e.grown.")}); print("reading network:", os.environ["LONG_READER"], flush=True)
         if os.environ.get("BIG_VOCAB"): import grow_vocab as GV; GV.attach(M, os.environ["BIG_VOCAB"], strict=bool(os.environ.get("BIG_VOCAB_STRICT")))   # Stage 119 VOCAB_GROW: new words' rows (known text reads bit-identically)
         M.m.eval(); READER_GRU = [None]
         if not os.environ.get("SLOW_READ") and hasattr(M.m, "cell") and hasattr(M.m, "null"):   # Stage 116: the same reading in one fused GRU call
@@ -1145,7 +1179,8 @@ def main():
             print("resumed at step", start, flush=True)
         if start == 0 and os.environ.get("INIT_PT") and not os.path.exists(path):
             sd0 = fix_keys(torch.load(os.environ["INIT_PT"])); own = net.state_dict(); bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape]
-            if SMALL and bad: sd0, bad = narrow_init(sd0, own, bad)                       # Stage 127: the small brain starts from the full one's leading units
+            if SMALL and bad: sd0, bad = narrow_init(sd0, own, bad)
+            if os.environ.get("WIDEN_HOPS") and bad: sd0, bad = widen_hops(sd0, own, bad, int(os.environ["WIDEN_HOPS"]))   # Stage 135: more thought slots                       # Stage 127: the small brain starts from the full one's leading units
             print("not carried over (size changed):", bad); print(net.load_state_dict({k: v for k, v in sd0.items() if k not in bad}, strict=False)); print("warm start from", os.environ["INIT_PT"], flush=True)
             rd_ = os.environ["INIT_PT"][:-3] + "_reader.pt"                                        # a network trained with nights carries the reader they made
             if os.path.exists(rd_) and getattr(M, "grown", None) is not None:
