@@ -220,6 +220,10 @@ def ground(seed, cond, minutes=float(os.environ.get("EYES_MIN", 280))):
     eyes, links = Eyes(), Links()
     if cond == "ssl_ground":
         eyes.load_state_dict(torch.load(os.environ.get("EYES_SSL", DATA / f"eyes_ssl_s{seed}.pt"), weights_only=False)["eyes"])
+    rp = Path(os.environ.get("EYES_RESUME", "")) if os.environ.get("EYES_RESUME") else None
+    if rp and rp.exists():                                                               # continue an earlier stage B (fair-time control)
+        z = torch.load(rp, weights_only=False); eyes.load_state_dict(z["eyes"]); links.load_state_dict(z["links"])
+        print("continuing from", rp, "step", z["step"], flush=True)
     if cond == "random":
         for p in eyes.parameters():
             p.requires_grad_(False)

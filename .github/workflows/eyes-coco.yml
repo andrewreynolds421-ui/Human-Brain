@@ -2,7 +2,8 @@
 # Triggered by a push of runs/eyes_jobs.json:
 #   {"tag": "...", "seed": 0, "minutes": 280, "prep_run": <run id holding coco-train / coco-val, or null to prepare>,
 #    "jobs": ["ssl" (stage A, self-taught eyes), "ground", "random", "shuffled", "ssl_ground" (stage B + tests)],
-#    "ssl_run": <run id holding eyes-ssl-*, needed for cond ssl_ground>, "resume_ssl": <run id to continue stage A from>}
+#    "ssl_run": <run id holding eyes-ssl-*, needed for cond ssl_ground>, "resume_ssl": <run id to continue stage A from>,
+#    "resume_ground": <run id holding eyes-<job>-<resume_tag> to continue stage B from>, "resume_tag": "e1"}
 # Results (JSON) are pushed to runs/eyes_coco_<tag>/.
 name: eyes-coco
 on:
@@ -71,12 +72,13 @@ jobs:
           tar xzf /tmp/VEGA-linux.tar.gz -C /tmp VEGA/_internal/vega && mv /tmp/VEGA/_internal/vega /tmp/vega && rm /tmp/VEGA-linux.tar.gz
           for R in $(c ssl_run) $(c resume_ssl); do gh run download $R -p 'eyes-ssl-*' -D /tmp/dl/$R -R ${{ github.repository }} || true; done
           if [ "$JOB" = ssl ] && [ -n "$(c resume_ssl)" ]; then find /tmp/dl/$(c resume_ssl) -name 'eyes_ssl_*.pt' -exec cp {} /tmp/coco/ \; ; fi
+          RG=$(c resume_ground); if [ -n "$RG" ] && [ "$JOB" != ssl ]; then gh run download $RG -n "eyes-$JOB-$(c resume_tag)" -D /tmp/dl/rg -R ${{ github.repository }} && cp /tmp/dl/rg/eyes_${JOB}_s*.pt /tmp/coco/resume.pt; fi
           if [ "$JOB" = ssl_ground ]; then find /tmp/dl/$(c ssl_run) -name 'eyes_ssl_*.pt' -exec cp {} /tmp/coco/ \; ; fi
           ls -la /tmp/coco; df -h /; free -g
       - name: learn (and test)
         run: |
           c() { python3 -c "import json,os;v=json.loads(os.environ['CFG']).get('$1');print('' if v is None or v is False else v)"; }
-          export EYES_MIN=$(c minutes); cd synthetic-connectome
+          export EYES_MIN=$(c minutes); [ -f /tmp/coco/resume.pt ] && export EYES_RESUME=/tmp/coco/resume.pt; cd synthetic-connectome
           if [ "$JOB" = ssl ]; then python3 scripts/eyes_coco.py ssl --seed $(c seed); else python3 scripts/eyes_coco.py ground --seed $(c seed) --cond $JOB; fi 2>&1 | tee /tmp/log.txt
       - uses: actions/upload-artifact@v4
         if: always()
