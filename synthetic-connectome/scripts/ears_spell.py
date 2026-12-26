@@ -122,26 +122,36 @@ def prep_shard(subset, k, n):
     tmp = LIBRI / f"part{k}"; tmp.mkdir(parents=True, exist_ok=True)
     urls = [os.environ["LIBRI_URL"]] if os.environ.get("LIBRI_URL") else [f"https://www.openslr.org/resources/12/{subset}.tar.gz",
                                                                        f"https://us.openslr.org/resources/12/{subset}.tar.gz"]
-    for url in urls:
+    done = []
+    for attempt, url in enumerate(urls * 4):                                             # the archive server limits downloads
+        time.sleep(attempt * 120 + (k * 45 if attempt == 0 else 0))
+        import shutil; shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir(parents=True)
         cur, futs, seen, late = None, [], set(), 0
         p = subprocess.Popen(["curl", "-sfL", "--retry", "4", url], stdout=subprocess.PIPE)
         with ProcessPoolExecutor(int(os.environ.get("JOBS", 4))) as ex:
-            tf = tarfile.open(fileobj=p.stdout, mode="r|gz")
-            for m in tf:
-                q = m.name.split("/")                                                    # LibriSpeech/<subset>/<reader>/<chapter>/<file>
-                if not m.isfile() or len(q) != 5 or int(q[3]) % n != k:
-                    continue
-                d = tmp / q[2] / q[3]
-                if d != cur:
-                    if cur is not None:
-                        futs.append(ex.submit(prep_one, str(cur))); seen.add(cur)
-                    late += d in seen; cur = d; d.mkdir(parents=True, exist_ok=True)
-                (d / q[4]).write_bytes(tf.extractfile(m).read())
+            try:
+                tf = tarfile.open(fileobj=p.stdout, mode="r|gz"); members = iter(tf)
+            except (tarfile.ReadError, EOFError, OSError) as e:
+                print("download failed:", url, e, flush=True); p.kill(); continue
+            try:
+                for m in members:
+                    q = m.name.split("/")                                                # LibriSpeech/<subset>/<reader>/<chapter>/<file>
+                    if not m.isfile() or len(q) != 5 or int(q[3]) % n != k:
+                        continue
+                    d = tmp / q[2] / q[3]
+                    if d != cur:
+                        if cur is not None:
+                            futs.append(ex.submit(prep_one, str(cur))); seen.add(cur)
+                        late += d in seen; cur = d; d.mkdir(parents=True, exist_ok=True)
+                    (d / q[4]).write_bytes(tf.extractfile(m).read())
+            except (tarfile.ReadError, EOFError, OSError) as e:
+                print("download broke off:", url, e, flush=True); p.kill(); [f.cancel() for f in futs]; continue
             if cur is not None:
                 futs.append(ex.submit(prep_one, str(cur)))
             done = [f.result() for f in futs]
         if p.wait() == 0 and done:
             break
+        print("incomplete download, again:", url, flush=True); done = []
     print(f"{subset} part {k}/{n}: {len(done)} chapters ({late} split in the archive)", flush=True)
     z = [np.load(f) for f in done]
     offs = [0]
