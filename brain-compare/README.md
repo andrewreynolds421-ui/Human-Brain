@@ -147,3 +147,17 @@ Room to think helps at once (untrained column), and training adds more. Two more
 
 Reading and conversation level off after round 2, stories still edges down. Best set: r135b_read, r135c_stories,
 r135b_conv (reader v1, 8 thought slots). Still behind the previous VEGA: Wikipedia fill-in (.59 vs .68).
+
+## Stage 137: Wikipedia fill-in back up on the 8-slot VEGA (26 Dec 2026)
+
+Pages are already read like stories (the right sentence is found 97 % of the time); the miss was pointing at the word,
+under-trained (train sample ~= test). From r136_squad80 (80 % reading batches), another 480k questions at 80 %:
+
+| reading | previous VEGA | 8 slots (r135b) | usual 120k pages | 400k pages | 600k pages (round 2) |
+|---|---|---|---|---|---|
+| Wikipedia fill-in | .677 | .595 | .649 | .675 | **.680** |
+| two pages | **.694** | .577 | .635 | .653 | .652 |
+| mean error / passed 95 % | 9.93 / 18 | 10.03 / **21** | 10.11 / 18 | **9.92** / 18 | 10.05 / 18 |
+
+More distinct pages is what helps. Best reading net: r137_wiki_more (level with the previous VEGA overall, fill-in
+recovered; the two-page test, finding the right article, is still 4 points behind and stopped improving).
