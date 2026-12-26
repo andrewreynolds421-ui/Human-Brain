@@ -1,0 +1,143 @@
+# Stages 140-141 (this branch only): more hours of audiobooks, and self-taught ears.
+# Triggered by a push of runs/more_jobs.json:
+#   {"tag": "...", "seed": 0, "modes": ["spell", "ssl", "ft"] (each runs on its own machine), "minutes": 290,
+#    "l360_run": <run id holding libri360-* (LibriSpeech train-clean-360 cochleagrams), or null to prepare them here>,
+#    "resume_run": <run id holding the speller-* / ssl-* checkpoint to continue, or null>,
+#    "ssl_run": <for ft: run id holding the self-taught ears>, "test": true, "dual": false}
+#   spell: the Stage 138 speller on 460 h (train-clean-100 + train-clean-360) with text      -> speller_s0_l460.pt
+#   ssl:   self-taught ears on the same 460 h, no text                                        -> ssl_s0.pt
+#   ft:    the speller started from the self-taught ears, then trained as Stage 138 (100 h)   -> speller_s0_ssl.pt
+# Results (JSON) are pushed to runs/ears_more_<tag>/.
+name: ears-more
+on:
+  push:
+    branches: [claude/project-thread-39nmw0]
+    paths: [runs/more_jobs.json]
+permissions:
+  contents: write
+  actions: read
+env:
+  EARS_RUN: "50734731463"
+  LIBRI_RUN: "50965623919"
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      cfg: ${{ steps.p.outputs.cfg }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "cfg=$(python3 -c 'import json;print(json.dumps(json.load(open("runs/more_jobs.json"))))')" >> "$GITHUB_OUTPUT"
+  prep360:
+    needs: plan
+    if: (contains(fromJson(needs.plan.outputs.cfg).modes, 'spell') || contains(fromJson(needs.plan.outputs.cfg).modes, 'ssl')) && !fromJson(needs.plan.outputs.cfg).l360_run
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: {shard: [0, 1, 2, 3, 4, 5]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy scipy soundfile
+      - name: LibriSpeech train-clean-360, piece ${{ matrix.shard }} of 6 -> cochleagrams
+        env: {EARS_DATA: /tmp/ears, LIBRI: /tmp/libri, SUBSET: train-clean-360, SHARD: "${{ matrix.shard }}", SHARDS: "6"}
+        run: cd synthetic-connectome && python3 scripts/ears_spell.py prep_shard && ls -la /tmp/libri && df -h /
+      - uses: actions/upload-artifact@v4
+        with: {name: "libri360-${{ matrix.shard }}", path: "/tmp/libri/train-clean-360.*", retention-days: 60, compression-level: 0}
+  train:
+    needs: [plan, prep360]
+    if: always() && needs.plan.result == 'success' && (needs.prep360.result == 'success' || needs.prep360.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: {mode: "${{ fromJson(needs.plan.outputs.cfg).modes }}"}
+    env: {MODE: "${{ matrix.mode }}"}
+    steps:
+      - name: room on the disk (unused toolchains)
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost; df -h /
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy scipy soundfile rapidfuzz
+      - name: the Stage 135 ears and stories, LibriSpeech, checkpoints to continue
+        env:
+          CFG: ${{ needs.plan.outputs.cfg }}
+        run: |
+          c() { python3 -c "import json,os;v=json.loads(os.environ['CFG']).get('$1');print('' if v is None or v is False else v)"; }
+          mkdir -p /tmp/ears/models /tmp/libri /tmp/dl
+          gh run download $EARS_RUN -n ears-data -D /tmp/dl -R ${{ github.repository }} && tar xf /tmp/dl/ears.tar -C /tmp/ears && rm /tmp/dl/ears.tar
+          S=$(c seed)
+          gh run download $EARS_RUN -n a1-s$S -D /tmp/ears/models -R ${{ github.repository }}
+          gh run download $EARS_RUN -n belt-full-s$S -D /tmp/ears/models -R ${{ github.repository }}
+          gh run download $LIBRI_RUN -n libri-data -D /tmp/libri -R ${{ github.repository }}
+          if [ "$MODE" != "ft" ]; then
+            L3=$(c l360_run); [ -z "$L3" ] && L3=${{ github.run_id }}
+            gh run download $L3 -p 'libri360-*' -D /tmp/dl/l360 -R ${{ github.repository }} && find /tmp/dl/l360 -type f -exec mv {} /tmp/libri/ \; && rm -rf /tmp/dl/l360
+          fi
+          for R in $(c resume_run) $(c ssl_run); do
+            gh run download $R -p 'speller-*' -D /tmp/dl/r$R -R ${{ github.repository }} || true
+            gh run download $R -p 'ssl-*' -D /tmp/dl/r$R -R ${{ github.repository }} || true
+          done
+          if [ -n "$(c ssl_run)" ]; then find /tmp/dl/r$(c ssl_run) -name 'ssl_*.pt' -exec cp {} /tmp/ears/models/ \; ; fi
+          if [ -n "$(c resume_run)" ]; then find /tmp/dl/r$(c resume_run) -name '*.pt' -exec cp {} /tmp/ears/models/ \; ; fi
+          rm -rf /tmp/dl; ls -la /tmp/ears/models /tmp/libri; df -h /; free -g
+      - name: train
+        env:
+          CFG: ${{ needs.plan.outputs.cfg }}
+          EARS_DATA: /tmp/ears
+          LIBRI: /tmp/libri
+          EARS_RES: /tmp/res
+        timeout-minutes: 300
+        run: |
+          c() { python3 -c "import json,os;v=json.loads(os.environ['CFG']).get('$1');print('' if v is None or v is False else v)"; }
+          S=$(c seed); export SPELL_MIN=$(c minutes) SSL_MIN=$(c minutes)
+          cd synthetic-connectome
+          case "$MODE" in
+            spell) SUBSETS=train-clean-100,train-clean-360 SPELL_NAME=_l460 python3 scripts/ears_spell.py train --seed $S --libri ;;
+            ssl)   [ -f /tmp/ears/models/ssl_cats_s$S.pt ] || python3 scripts/ears_ssl.py cats --seed $S
+                   python3 scripts/ears_ssl.py train --seed $S ;;
+            ft)    SPELL_INIT=/tmp/ears/models/ssl_s$S.pt SPELL_NAME=_ssl python3 scripts/ears_spell.py train --seed $S --libri ;;
+          esac 2>&1 | tee /tmp/train.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "speller-${{ fromJson(needs.plan.outputs.cfg).tag }}-${{ matrix.mode }}", path: "/tmp/ears/models/speller_*.pt", retention-days: 90, if-no-files-found: ignore}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "ssl-${{ fromJson(needs.plan.outputs.cfg).tag }}-${{ matrix.mode }}", path: "/tmp/ears/models/ssl_*.pt", retention-days: 90, if-no-files-found: ignore}
+      - name: tests (spelling; with dual, both routes and the 720 story questions)
+        if: fromJson(needs.plan.outputs.cfg).test && matrix.mode != 'ssl'
+        env:
+          CFG: ${{ needs.plan.outputs.cfg }}
+          EARS_DATA: /tmp/ears
+          EARS_RES: /tmp/res
+          VEGA: /tmp/vega
+        run: |
+          c() { python3 -c "import json,os;v=json.loads(os.environ['CFG']).get('$1');print('' if v is None or v is False else v)"; }
+          gh release download vega-app-20261221-0021 -p VEGA-linux.tar.gz -D /tmp -R ${{ github.repository }}
+          tar xzf /tmp/VEGA-linux.tar.gz -C /tmp VEGA/_internal/vega && mv /tmp/VEGA/_internal/vega /tmp/vega && rm /tmp/VEGA-linux.tar.gz
+          S=$(c seed); export SPELL_NAME=$([ "$MODE" = ft ] && echo _ssl || echo _l460)
+          cd synthetic-connectome
+          python3 scripts/ears_spell.py test --seed $S --libri 2>&1 | tail -30 | tee -a /tmp/train.txt
+          if [ -n "$(c dual)" ]; then
+            EPOCHS=10 python3 scripts/ears_reader.py train --seed $S 2>&1 | tail -12 | tee -a /tmp/train.txt
+            python3 scripts/ears_spell.py dual --seed $S --libri 2>&1 | tail -4 | tee -a /tmp/train.txt
+            B=$(python3 -c "import json;print(json.load(open('/tmp/res/dual_s$S$SPELL_NAME.json'))['chosen_beta_on_dev'])")
+            HEAR=dual DUAL_BETA=$B SPELLER=/tmp/ears/models/speller_s$S$SPELL_NAME.pt python3 scripts/ears_listen.py --seed $S 2>&1 | tail -30 | tee -a /tmp/train.txt
+          fi
+      - name: push the results (or the log)
+        if: always()
+        run: |
+          D=runs/ears_more_${{ fromJson(needs.plan.outputs.cfg).tag }}_${{ matrix.mode }}; mkdir -p $D
+          cp /tmp/res/*.json $D/ 2>/dev/null || true; tail -c 100000 /tmp/train.txt > $D/train.txt 2>/dev/null || true
+          echo "${{ job.status }}" > $D/status.txt
+          git config user.name "vega-runs"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runs && git commit -q -m "ears more ${{ fromJson(needs.plan.outputs.cfg).tag }} ${{ matrix.mode }}: ${{ job.status }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin claude/project-thread-39nmw0 && git push -q origin HEAD:claude/project-thread-39nmw0 && break; sleep $((RANDOM % 20 + 5)); done

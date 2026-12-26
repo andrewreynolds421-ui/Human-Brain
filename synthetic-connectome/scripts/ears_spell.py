@@ -36,6 +36,12 @@ LETTERS = " abcdefghijklmnopqrstuvwxyz'"                     # index + 1 (0 = CT
 LIBRI = Path(os.environ.get("LIBRI", E.DATA / "libri"))
 MAXU = int(os.environ.get("SPELL_MAXF", 1500))              # longest utterance used, frames (15 s)
 SUB = 3                                                     # letters are read out every 3rd frame (30 ms)
+SUBSETS = os.environ.get("SUBSETS", "train-clean-100").split(",")   # LibriSpeech used with --libri (Stage 140: + train-clean-360)
+
+
+def name(libri):
+    """the speller's file tag: SPELL_NAME if set (Stage 140/141 arms), else _libri / nothing as in Stage 138"""
+    return os.environ.get("SPELL_NAME") or ("_libri" if libri else "")
 
 
 def enc(text):
@@ -108,11 +114,59 @@ def prep_libri(subsets=("train-clean-100", "dev-clean")):
         import shutil; shutil.rmtree(LIBRI / "LibriSpeech" / s)
 
 
+def prep_shard(subset, k, n):
+    """Stage 140: one of n pieces of a LibriSpeech subset (chapters whose number is k mod n), so several machines share a
+    large subset. The archive is streamed and each chapter is turned into a cochleagram as soon as it has arrived."""
+    import tarfile
+    from concurrent.futures import ProcessPoolExecutor
+    tmp = LIBRI / f"part{k}"; tmp.mkdir(parents=True, exist_ok=True)
+    urls = [os.environ["LIBRI_URL"]] if os.environ.get("LIBRI_URL") else [f"https://www.openslr.org/resources/12/{subset}.tar.gz",
+                                                                       f"https://us.openslr.org/resources/12/{subset}.tar.gz"]
+    for url in urls:
+        cur, futs, seen, late = None, [], set(), 0
+        p = subprocess.Popen(["curl", "-sfL", "--retry", "4", url], stdout=subprocess.PIPE)
+        with ProcessPoolExecutor(int(os.environ.get("JOBS", 4))) as ex:
+            tf = tarfile.open(fileobj=p.stdout, mode="r|gz")
+            for m in tf:
+                q = m.name.split("/")                                                    # LibriSpeech/<subset>/<reader>/<chapter>/<file>
+                if not m.isfile() or len(q) != 5 or int(q[3]) % n != k:
+                    continue
+                d = tmp / q[2] / q[3]
+                if d != cur:
+                    if cur is not None:
+                        futs.append(ex.submit(prep_one, str(cur))); seen.add(cur)
+                    late += d in seen; cur = d; d.mkdir(parents=True, exist_ok=True)
+                (d / q[4]).write_bytes(tf.extractfile(m).read())
+            if cur is not None:
+                futs.append(ex.submit(prep_one, str(cur)))
+            done = [f.result() for f in futs]
+        if p.wait() == 0 and done:
+            break
+    print(f"{subset} part {k}/{n}: {len(done)} chapters ({late} split in the archive)", flush=True)
+    z = [np.load(f) for f in done]
+    offs = [0]
+    for q in z:
+        offs += list(offs[-1] + q["offs"][1:])
+    np.save(LIBRI / f"{subset}.{k}.frames.npy", np.concatenate([q["frames"] for q in z]))
+    np.savez(LIBRI / f"{subset}.{k}.meta.npz", offs=np.array(offs), texts=np.concatenate([q["texts"] for q in z]))
+    print("hours", round(offs[-1] / 360000, 1), flush=True)
+    import shutil; shutil.rmtree(tmp)
+
+
 def libri_utts(s):
-    z = np.load(LIBRI / f"{s}.npz")
-    F = z["frames"]; o = z["offs"]; t = z["texts"]
-    key = f"libri:{s}"
-    return {key: F}, [(key, int(o[i]), int(o[i + 1]), str(t[i])) for i in range(len(t)) if o[i + 1] - o[i] <= MAXU]
+    """a subset's utterances: (key, first frame, last frame, text); large subsets are kept on disk (memory-mapped)"""
+    C, U = {}, []
+    if (LIBRI / f"{s}.npz").exists():                                                    # Stage 138 format: one file
+        z = np.load(LIBRI / f"{s}.npz"); parts = [(f"libri:{s}", z["frames"], z["offs"], z["texts"])]
+    else:                                                                                # Stage 140: pieces
+        parts = []
+        for f in sorted(LIBRI.glob(f"{s}.*.frames.npy")):
+            k = f.name.split(".")[1]; z = np.load(LIBRI / f"{s}.{k}.meta.npz")
+            parts.append((f"libri:{s}.{k}", np.load(f, mmap_mode="r"), z["offs"], z["texts"]))
+    for key, F, o, t in parts:
+        C[key] = F
+        U += [(key, int(o[i]), int(o[i + 1]), str(t[i])) for i in range(len(t)) if o[i + 1] - o[i] <= MAXU]
+    return C, U
 
 
 # ---------------------------------------------------------------- model
@@ -155,10 +209,14 @@ def train(seed, libri, minutes=float(os.environ.get("SPELL_MIN", 300))):
     names = [s for s in E.stories() if E.split(s) == "train"]
     C = E.load_coch(names); utts = story_utts(names)
     if libri:
-        Cl, ul = libri_utts("train-clean-100"); C.update(Cl); utts += ul
+        for sub in SUBSETS:
+            Cl, ul = libri_utts(sub); C.update(Cl); utts += ul
     utts.sort(key=lambda u: u[2] - u[1])                                                 # batches of similar length
     net = Speller(belt); opt = torch.optim.AdamW(net.parameters(), 5e-4, weight_decay=1e-4)
-    ckp = E.DATA / "models" / f"speller_s{seed}{'_libri' if libri else ''}.pt"; step, hist = 0, []
+    ckp = E.DATA / "models" / f"speller_s{seed}{name(libri)}.pt"; step, hist = 0, []
+    if not ckp.exists() and os.environ.get("SPELL_INIT"):                                # Stage 141: start from the self-taught ears
+        z = torch.load(os.environ["SPELL_INIT"], weights_only=False)["state"]
+        print("from", os.environ["SPELL_INIT"], net.load_state_dict({k: v for k, v in z.items() if not k.startswith(("out.", "head.", "mask"))}, strict=False), flush=True)
     if ckp.exists():
         z = torch.load(ckp, weights_only=False); net.load_state_dict(z["state"]); opt.load_state_dict(z["opt"]); step, hist = z["step"], z["hist"]
         print("resumed at step", step, flush=True)
@@ -230,7 +288,7 @@ def test(seed, libri):
     torch.set_num_threads(int(os.environ.get("THREADS", 4)))
     import ears_reader as R
     a1n, mu, sd, belt = setup(seed)
-    tag = "_libri" if libri else ""
+    tag = name(libri)
     net = Speller(); net.load_state_dict(torch.load(E.DATA / "models" / f"speller_s{seed}{tag}.pt", weights_only=False)["state"])
     C = E.load_coch(E.TEST)
     utts = story_utts(E.TEST)
@@ -294,7 +352,7 @@ def dual(seed, libri):
     M, data, vocab, cnt, a1n, mu, sd, belt = R.setup(seed)
     hck = torch.load(E.DATA / "models" / f"hear2read_s{seed}.pt", weights_only=False)
     hnet = R.Hear2Read(belt); hnet.load_state_dict(hck["state"]); hnet.eval()
-    tag = "_libri" if libri else ""
+    tag = name(libri)
     snet = Speller(); snet.load_state_dict(torch.load(E.DATA / "models" / f"speller_s{seed}{tag}.pt", weights_only=False)["state"])
     allr = R.readable(M); words = [M.itos[int(i)] for i in allr]; T = R.word_vectors(M, allr)
     col = {int(i): k for k, i in enumerate(allr)}
@@ -322,6 +380,8 @@ if __name__ == "__main__":
     ap.add_argument("--libri", action="store_true"); a = ap.parse_args()
     if a.cmd == "prep_libri":
         prep_libri()
+    elif a.cmd == "prep_shard":                                                          # SUBSET, SHARD, SHARDS
+        prep_shard(os.environ["SUBSET"], int(os.environ["SHARD"]), int(os.environ["SHARDS"]))
     elif a.cmd == "train":
         train(a.seed, a.libri)
     elif a.cmd == "test":
