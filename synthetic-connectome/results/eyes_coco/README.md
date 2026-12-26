@@ -6,7 +6,8 @@ Tests: the 5,000 COCO val photos, never seen.
 
 | condition | photo for a description, of 1,000: top 1 / top 5 | naming the objects (mean AP, 60 kinds) |
 |---|---|---|
-| eyes trained with words for twice as long (run e3: e1 continued 280 min) | **7.1 % / 23.6 %** | **0.24** |
+| eyes trained with words three times as long (run e4) | **8.0 % / 26.0 %** | **0.27** |
+| eyes trained with words for twice as long (run e3: e1 continued 280 min) | 7.1 % / 23.6 % | 0.24 |
 | eyes self-taught first (280 min, no words), then words (`ssl_ground`, run e2) | 5.5 % / 19.7 % | 0.22 |
 | eyes trained with words (`ground`, ~8 passes) | 4.8 % / 16.0 % | 0.19 |
 | eyes left random, only the links trained | 1.6 % / 5.6 % | 0.07 |
@@ -21,4 +22,4 @@ Tests: the 5,000 COCO val photos, never seen.
   test (top 5 16.0 -> 19.7 %, naming .19 -> .22; biggest gains train +.28, cat +.22, elephant +.20). But it had twice
   the machine time. The fair control (run e3: words-only eyes continued for another 280 min, same total time) beats it
   on every test. Verdict: at equal machine time, looking without words first does not help here; time spent with words
-  helps more. The words-only eyes are still improving (e4 continues them).
+  helps more. A third block (e4) still improves everything, more slowly (+0.9 top 1, +0.02 naming).
