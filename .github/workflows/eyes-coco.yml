@@ -1,0 +1,89 @@
+# Stage 142 (this branch only): VEGA's eyes on COCO photos, joined to VEGA's reader.
+# Triggered by a push of runs/eyes_jobs.json:
+#   {"tag": "...", "seed": 0, "minutes": 280, "prep_run": <run id holding coco-train / coco-val, or null to prepare>,
+#    "jobs": ["ssl" (stage A, self-taught eyes), "ground", "random", "shuffled", "ssl_ground" (stage B + tests)],
+#    "ssl_run": <run id holding eyes-ssl-*, needed for cond ssl_ground>, "resume_ssl": <run id to continue stage A from>}
+# Results (JSON) are pushed to runs/eyes_coco_<tag>/.
+name: eyes-coco
+on:
+  push:
+    branches: [claude/project-thread-39nmw0]
+    paths: [runs/eyes_jobs.json]
+permissions:
+  contents: write
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      cfg: ${{ steps.p.outputs.cfg }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "cfg=$(python3 -c 'import json;print(json.dumps(json.load(open("runs/eyes_jobs.json"))))')" >> "$GITHUB_OUTPUT"
+  prep:
+    needs: plan
+    if: "!fromJson(needs.plan.outputs.cfg).prep_run"
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: room on the disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost; df -h /
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pillow
+      - name: COCO 2017 -> 112x112 photos and descriptions
+        env: {EYES_DATA: /tmp/coco}
+        run: cd synthetic-connectome && python3 scripts/eyes_coco.py prep && ls -la /tmp/coco && df -h /
+      - uses: actions/upload-artifact@v4
+        with: {name: coco-train, path: "/tmp/coco/train_*", retention-days: 60, compression-level: 0}
+      - uses: actions/upload-artifact@v4
+        with: {name: coco-val, path: "/tmp/coco/val_*", retention-days: 60, compression-level: 0}
+  learn:
+    needs: [plan, prep]
+    if: always() && needs.plan.result == 'success' && (needs.prep.result == 'success' || needs.prep.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: {job: "${{ fromJson(needs.plan.outputs.cfg).jobs }}"}
+    env: {JOB: "${{ matrix.job }}", CFG: "${{ needs.plan.outputs.cfg }}", EYES_DATA: /tmp/coco, EYES_RES: /tmp/res, VEGA: /tmp/vega}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy scipy
+      - name: photos, VEGA's reader (app release), checkpoints
+        run: |
+          c() { python3 -c "import json,os;v=json.loads(os.environ['CFG']).get('$1');print('' if v is None or v is False else v)"; }
+          PR=$(c prep_run); [ -z "$PR" ] && PR=${{ github.run_id }}
+          mkdir -p /tmp/coco /tmp/dl
+          gh run download $PR -n coco-train -D /tmp/coco -R ${{ github.repository }}
+          gh run download $PR -n coco-val -D /tmp/coco -R ${{ github.repository }}
+          gh release download vega-app-20261221-0021 -p VEGA-linux.tar.gz -D /tmp -R ${{ github.repository }}
+          tar xzf /tmp/VEGA-linux.tar.gz -C /tmp VEGA/_internal/vega && mv /tmp/VEGA/_internal/vega /tmp/vega && rm /tmp/VEGA-linux.tar.gz
+          for R in $(c ssl_run) $(c resume_ssl); do gh run download $R -p 'eyes-ssl-*' -D /tmp/dl/$R -R ${{ github.repository }} || true; done
+          if [ "$JOB" = ssl ] && [ -n "$(c resume_ssl)" ]; then find /tmp/dl/$(c resume_ssl) -name 'eyes_ssl_*.pt' -exec cp {} /tmp/coco/ \; ; fi
+          if [ "$JOB" = ssl_ground ]; then find /tmp/dl/$(c ssl_run) -name 'eyes_ssl_*.pt' -exec cp {} /tmp/coco/ \; ; fi
+          ls -la /tmp/coco; df -h /; free -g
+      - name: learn (and test)
+        run: |
+          c() { python3 -c "import json,os;v=json.loads(os.environ['CFG']).get('$1');print('' if v is None or v is False else v)"; }
+          export EYES_MIN=$(c minutes); cd synthetic-connectome
+          if [ "$JOB" = ssl ]; then python3 scripts/eyes_coco.py ssl --seed $(c seed); else python3 scripts/eyes_coco.py ground --seed $(c seed) --cond $JOB; fi 2>&1 | tee /tmp/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "eyes-${{ matrix.job }}-${{ fromJson(needs.plan.outputs.cfg).tag }}", path: "/tmp/coco/eyes_*.pt", retention-days: 90, if-no-files-found: ignore}
+      - name: push the results (or the log)
+        if: always()
+        run: |
+          D=runs/eyes_coco_${{ fromJson(needs.plan.outputs.cfg).tag }}; mkdir -p $D
+          cp /tmp/res/*.json $D/ 2>/dev/null || true; tail -c 60000 /tmp/log.txt > $D/log_$JOB.txt 2>/dev/null || true
+          git config user.name "vega-runs"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runs && git commit -q -m "eyes coco ${{ fromJson(needs.plan.outputs.cfg).tag }} $JOB: ${{ job.status }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin claude/project-thread-39nmw0 && git push -q origin HEAD:claude/project-thread-39nmw0 && break; sleep $((RANDOM % 20 + 5)); done
