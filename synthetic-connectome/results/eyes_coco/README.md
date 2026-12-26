@@ -6,7 +6,8 @@ Tests: the 5,000 COCO val photos, never seen.
 
 | condition | photo for a description, of 1,000: top 1 / top 5 | naming the objects (mean AP, 60 kinds) |
 |---|---|---|
-| eyes trained with words (`ground`, ~8 passes) | **4.8 % / 16.0 %** | **0.19** |
+| eyes self-taught first (280 min, no words), then words (`ssl_ground`, run e2) | **5.5 % / 19.7 %** | **0.22** |
+| eyes trained with words (`ground`, ~8 passes) | 4.8 % / 16.0 % | 0.19 |
 | eyes left random, only the links trained | 1.6 % / 5.6 % | 0.07 |
 | descriptions paired with the wrong photos | 0.1 % / 0.5 % (chance 0.1 %) | 0.04 (chance 0.04) |
 
@@ -15,4 +16,6 @@ Tests: the 5,000 COCO val photos, never seen.
   named because their word is not among the 4,176 words the eyes were taught, or VEGA can't read it as one word.
 - For scale, CLIP-sized models reach about 30-60 % top 1 on this test with millions of photos and far larger nets;
   this is a small own network after 8 passes on one CPU machine.
-- Self-taught first (two glances at a scene, no words; 1.06 M glances): `ssl_s0.json`. Run e2 joins words to them.
+- Self-taught first (two glances at a scene, no words; 1.06 M glances), then the same words training: better on every
+  test (top 5 16.0 -> 19.7 %, naming .19 -> .22; biggest gains train +.28, cat +.22, elephant +.20). But it had twice
+  the machine time; the fair control (words-only eyes continued for another 280 min) is run e3.
