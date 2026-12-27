@@ -100,10 +100,19 @@ jobs:
             B=$(python3 -c "import json;print(json.load(open('/tmp/res/dual_s$S$T.json'))['chosen_beta_on_dev'])")
             HEAR=vector python3 scripts/ears_listen.py --seed $S 2>&1 | tail -30 | tee -a /tmp/train.txt
             HEAR=dual DUAL_BETA=$B SPELLER=/tmp/ears/models/speller_s$S$T.pt python3 scripts/ears_listen.py --seed $S 2>&1 | tail -30 | tee -a /tmp/train.txt
+            if python3 -c 'import json,os,sys;sys.exit(0 if json.loads(os.environ["CFG"]).get("raw") else 1)'; then
+              # Stage 143: the ears as one file, and the story questions from raw sound (no word timings)
+              pip install -q soundfile
+              SPELL_NAME=$T DUAL_BETA=$B python3 scripts/hear.py bundle --seed $S 2>&1 | tee -a /tmp/train.txt
+              HEAR=raw EARS_PT=/tmp/ears/models/ears_vega_s$S.pt python3 scripts/ears_listen.py --seed $S 2>&1 | tail -30 | tee -a /tmp/train.txt
+            fi
           else
           python3 scripts/ears_spell.py test --seed $S $L 2>&1 | tail -40 | tee -a /tmp/train.txt
           HEAR=spell SPELLER=/tmp/ears/models/speller_s$S$T.pt python3 scripts/ears_listen.py --seed $S 2>&1 | tail -30 | tee -a /tmp/train.txt
           fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "ears-vega-${{ fromJson(needs.plan.outputs.cfg).tag }}", path: "/tmp/ears/models/ears_vega_*.pt", retention-days: 90, if-no-files-found: ignore}
       - name: push the results (or the log)
         if: always()
         run: |

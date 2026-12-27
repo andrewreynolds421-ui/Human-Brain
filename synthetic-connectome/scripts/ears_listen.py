@@ -90,10 +90,13 @@ def main(seed, per_story=int(os.environ.get("LISTEN_Q", 60))):
         import ears_spell as SP
         snet = SP.Speller(); snet.load_state_dict(torch.load(os.environ["SPELLER"], weights_only=False)["state"])
         allr = R.readable(M); words = [M.itos[int(i)] for i in allr]; T = R.word_vectors(M, allr); beta = float(os.environ["DUAL_BETA"])
+    if HEAR == "raw":                                                                   # Stage 143: raw sound, no timings at all
+        import hear as HR
+        ears = HR.Ears(os.environ["EARS_PT"], M)
     import vega_chat as VC
     sp = lambda w: VC.words(w)                                                          # VEGA's spelling of a heard word
     readable = lambda w: R.tok(M, w) is not None
-    qs = []
+    qs, werr = [], []
     for st in E.TEST:
         us = utterances(st)
         if HEAR == "spell":
@@ -101,6 +104,15 @@ def main(seed, per_story=int(os.environ.get("LISTEN_Q", 60))):
             ws = [lex.nearest(x.replace(" ", "")) for x in SP.spell_words(net, a1n, mu, sd, its, C)]; hw, k = [], 0
             for u in us:
                 hw.append(ws[k:k + len(u)]); k += len(u)
+        elif HEAR == "raw":
+            raw = ears.hear(E.load_coch([st])[st])
+            import ears_spell as SP
+            tw = [w for u in us for _, _, w in u]; rw = [w for u in raw for _, _, w in u]
+            werr.append((SP.edit(rw, tw), len(tw), len(rw)))
+            def span(a, n):                                                              # what was heard while these utterances were said
+                t0, t1 = us[a][0][0] - 0.1, us[a + n - 1][-1][1] + 0.1
+                return [[w for x, y, w in u if t0 <= (x + y) / 2 <= t1] for u in raw if any(t0 <= (x + y) / 2 <= t1 for x, y, _ in u)] or [["nothing"]]
+            hw = None
         elif HEAR == "dual":
             C = E.load_coch([st]); its = [(st, max(int(a * 100) - E.PAD, 0), min(int(b * 100) + E.PAD, int(a * 100) - E.PAD + E.MAXF), w) for u in us for a, b, w in u]
             ws = [words[i] for i in SP.dual_pick(hnet, snet, a1n, mu, sd, its, C, words, T, [beta])[0]]; hw, k = [], 0
@@ -123,8 +135,12 @@ def main(seed, per_story=int(os.environ.get("LISTEN_Q", 60))):
             b = int(rng.integers(0, max(1, len(us) - n)))
             while abs(b - a) < n and len(us) > 3 * n:
                 b = int(rng.integers(0, len(us) - n))
-            qs.append(dict(story=st, text=S, heard=hw[a:a + n], other=text[b:b + n], j=j, p=p_, ans=S[j][p_], rec=bool(rec),
-                           q=S[j][:p_] + [WQ.BLANK] + S[j][p_ + 1:], heard_right=hw[a + j][p_] == S[j][p_]))
+            if HEAR == "raw":
+                H = span(a, n); hr_ = any(S[j][p_] == w for u in H for w in u)
+            else:
+                H = hw[a:a + n]; hr_ = hw[a + j][p_] == S[j][p_]
+            qs.append(dict(story=st, text=S, heard=H, other=text[b:b + n], j=j, p=p_, ans=S[j][p_], rec=bool(rec),
+                           q=S[j][:p_] + [WQ.BLANK] + S[j][p_ + 1:], heard_right=hr_))
             made += 1
     print(f"{len(qs)} questions from {len(E.TEST)} held-out stories", flush=True)
     w = worker(); res = {k: [] for k in ("text", "heard", "other")}; src = {k: [] for k in res}; t0 = time.time()
@@ -145,7 +161,10 @@ def main(seed, per_story=int(os.environ.get("LISTEN_Q", 60))):
            "heard": {"answer_word_heard_right": float(hr.mean()),
                      "right_when_answer_word_heard_right": float(hv[hr].mean()) if hr.any() else None,
                      "right_when_answer_word_misheard": float(hv[~hr].mean()) if (~hr).any() else None,
-                     "words_heard_right_in_stories": float(np.mean([a == b for it in qs for s, h in zip(it["text"], it["heard"]) for a, b in zip(s, h)]))},
+                     "words_heard_right_in_stories": None if HEAR == "raw" else float(np.mean([a == b for it in qs for s, h in zip(it["text"], it["heard"]) for a, b in zip(s, h)])),
+                     "note": "raw: answer word heard anywhere in the span; found_the_sentence is not meaningful (heard sentences differ)" if HEAR == "raw" else None},
+           "raw_word_error_rate": (sum(e for e, _, _ in werr) / sum(n for _, n, _ in werr)) if werr else None,
+           "raw_words_heard_per_word_said": (sum(r for _, _, r in werr) / sum(n for _, n, _ in werr)) if werr else None,
            "reference": "VEGA's own reading test on unseen Wikipedia pages (wiki cloze): about 0.56-0.68 (battery)"}
     E.RES.mkdir(parents=True, exist_ok=True)
     json.dump(out, open(E.RES / f"listen{'' if HEAR == 'vector' else '_' + HEAR}_s{seed}.json", "w"), indent=1)
