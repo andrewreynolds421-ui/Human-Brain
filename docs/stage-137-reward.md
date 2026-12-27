@@ -97,3 +97,19 @@ What this shows:
 
 Next, if reward is kept: make the signal stronger (the lesson weights only reached 1.7x), or reward more than right
 and wrong, such as learning progress (Stage 130's signal) or the surprise of a new fact.
+
+## Stage 138: a stronger reward signal (27 Dec 2026)
+
+Andrew asked to try a stronger reward system. In Stage 137 the dopamine signal changed lesson weights by at most
+1.7x, which may be too gentle to matter. Three runs, all seed 0 (seed 1 does not match the starting network), against
+`o133_read`:
+
+| Run | Lesson weight 1 + gain x abs(delta) | D1/D2 push | Largest weight before renormalising |
+|---|---|---|---|
+| r138_gain4 | gain 4 | 0.3 | about 4.6x |
+| r138_gain4_act1 | gain 4 | 1.0 (punished answers pushed down hard) | about 4.6x |
+| r138_gain10 | gain 10 | 0.3 | about 10x |
+
+The batch mean of the weights stays 1, so the overall learning rate is unchanged. A stronger signal moves learning
+from lessons it already expected onto surprises. **Failure:** no run beats `o133_read` by more than about 2 points
+on SQuAD or wiki, or any run loses more than 2 points on bAbI or new names.
