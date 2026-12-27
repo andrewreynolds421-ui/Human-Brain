@@ -167,3 +167,22 @@ workflow `ears-more.yml`. Same 12 held-out stories, 270-290 min per pass on one 
 - 4.6 times more read-aloud speech did not help either after 3 runs (about 0.6 passes over it).
 - Both point to the same bottleneck: the frozen A1 (Stage 135, learned on the stories only) and a small belt, not the
   amount of speech. The best ears stay Stage 138 `libri2` + the Stage 139 dual route.
+
+# Stage 143: the ears joined to VEGA - raw sound in, VEGA's words out (27 Dec 2026)
+
+`scripts/hear.py` (one 11 MB file `ears_vega_s0.pt`: A1, speller, whole-word link), run raw1 (52069593367).
+No transcript and no word timings: the ears split the sound at pauses, the speller's spaces mark the word edges,
+and both routes (Stage 139) pick VEGA's words. In the app: "Hear a sound file" (Stories / Read a page).
+Same 720 questions on the 12 held-out stories, VEGA's reading network:
+
+| VEGA was given | right | answer word heard |
+|---|---|---|
+| the story's text (reading) | 36.9 % | |
+| heard, word edges from the dataset's timings (Stage 139) | 7.4 % | 40 % |
+| **heard from raw sound only (Stage 143)** | **2.5 %** | 36 % |
+| a different part of the story (chance) | 1.5 % | |
+
+- From raw sound the ears write 93 words for every 100 said; word error rate 75 % against the transcript.
+- The answer word is still heard about as often (36 % vs 40 %), but VEGA finds it far less often (7 % vs 18 % when it
+  was heard): the heard "sentences" are cut at pauses, not where sentences end, and with wrong words in between the
+  reading network rarely finds the right place. Better ears (fewer wrong words) are the main need.
