@@ -144,8 +144,8 @@ Both runs are seed 0 against `o133_read`, with the same failure line as Stage 13
 
 ## Results, Stages 138 and 139 (27 Dec 2026)
 
-Same tests as Stage 137, all seed 0. `r139_progress` hit the 5.5-hour limit at 816,000 of 960,000 questions and is
-being resumed from its checkpoint; its row comes later.
+Same tests as Stage 137, all seed 0. `r139_progress` hit the 5.5-hour limit at 816,000 of 960,000 questions and was
+resumed from its checkpoint.
 
 | Run | bAbI mean error | passed | wiki cloze | two pages | SQuAD one | SQuAD two | new names | largest weight | minutes |
 |---|---|---|---|---|---|---|---|---|---|
@@ -155,12 +155,13 @@ being resumed from its checkpoint; its row comes later.
 | r138_gain4_act1 (hard punishment) | 9.97 % | 17 | 68.7 % | 68.0 % | 30.8 % | 28.3 % | 84.3 % | 3.6 | 218 |
 | r138_gain10 | 10.36 % | 17 | 66.7 % | 69.2 % | 29.4 % | 28.6 % | 84.7 % | 6.1 | 306 |
 | r139_progress_only | 10.00 % | 17 | 68.6 % | 68.6 % | 29.4 % | 28.7 % | 83.8 % | 1 | 284 |
+| r139_progress (progress + right/wrong) | 10.01 % | 17 | 67.7 % | 68.7 % | 30.2 % | 28.0 % | 84.7 % | 1.8 | 379 |
 
 What this shows:
 - **A stronger signal does not help.** Raising the gain from 1 to 4 and 10 left every score within about 2 points of
   no dopamine. The strongest (gain 10) is the only one slightly worse on bAbI (+0.4 points of error) and on cloze
   (-1.0). Hard punishment gives the best SQuAD single-page score (30.8 %, +1.4), about one standard error.
-- **Rewarding learning progress does not help either, so far.** Progress dopamine alone is level with no dopamine.
+- **Rewarding learning progress does not help either.** Progress dopamine, alone or with the right/wrong signal, is level with no dopamine.
   Its critic learned to predict the progress a lesson brings almost exactly (0.408 predicted vs 0.409 measured in the
   last block), so few lessons were better than expected. A well-trained critic leaves little surprise to reward.
 - **None of these passes the failure line** set before the runs (more than 2 points better on SQuAD or wiki).
