@@ -1,0 +1,357 @@
+{
+ "seed": 1,
+ "questions": 480000,
+ "training": [
+  {
+   "questions": 16000,
+   "minutes": 1.5,
+   "loss": 0.666
+  },
+  {
+   "questions": 32000,
+   "minutes": 2.9,
+   "loss": 0.449
+  },
+  {
+   "questions": 48000,
+   "minutes": 4.4,
+   "loss": 0.438
+  },
+  {
+   "questions": 64000,
+   "minutes": 5.8,
+   "loss": 0.441
+  },
+  {
+   "questions": 80000,
+   "minutes": 7.2,
+   "loss": 0.358
+  },
+  {
+   "questions": 96000,
+   "minutes": 8.7,
+   "loss": 0.487
+  },
+  {
+   "questions": 112000,
+   "minutes": 10.1,
+   "loss": 0.306
+  },
+  {
+   "questions": 128000,
+   "minutes": 11.5,
+   "loss": 0.837
+  },
+  {
+   "questions": 144000,
+   "minutes": 12.9,
+   "loss": 0.043
+  },
+  {
+   "questions": 160000,
+   "minutes": 14.3,
+   "loss": 0.016
+  },
+  {
+   "questions": 176000,
+   "minutes": 15.8,
+   "loss": 2.684
+  },
+  {
+   "questions": 192000,
+   "minutes": 17.2,
+   "loss": 0.539
+  },
+  {
+   "questions": 208000,
+   "minutes": 18.6,
+   "loss": 2.185
+  },
+  {
+   "questions": 224000,
+   "minutes": 20.0,
+   "loss": 0.05
+  },
+  {
+   "questions": 240000,
+   "minutes": 21.4,
+   "loss": 0.67
+  },
+  {
+   "questions": 256000,
+   "minutes": 22.8,
+   "loss": 0.152
+  },
+  {
+   "questions": 272000,
+   "minutes": 24.3,
+   "loss": 0.022
+  },
+  {
+   "questions": 288000,
+   "minutes": 25.7,
+   "loss": 1.165
+  },
+  {
+   "questions": 304000,
+   "minutes": 27.1,
+   "loss": 0.004
+  },
+  {
+   "questions": 320000,
+   "minutes": 28.5,
+   "loss": 0.005
+  },
+  {
+   "questions": 336000,
+   "minutes": 29.9,
+   "loss": 0.072
+  },
+  {
+   "questions": 352000,
+   "minutes": 31.4,
+   "loss": 0.024
+  },
+  {
+   "questions": 368000,
+   "minutes": 32.8,
+   "loss": 0.366
+  },
+  {
+   "questions": 384000,
+   "minutes": 34.2,
+   "loss": 0.246
+  },
+  {
+   "questions": 400000,
+   "minutes": 35.6,
+   "loss": 0.933
+  },
+  {
+   "questions": 416000,
+   "minutes": 37.1,
+   "loss": 0.029
+  },
+  {
+   "questions": 432000,
+   "minutes": 38.5,
+   "loss": 0.085
+  },
+  {
+   "questions": 448000,
+   "minutes": 39.9,
+   "loss": 0.064
+  },
+  {
+   "questions": 464000,
+   "minutes": 41.3,
+   "loss": 1.139
+  },
+  {
+   "questions": 480000,
+   "minutes": 42.7,
+   "loss": 0.659
+  }
+ ],
+ "tasks": {
+  "qa1_single-supporting-fact": 0.999,
+  "qa2_two-supporting-facts": 0.894,
+  "qa3_three-supporting-facts": 0.721,
+  "qa4_two-arg-relations": 0.925,
+  "qa5_three-arg-relations": 0.828,
+  "qa6_yes-no-questions": 1.0,
+  "qa7_counting": 0.843,
+  "qa8_lists-sets": 0.951,
+  "qa9_simple-negation": 0.998,
+  "qa10_indefinite-knowledge": 0.985,
+  "qa11_basic-coreference": 0.976,
+  "qa12_conjunction": 0.999,
+  "qa13_compound-coreference": 0.985,
+  "qa14_time-reasoning": 0.923,
+  "qa15_basic-deduction": 1.0,
+  "qa16_basic-induction": 0.983,
+  "qa17_positional-reasoning": 0.547,
+  "qa18_size-reasoning": 0.924,
+  "qa19_path-finding": 0.244,
+  "qa20_agents-motivations": 1.0
+ },
+ "step_hits": {
+  "qa1_single-supporting-fact": [
+   0.992
+  ],
+  "qa2_two-supporting-facts": [
+   0.936,
+   0.877
+  ],
+  "qa3_three-supporting-facts": [
+   0.94,
+   0.835,
+   0.687
+  ],
+  "qa4_two-arg-relations": [
+   0.9
+  ],
+  "qa5_three-arg-relations": [
+   0.979
+  ],
+  "qa6_yes-no-questions": [
+   0.997
+  ],
+  "qa7_counting": [
+   0.988,
+   0.908,
+   1.0
+  ],
+  "qa8_lists-sets": [
+   0.998,
+   0.952,
+   0.864
+  ],
+  "qa9_simple-negation": [
+   0.999
+  ],
+  "qa10_indefinite-knowledge": [
+   0.996
+  ],
+  "qa11_basic-coreference": [
+   0.983,
+   0.965
+  ],
+  "qa12_conjunction": [
+   0.996
+  ],
+  "qa13_compound-coreference": [
+   0.981,
+   0.982
+  ],
+  "qa14_time-reasoning": [
+   0.901,
+   0.906
+  ],
+  "qa15_basic-deduction": [
+   1.0,
+   1.0
+  ],
+  "qa16_basic-induction": [
+   1.0,
+   0.957,
+   0.962
+  ],
+  "qa17_positional-reasoning": [
+   0.996,
+   1.0
+  ],
+  "qa18_size-reasoning": [
+   0.61,
+   0.729
+  ],
+  "qa19_path-finding": [
+   0.656,
+   0.882
+  ],
+  "qa20_agents-motivations": [
+   1.0
+  ]
+ },
+ "config": {
+  "reader": "stage 73",
+  "sup": 1,
+  "roles": false,
+  "sem": false,
+  "space": false,
+  "space_sup": false,
+  "entities": false,
+  "reward": false,
+  "hindsight": false,
+  "passages": true,
+  "one_answer_list": 60,
+  "hops": 3,
+  "tag": "events_sup1_",
+  "n_params": 1138831
+ },
+ "passed_95": 11,
+ "mean_error": 11.37,
+ "recipe": {
+  "wd": 0.0,
+  "sched": "",
+  "drop": 0.0,
+  "mix": false,
+  "prio": false,
+  "fade": 0.0,
+  "aug": 0.0,
+  "val": false,
+  "rel": 0,
+  "daystamp": false,
+  "speak": false,
+  "know": false,
+  "monitor": false,
+  "wm": 0,
+  "think": false,
+  "conclude": false,
+  "seq": false
+ },
+ "train_sample": {
+  "qa1_single-supporting-fact": 1.0,
+  "qa2_two-supporting-facts": 0.8967,
+  "qa3_three-supporting-facts": 0.7867,
+  "qa4_two-arg-relations": 0.9167,
+  "qa5_three-arg-relations": 0.83,
+  "qa6_yes-no-questions": 1.0,
+  "qa7_counting": 0.8267,
+  "qa8_lists-sets": 0.95,
+  "qa9_simple-negation": 0.9967,
+  "qa10_indefinite-knowledge": 0.9867,
+  "qa11_basic-coreference": 0.9567,
+  "qa12_conjunction": 1.0,
+  "qa13_compound-coreference": 0.9667,
+  "qa14_time-reasoning": 0.9233,
+  "qa15_basic-deduction": 1.0,
+  "qa16_basic-induction": 0.98,
+  "qa17_positional-reasoning": 0.53,
+  "qa18_size-reasoning": 0.8967,
+  "qa19_path-finding": 0.2433,
+  "qa20_agents-motivations": 1.0
+ },
+ "world": {
+  "same": 0.952,
+  "held_names": 0.86,
+  "held_objects_places": 0.889,
+  "long": 0.91
+ },
+ "passages": {
+  "1": 0.2835,
+  "2": 0.2787,
+  "3": 0.32,
+  "4": 0.25,
+  "5": 0.2433,
+  "6": 0.24,
+  "7+": 0.27
+ },
+ "passages_reader": {
+  "1": 0.4176,
+  "2": 0.4221,
+  "3": 0.3533,
+  "4": 0.3933,
+  "5": 0.2733,
+  "6": 0.33,
+  "7+": 0.2933
+ },
+ "passages_both": {
+  "1": 0.4598,
+  "2": 0.418,
+  "3": 0.3833,
+  "4": 0.3833,
+  "5": 0.3267,
+  "6": 0.37,
+  "7+": 0.33
+ },
+ "passages_most_frequent": {
+  "1": 0.1762,
+  "2": 0.2869,
+  "3": 0.2967,
+  "4": 0.2833,
+  "5": 0.2367,
+  "6": 0.3233,
+  "7+": 0.2733
+ }
+}
