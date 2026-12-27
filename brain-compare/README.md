@@ -161,3 +161,17 @@ under-trained (train sample ~= test). From r136_squad80 (80 % reading batches), 
 
 More distinct pages is what helps. Best reading net: r137_wiki_more (level with the previous VEGA overall, fill-in
 recovered; the two-page test, finding the right article, is still 4 points behind and stopped improving).
+
+## Stage 138: the word-picker learns that the question's own words are not the answer (27 Dec 2026)
+
+Two-page misses were not the article (right page 99.8 %, right sentence 97.7 %) but the word, worst for words said once.
+`COPY_QIN=1`: one learned gain (starts at 0) on "this stored word is also in the question". From r137_wiki_more, 480k q:
+
+| reading | previous VEGA | r137_wiki_more | control (no gain) | with the gain (r138_qin) |
+|---|---|---|---|---|
+| Wikipedia fill-in | .677 | .675 | .682 | **.772** |
+| two pages | .694 | .653 | .655 | **.759** |
+| SQuAD one / two | .294 / .278 | .310 / .285 | .303 / .286 | .314 / .295 |
+| mean error / passed 95 % | 9.93 / 18 | 9.92 / 18 | 10.06 / 18 | **9.17 / 19** |
+
+Words said once on the page: .61 -> .72. Round 2 (`r138b_qin`) is running.
