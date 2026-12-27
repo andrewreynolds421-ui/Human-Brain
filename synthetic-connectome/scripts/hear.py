@@ -127,7 +127,10 @@ class Ears:
 
     def hear_wav(s, path):
         import soundfile as sf
-        from synth.cochlea import cochlea
+        try:
+            from synth.cochlea import cochlea
+        except ImportError:                                                              # the VEGA app carries cochlea.py beside this file
+            from cochlea import cochlea
         x, fs = sf.read(path, dtype="float32", always_2d=True)
         return s.hear(cochlea(x.mean(1), fs).astype(np.float16))
 
