@@ -164,7 +164,7 @@ SELFTEST = {
     "conversation": ["hello", "emma went to the garden", "emma picked up the cup", "where is the cup now", "who has it now",
                      "is the cup in the barn", "no the cup is in the barn", "where is the cup now", "thank you"],
     "stories": ["Mary went to the kitchen. John picked up the football. John went to the garden.", "Where is the football?",
-                "Zorvax travelled to the office.", "Where is zorvax?", "Is Mary in the kitchen?", "(hear)"],
+                "Zorvax travelled to the office.", "Where is zorvax?", "Is Mary in the kitchen?", "(hear)", "(see)"],
     "reading": ["The keeper lived in a small what beside the tower", "It stands on a ___ rock at the mouth of the river",
                 "when was the lighthouse built", "look up lighthouse", "what do lighthouses help ships to do"],
 }
@@ -225,6 +225,8 @@ class App:
         ttk.Button(row, text="Send", command=self.send).pack(side="left", padx=(6, 0))
         self.b_hear = ttk.Button(row, text="Hear a sound file", command=self.hear_file)
         if os.path.exists(os.path.join(data, "ears_vega_s0.pt")): self.b_hear.pack(side="left", padx=(6, 0))
+        self.b_see = ttk.Button(row, text="Look at a picture", command=self.see_file)
+        if os.path.exists(os.path.join(data, "eyes_vega_s0.pt")): self.b_see.pack(side="left", padx=(6, 0))
 
         r.protocol("WM_DELETE_WINDOW", self.close); r.after(100, self.poll); self.test = None; self.busy = False; self.groups = {}
         self.logs = {m: [] for m, _ in MODES}
@@ -271,6 +273,7 @@ class App:
         self.help.configure(text=HELP[mode])
         self.b_day.configure(state="normal" if mode == "conversation" else "disabled")
         self.b_hear.configure(state="disabled" if mode == "conversation" else "normal")
+        self.b_see.configure(state="disabled" if mode == "conversation" else "normal")
         self.b_clear.configure(text={"conversation": "Forget all", "stories": "New story", "reading": "Clear page"}[mode])
         self.redraw(); self.show_side()
         if mode not in self.workers:
@@ -377,6 +380,41 @@ class App:
                 self.inbox.put((mode, dict(heard_failed=f"{type(e).__name__}: {e}", file=os.path.basename(path))))
         threading.Thread(target=go, daemon=True).start()
 
+    # -- seeing (Stage 144) ------------------------------------------------------------------------------------------
+    def see_file(self, path=None):
+        if self.mode == "conversation" or self.busy: return
+        if path is None:
+            from tkinter import filedialog
+            path = filedialog.askopenfilename(title="A photo", filetypes=[("Pictures", "*.jpg *.jpeg *.png *.bmp *.gif *.webp"), ("All files", "*.*")])
+        if not path: return
+        self.busy = True; mode = self.mode
+        self.write(f"(VEGA is looking at {os.path.basename(path)} ...)", "note")
+
+        def go():
+            out = os.path.join(HOME, "seen.json")
+            cmd = ([sys.executable] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(__file__)]) + ["--see", path, "--out", out, "--data", self.data]
+            try:
+                subprocess.run(cmd, check=True, timeout=600, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                self.inbox.put((mode, dict(seen=json.load(open(out, encoding="utf-8")), file=os.path.basename(path))))
+            except Exception as e:
+                self.inbox.put((mode, dict(seen_failed=f"{type(e).__name__}: {e}", file=os.path.basename(path))))
+        threading.Thread(target=go, daemon=True).start()
+
+    def got_seen(self, mode, r):
+        self.busy = False
+        if r.get("seen_failed"): self.write(f"The eyes could not look at {r['file']} ({r['seen_failed']}). Log: {os.path.join(HOME, 'see.log')}", "err", mode); return
+        ws = r["seen"]["words"]
+        self.write("seen:  " + " ".join(ws), "you", mode)
+        self.write("      (the words that stand out most for this picture, to VEGA's eyes; ask about it, e.g. \"a what on the table\")", "note", mode)
+        line = "in the picture " + " ".join(ws)
+        if mode == "stories": self.store.d["stories"].append(line)
+        else:
+            self.store.d["page"] = (self.store.d["page"] + "\n" if self.store.d["page"] else "") + line + "."
+            self.store.d["page_title"] = f"seen: {r['file']}"
+        self.store.save()
+        if self.mode == mode: self.show_side()
+
     def got_heard(self, mode, r):
         self.busy = False
         if r.get("heard_failed"): self.write(f"The ears could not hear {r['file']} ({r['heard_failed']}). Log: {os.path.join(HOME, 'hear.log')}", "err", mode); return
@@ -393,6 +431,7 @@ class App:
     def got(self, mode, r):
         if "lookup" in r: self.got_lookup(r); return
         if "heard" in r or "heard_failed" in r: self.got_heard(mode, r); return
+        if "seen" in r or "seen_failed" in r: self.got_seen(mode, r); return
         w = self.workers.get(mode)
         if "dead" in r:
             if w: w.dead = r["dead"]
@@ -458,6 +497,10 @@ class App:
         if not w.ready or self.pending or self.busy: return
         if not todo: t["plan"].pop(0); return
         if m == "reading" and todo[0].startswith("look up"): t["cut"] = len(self.logs["reading"])   # from here on the page is Wikipedia's
+        if todo[0] == "(see)":
+            todo.pop(0); pic = os.environ.get("VEGA_SEE_CHECK", "")
+            if os.path.exists(pic) and os.path.exists(os.path.join(self.data, "eyes_vega_s0.pt")): self.see_file(pic)
+            return
         if todo[0] == "(hear)":
             todo.pop(0); sample = os.path.join(self.data, "hear_check.wav")
             if os.path.exists(sample) and os.path.exists(os.path.join(self.data, "ears_vega_s0.pt")): self.hear_file(sample)
@@ -519,6 +562,14 @@ def check(data, out):
         res["hearing"] = dict(ok=len(hw) >= 10, rc=rc, seconds=round(time.time() - t1, 1), words=len(hw), said=len(said),
                               said_words_heard=round(sum(w in set(hw) for w in said) / max(1, len(said)), 3), heard=" / ".join(" ".join(u["words"]) for u in heard))
         ok = ok and res["hearing"]["ok"]
+    pic = os.environ.get("VEGA_SEE_CHECK")
+    if os.path.exists(os.path.join(data, "eyes_vega_s0.pt")) and pic and os.path.exists(pic):   # Stage 144: the eyes look at one photo
+        t1 = time.time(); so = os.path.join(os.path.dirname(os.path.abspath(out)), "seen_check.json")
+        cmd = ([sys.executable] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(__file__)]) + ["--see", pic, "--out", so, "--data", data]
+        rc = subprocess.call(cmd, timeout=600)
+        seen = json.load(open(so, encoding="utf-8"))["words"] if rc == 0 and os.path.exists(so) else []
+        res["seeing"] = dict(ok=len(seen) > 0, rc=rc, seconds=round(time.time() - t1, 1), seen=" ".join(seen), expected=os.environ.get("VEGA_SEE_EXPECT"))
+        ok = ok and res["seeing"]["ok"]
     json.dump(dict(ok=ok, **res), open(out, "w"), indent=1)
     return ok
 
@@ -535,13 +586,24 @@ def run_hear(data, path, out):
     json.dump([dict(t=round(u[0][0], 2), words=[w for _, _, w in u]) for u in us], open(out, "w", encoding="utf-8"))
 
 
+def run_see(data, path, out):
+    """VEGA's eyes (Stage 144) on one picture -> JSON with the words that stand out most"""
+    os.makedirs(HOME, exist_ok=True)
+    f = open(os.path.join(HOME, "see.log"), "w", encoding="utf-8", buffering=1); sys.stdout = sys.stderr = f
+    os.environ["VEGA"] = data; os.environ.setdefault("EYES_DATA", os.path.join(HOME, "eyes")); os.environ.setdefault("EARS_DATA", os.path.join(HOME, "ears"))
+    sys.path.insert(0, os.path.join(data, "code"))
+    import see
+    json.dump(dict(words=see.Sight(os.path.join(data, "eyes_vega_s0.pt")).see_file(path)), open(out, "w", encoding="utf-8"))
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--data"); ap.add_argument("--worker"); ap.add_argument("--port", type=int)
-    ap.add_argument("--check"); ap.add_argument("--selftest"); ap.add_argument("--hear"); ap.add_argument("--out")
+    ap.add_argument("--check"); ap.add_argument("--selftest"); ap.add_argument("--hear"); ap.add_argument("--out"); ap.add_argument("--see")
     a, _ = ap.parse_known_args()
     data = data_dir(a.data)
     if a.worker: run_worker(a.worker, data, a.port); return
     if a.hear: run_hear(data, a.hear, a.out); return
+    if a.see: run_see(data, a.see, a.out); return
     if not os.path.exists(os.path.join(data, "nets.json")):
         raise SystemExit(f"VEGA's networks were not found in {data}")
     if a.check: raise SystemExit(0 if check(data, a.check) else 1)

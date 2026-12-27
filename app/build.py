@@ -17,8 +17,10 @@ for f in glob.glob(os.path.join(data, "code", "*.py")):
 hidden = sorted(m for m in mods if m in sys.stdlib_module_names) + ["numpy", "torch"]
 ears = os.path.exists(os.path.join(data, "ears_vega_s0.pt"))          # Stage 143: the ears need these too
 if ears: hidden += ["scipy", "scipy.signal", "soundfile", "rapidfuzz", "rapidfuzz.process", "rapidfuzz.distance"]
+eyes = os.path.exists(os.path.join(data, "eyes_vega_s0.pt"))          # Stage 144: the eyes read pictures with Pillow
+if eyes: hidden += ["PIL", "PIL.Image", "PIL.JpegImagePlugin", "PIL.PngImagePlugin"]
 cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir", "--windowed", "--name", "VEGA",
-       "--add-data", f"{data}{os.pathsep}vega", "--exclude-module", "PIL", "--exclude-module", "matplotlib"]
+       "--add-data", f"{data}{os.pathsep}vega"] + ([] if eyes else ["--exclude-module", "PIL"]) + ["--exclude-module", "matplotlib"]
 for m in hidden: cmd += ["--hidden-import", m]
 if ears:
     cmd += ["--collect-all", "soundfile", "--collect-all", "rapidfuzz", "--collect-submodules", "scipy.signal"]
