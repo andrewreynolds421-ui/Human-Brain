@@ -160,6 +160,7 @@ DEEP_CUE = int(os.environ.get("DEEP_CUE", 0))     # k layers on what each though
 DEEP_TIME = int(os.environ.get("DEEP_TIME", 0))   # k hidden layers under the time heads (recency, before / after, day stamp), reading the state and the question
 # Stage 120: answers copied from memory (both off by default: earlier stages reproduce exactly)
 COPY = bool(int(os.environ.get("COPY", 0)))           # the answer may be any stored word: a pointer over the memory's word positions, mixed with the answer
+COPY_QIN = bool(int(os.environ.get("COPY_QIN", 0)))   # Stage 138 (Andrew, 27 Dec 2026): the pointer also learns how much to trust a stored word the question already says
                                                       # list by a learned gate (shut at the start: a warm start answers as before); speech gets a copy switch
 NOVEL = bool(int(os.environ.get("NOVEL", 0)))         # people and pets get made-up names the reader never read: in training (NOVEL_SHARE of lives / stories) and a test
 NOVEL_SHARE = float(os.environ.get("NOVEL_SHARE", 0.5))
@@ -394,6 +395,7 @@ def build(M, seed):
                 s.cp_k = nn.Linear(H + E, D); s.cp_q = nn.Linear(P + E + H, D); s.cp_r = nn.Parameter(torch.ones(3))   # pointer: each stored word in context / what is looked for / priors
                 s.cp_g = nn.Linear(P + H + E + 2, 1); s.cp_sg = nn.Parameter(torch.zeros(1)); s._sc = {}   # the gate (copy or the list); the spelling code's gain
                 if SPEAK: s.sp_cp = nn.Linear(HID + E, 1)                                          # speech: say the answer word here
+                if COPY_QIN: s.cp_qg = nn.Parameter(torch.zeros(1))                                # Stage 138: gain on "the question already says this word" (0: as before)
                 with torch.no_grad():                                                              # gate and switch shut (weights 0, bias -0.8, read x10: -8): the list wins, speech
                     for m_ in [s.cp_g] + ([s.sp_cp] if SPEAK else []): m_.weight.zero_(); m_.bias.fill_(-0.8)   # as before (x10: they open in hundreds of steps, not thousands)
             if PERSPECTIVE:                                                                        # Stage 120 (created last, zeros: all else starts as before)
@@ -713,6 +715,9 @@ def build(M, seed):
                 pri = [sum(to_words(x) for x in atts_all) / len(atts_all)] + ([sum(s.cp_w2) / len(s.cp_w2)] if ROLES else [])   # priors: the recalled events; the role picked
                 cosz = torch.bmm(es, (z / (z.norm(dim=-1, keepdim=True) + 1e-6))[:, :, None])[..., 0] / (es.norm(dim=-1) + 1e-6)
                 u = u + sum(s.cp_r[i] * torch.log(p_ + 1e-4) for i, p_ in enumerate(pri)) + s.cp_r[2] * s.temp * cosz
+                if COPY_QIN:                                                                     # Stage 138: repetition - is this stored word one the question itself says? (same
+                    cq_ = torch.bmm(es / (es.norm(dim=-1, keepdim=True) + 1e-6), (qe / (qe.norm(dim=-1, keepdim=True) + 1e-6)).transpose(1, 2))   # embedding; the gain is learned)
+                    u = u + s.cp_qg * ((cq_ > 0.999).float() * (lm[:, None, :] > -1).float()).amax(-1)
                 pc = torch.softmax(u.masked_fill(mask == 0, -1e9), -1); pe = torch.bmm(pc[:, None], es)[:, 0]   # (the answer vector's own word, as the list would score it)
                 gl = 10 * s.cp_g(torch.cat([st, q, pe, (pc * cinl).sum(-1, keepdim=True), torch.softmax(lg, -1).max(-1, keepdim=True).values.detach()], -1))[:, 0]
                 s.cp = dict(p=pc, g=torch.sigmoid(gl), wid=cwid)                                 # the gate reads: state, question, the word pointed at, is it on the list, how sure the list is
