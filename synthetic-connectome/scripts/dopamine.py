@@ -101,3 +101,51 @@ class Mesolimbic:
     def state(self): return dict(critic=self.critic.state_dict(), opt=self.opt.state_dict(), log=self.log)
 
     def load(self, z): self.critic.load_state_dict(z["critic"]); self.opt.load_state_dict(z["opt"]); self.log = z["log"]
+
+
+# Stage 139: dopamine for learning progress. Dopamine cells also fire for information and for getting better, not only
+# for food or a right answer (Bromberg-Martin & Hikosaka 2009; intrinsic motivation by learning progress, Oudeyer &
+# Kaplan 2007; Gottlieb et al. 2013; Stage 130 already rewards VEGA's lesson choice by progress on a quiz). Here the
+# progress of a lesson is measured directly: how much the lesson's own loss on the right answer fell when VEGA learned
+# from it (loss before the update minus loss after it, on the same lesson). A second critic predicts the progress
+# expected from the lesson; delta_lp = progress - prediction. A burst (better learning than expected) consolidates that
+# lesson once more: an extra update on it weighted by delta_lp (the synapses it just used still carry an eligibility
+# trace, and the late dopamine strengthens them; Yagishita et al. 2014). A pause does nothing (no unlearning).
+# ASSUMED: progress measured every LP_EVERY-th lesson (an extra pass costs time); progress scaled by a running mean
+# of its size and squashed with tanh; LP_W = 1.
+LP_EVERY = int(os.environ.get("DOPA_LP_EVERY", 4))
+LP_W = float(os.environ.get("DOPA_LP_W", 1.0))
+
+
+class Progress:
+    def __init__(self, din, seed=0):
+        g = torch.Generator().manual_seed(1390 + seed)
+        self.critic = nn.Sequential(nn.Linear(din + 3, 64), nn.Tanh(), nn.Linear(64, 1))
+        with torch.no_grad():
+            for p in self.critic.parameters(): p.copy_(torch.randn(p.shape, generator=g) * (0.05 if p.dim() > 1 else 0.0))
+        self.opt = torch.optim.Adam(self.critic.parameters(), lr=CRIT_LR); self.scale = None
+        self.log = dict(blocks=[]); self._acc = dict(n=0, prog=0.0, pos=0, burst=0.0, pred=0.0)
+
+    def step(self, feat, before, after, valid):
+        """before / after: per-lesson loss on the right answer (detached, before and after the update); valid: lessons whose
+        answer VEGA can give. Returns the consolidation weights max(0, delta_lp) (zero where not valid)."""
+        raw = (before - after) * valid
+        m = float(raw[valid > 0].abs().mean()) if bool((valid > 0).any()) else 0.0
+        self.scale = m if self.scale is None else 0.99 * self.scale + 0.01 * m
+        prog = torch.tanh(raw / (self.scale + 1e-6))
+        v = self.critic(feat)[:, 0]; cl = (((v - prog) ** 2) * valid).sum() / valid.sum().clamp(min=1)
+        self.opt.zero_grad(); cl.backward(); self.opt.step()
+        d = (prog - v.detach()) * valid; c = d.clamp(min=0)
+        a = self._acc; a["n"] += int(valid.sum()); a["prog"] += float(prog.sum()); a["pos"] += int((c > 0).sum()); a["burst"] += float(c.sum()); a["pred"] += float((v.detach() * valid).sum())
+        return c
+
+    def block(self, questions):
+        a = self._acc
+        if a["n"]:
+            self.log["blocks"].append(dict(questions=questions, progress=round(a["prog"] / a["n"], 4), predicted=round(a["pred"] / a["n"], 4),
+                                           share_burst=round(a["pos"] / a["n"], 4), burst_mean=round(a["burst"] / max(1, a["pos"]), 4), scale=round(self.scale or 0, 5)))
+        self._acc = dict(n=0, prog=0.0, pos=0, burst=0.0, pred=0.0)
+
+    def state(self): return dict(critic=self.critic.state_dict(), opt=self.opt.state_dict(), log=self.log, scale=self.scale)
+
+    def load(self, z): self.critic.load_state_dict(z["critic"]); self.opt.load_state_dict(z["opt"]); self.log = z["log"]; self.scale = z["scale"]
