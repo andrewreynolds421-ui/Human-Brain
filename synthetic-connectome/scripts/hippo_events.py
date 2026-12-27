@@ -62,7 +62,8 @@ TRIAL_W = float(os.environ.get("TRIAL_W", 0.5))        # weight of the marks on 
 CHECK_TH = float(os.environ.get("CHECK_TH", 0.9))      # tests: the check must be this sure the answer is right to stop (0.5 stopped too soon)
 QUESTIONS = int(os.environ.get("QUESTIONS", 160_000))
 SUP_W = 1.0                                                              # weight of the step teaching (ASSUMED)
-DOPA_ON = bool(int(os.environ.get("DOPA", 0)))   # Stage 137: reward and punishment from a mesocorticolimbic dopamine circuit (scripts/dopamine.py)
+DOPA_ON = bool(int(os.environ.get("DOPA", 0)))
+DOPA_LP = bool(int(os.environ.get("DOPA_LP", 0)))   # Stage 139: dopamine for learning progress (scripts/dopamine.py, Progress)   # Stage 137: reward and punishment from a mesocorticolimbic dopamine circuit (scripts/dopamine.py)
 REWARD = False       # Stage 96: dopamine - each recall is a CHOICE of one event (sampled); a critic predicts success; choices that did
                      # better than predicted are strengthened, worse weakened (reward prediction error; Schultz et al. 1997)
 HINDSIGHT = False    # Stage 96: after the answer is given, the sentences that mention it are where recall should have gone (no labels needed)
@@ -820,6 +821,14 @@ def main():
             if bool(has.any()): loss = loss - (torch.log(pcy[has] + 1e-9) * w[has]).mean()
             return loss
 
+        def right_nll(lg, items):
+            """Stage 139: each lesson's loss on the right answer (list, or list and copy mixed), and which lessons have a reachable answer"""
+            y = torch.tensor([i["y"] for i in items]); ok = y >= 0; pf = torch.softmax(lg, -1).gather(1, y.clamp(min=0)[:, None])[:, 0] * ok
+            if not COPY: return -torch.log(pf + 1e-9), ok.float()
+            c = net.cp; aw = torch.tensor([M.enc([tgt(i)[0]])[1] if len(tgt(i)) == 1 else -5 for i in items])
+            pcy = (c["p"] * ((c["wid"] == aw[:, None]) & (c["wid"] > 0)).float()).sum(1); has = pcy > 0
+            return -torch.log((1 - c["g"]) * pf + c["g"] * pcy + 1e-9), (ok | has).float()
+
         def said_logp(lg, its):
             """Stage 137: log-probability of the answer VEGA says (the tests' choice), by the route it was said by (list or copy), with gradient"""
             if not COPY: return torch.log_softmax(lg, -1).gather(1, lg.detach().argmax(1)[:, None])[:, 0]
@@ -1139,9 +1148,9 @@ def main():
         PASS = None; STUDY = None
         if os.environ.get("PASSAGES"):
             raw = json.load(gzip.open(os.environ["PASSAGES"], "rt")); PASS = {sp: {b: [passage_item(it) for it in raw[sp][b]] for b in raw[sp]} for sp in raw}
-        path = os.path.join(DATA, f"{tag}s{a.seed}.pt"); ck = path + ".ckpt"; start = 0; log = []; t0 = time.time(); last = time.time(); used = 0.0; CK_NIGHT = None; NIGHT = None; CK_DOPA = None; DOPA = [None]
+        path = os.path.join(DATA, f"{tag}s{a.seed}.pt"); ck = path + ".ckpt"; start = 0; log = []; t0 = time.time(); last = time.time(); used = 0.0; CK_NIGHT = None; NIGHT = None; CK_DOPA = None; DOPA = [None]; CK_LP = None; LPROG = [None]
         if os.path.exists(ck):
-            z = torch.load(ck, weights_only=False); net.load_state_dict(z["net"]); opt.load_state_dict(z["opt"]); start = z["step"]; log = z["log"]; rng.bit_generator.state = z["rng"]; used = z.get("used", 0.0); CK_NIGHT = z.get("night"); CK_DOPA = z.get("dopa")
+            z = torch.load(ck, weights_only=False); net.load_state_dict(z["net"]); opt.load_state_dict(z["opt"]); start = z["step"]; log = z["log"]; rng.bit_generator.state = z["rng"]; used = z.get("used", 0.0); CK_NIGHT = z.get("night"); CK_DOPA = z.get("dopa"); CK_LP = z.get("lprog")
             print("resumed at step", start, flush=True)
         if start == 0 and os.environ.get("INIT_PT") and not os.path.exists(path):
             sd0 = fix_keys(torch.load(os.environ["INIT_PT"])); own = net.state_dict(); bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape]
@@ -1215,13 +1224,13 @@ def main():
                 held_ = [it for t_ in T if WIKI_QA and t_ in WQ.KINDS for it in tasks[t_]["test"][:200]]
                 NIGHT = NG_.Night(M, os.environ["NIGHT"], nq_, judge, held_, refresh_reader, a.seed)
                 if CK_NIGHT: NIGHT.load(CK_NIGHT); print("night state resumed:", len(NIGHT.log["nights"]), "nights so far", flush=True)
-            if DOPA_ON: import dopamine as DP
+            if DOPA_ON or DOPA_LP: import dopamine as DP
             for step in range(start, QUESTIONS // BS):
                 if STUDY is not None: STUDY.decide(step, step / max(1, QUESTIONS // BS))
                 hay_now[0] = int(HAY_TRAIN * min(1.0, step / max(1, QUESTIONS // BS) / float(os.environ.get("HAY_RAMP", 0.5))))   # Stage 113: clutter grows over the first half
                 if time.time() - last > 600:
                     torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), step=step, log=log, rng=rng.bit_generator.state, used=used + time.time() - t0,
-                                    **(dict(night=NIGHT.state()) if NIGHT is not None else {}), **(dict(dopa=DOPA[0].state()) if DOPA[0] is not None else {})), ck + ".tmp"); os.replace(ck + ".tmp", ck); last = time.time()
+                                    **(dict(night=NIGHT.state()) if NIGHT is not None else {}), **(dict(dopa=DOPA[0].state()) if DOPA[0] is not None else {}), **(dict(lprog=LPROG[0].state()) if LPROG[0] is not None else {})), ck + ".tmp"); os.replace(ck + ".tmp", ck); last = time.time()
                 u = rng.random() if STUDY is None else 2.0                                        # (Stage 130: every lesson is the planner's)
                 if u < P_WORLD: items = world_batch(rng, BS) if not NOVEL else world_batch(rng, BS, NV[0] if rng.random() < NOVEL_SHARE else None)
                 elif PASS and u < P_WORLD + P_PASS:
@@ -1241,6 +1250,10 @@ def main():
                 if TRIAL: net.n_loop = min(TRIAL, max([HOPS] + [len(i.get("supp") or []) + 2 for i in items]))   # Stage 111: room for the longest chain and a retry
                 lg, scs = net(*batch(items)); net.n_loop = None; skipped = net.skip; limit = net.n_think; net.skip = None; net.n_think = None
                 dw_, dact_ = None, None
+                lp_now = DOPA_LP and step % DP.LP_EVERY == 0
+                if lp_now:                                                                       # Stage 139: the lesson's loss before learning from it
+                    nll0_, val_ = right_nll(lg.detach(), items); nll0_ = nll0_.detach(); lp_set = (skipped, limit)
+                    f_lp = DP.Mesolimbic.features(net.ctx if SPEAK else torch.zeros(len(items), 0), lg, net.cp["g"] if COPY else None)
                 if DOPA_ON:                                                                      # Stage 137: reward and punishment (scripts/dopamine.py)
                     rt_ = judge_lg(lg.detach(), items); ctx_ = net.ctx if SPEAK else torch.zeros(len(items), 0)
                     f_ = DP.Mesolimbic.features(ctx_, lg, net.cp["g"] if COPY else None)
@@ -1332,12 +1345,22 @@ def main():
                     ix = [i for i, it in enumerate(items) if it.get("ans") and all(w in MOVES for w in it["ans"])]
                     if ix: loss = loss + ((net.space["delta"][ix] - torch.tensor([np.sum([MOVES[w] for w in items[i]["ans"]], 0) for i in ix], dtype=torch.float32)) ** 2).sum(-1).mean()
                 opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step()
+                if lp_now:                                                                       # Stage 139: progress = loss before - after; a burst consolidates
+                    net.skip, net.n_think = lp_set; lg_a, _ = net(*batch(items)); net.skip = None; net.n_think = None
+                    nll1_, _ = right_nll(lg_a, items)
+                    if LPROG[0] is None: LPROG[0] = DP.Progress(f_lp.shape[1] - 3, a.seed); CK_LP and LPROG[0].load(CK_LP)
+                    c_ = LPROG[0].step(f_lp, nll0_, nll1_.detach(), val_)
+                    if bool((c_ > 0).any()):
+                        opt.zero_grad(); (DP.LP_W * (c_ * nll1_).sum() / val_.sum().clamp(min=1)).backward(); torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step()
                 if NIGHT is not None and NIGHT.due(step + 1): NIGHT.sleep(step + 1)                # Stage 132: a night
                 if (step + 1) % 1000 == 0 or step + 1 == QUESTIONS // BS:
                     log.append(dict(questions=(step + 1) * BS, minutes=round((used + time.time() - t0) / 60, 1), loss=round(float(loss.detach()), 3))); print(log[-1], flush=True)
                     if DOPA[0] is not None: DOPA[0].block((step + 1) * BS); print("dopamine", DOPA[0].log["blocks"][-1], flush=True)
+                    if LPROG[0] is not None: LPROG[0].block((step + 1) * BS); print("progress dopamine", LPROG[0].log["blocks"][-1], flush=True)
             torch.save(net.state_dict(), path)
-            if DOPA[0] is not None: json.dump(DOPA[0].summary(), open(path[:-3] + "_dopamine.json", "w"), indent=1)   # Stage 137
+            if DOPA[0] is not None or LPROG[0] is not None:                                   # Stage 137 / 139
+                json.dump(dict(**(DOPA[0].summary() if DOPA[0] is not None else {}), **(dict(progress=LPROG[0].log, progress_settings=dict(every=DP.LP_EVERY, w=DP.LP_W)) if LPROG[0] is not None else {})),
+                          open(path[:-3] + "_dopamine.json", "w"), indent=1)
             if NIGHT is not None: NG_.save_reader(M, path[:-3] + "_reader.pt")                  # Stage 132: the reader as the nights left it
             if STUDY is not None: STUDY.finish()
             if os.path.exists(ck): os.remove(ck)
@@ -1552,7 +1575,7 @@ def main():
                     for sn, g, d in zip(it["sents"], net.space["gate"][0].tolist(), net.space["d"][0].tolist()): print(f"    gate {g:.2f} d ({d[0]:+.2f}, {d[1]:+.2f})  {' '.join(sn)}")
             raise SystemExit
         out = dict(seed=a.seed, questions=QUESTIONS, training=log, tasks={}, step_hits={}, **(dict(nights=NIGHT.log) if NIGHT is not None else {}),
-                   **(dict(dopamine=json.load(open(path[:-3] + "_dopamine.json"))) if DOPA_ON and os.path.exists(path[:-3] + "_dopamine.json") else {}),
+                   **(dict(dopamine=json.load(open(path[:-3] + "_dopamine.json"))) if (DOPA_ON or DOPA_LP) and os.path.exists(path[:-3] + "_dopamine.json") else {}),
                    config=dict(reader=os.path.basename(os.environ.get("BIG_READER", "") or os.environ.get("STORY_READER", "")) or "stage 73", sup=a.sup, roles=ROLES, sem=SEM, space=SPACE, space_sup=SPACE_SUP, entities=ENTITIES, reward=REWARD, hindsight=HINDSIGHT, passages=bool(PASS), one_answer_list=len(allc), hops=HOPS, tag=tag, n_params=sum(p.numel() for p in net.parameters()), **(dict(life_mix=LIFE_MIX, day_sup=DAY_SUP) if LIFE_MIX or DAY_SUP else {}), **(dict(day_recall=1) if DAY_RECALL else {}), **(dict(copy=int(COPY), novel=int(NOVEL)) if COPY or NOVEL else {}), **(dict(wiki_qa=1) if WIKI_QA else {}), **(dict(small=SMALL) if SMALL else {}), **(dict(wiki_topic=len(WQ.TOPIC)) if WIKI_QA and WQ.TOPIC else {})))
         for t in T:
             hops = []; acc = accuracy(tasks[t]["test"][:NT], hops); out["tasks"][tasks[t]["name"]] = round(acc, 4)

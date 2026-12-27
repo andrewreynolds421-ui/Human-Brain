@@ -113,3 +113,31 @@ Andrew asked to try a stronger reward system. In Stage 137 the dopamine signal c
 The batch mean of the weights stays 1, so the overall learning rate is unchanged. A stronger signal moves learning
 from lessons it already expected onto surprises. **Failure:** no run beats `o133_read` by more than about 2 points
 on SQuAD or wiki, or any run loses more than 2 points on bAbI or new names.
+
+## Stage 139: dopamine for learning progress (27 Dec 2026)
+
+Andrew asked to try rewarding learning progress. Dopamine cells respond to information and to getting better, not
+only to a right answer (Bromberg-Martin & Hikosaka 2009). Learning progress as a reward is a known drive for curiosity
+(Oudeyer & Kaplan 2007; Gottlieb et al. 2013), and Stage 130 already uses it to pick VEGA's lessons.
+
+`DOPA_LP=1` (`scripts/dopamine.py`, `Progress`): on every 4th lesson batch, VEGA's loss on the right answer is measured
+again after it has learned from that batch.
+- **Progress** is the loss before the update minus the loss after it. It is scaled by a running mean of its size and
+  squashed with tanh.
+- **A second critic** predicts how much progress to expect. delta_lp = progress - prediction.
+- **A burst** (more learning than expected) consolidates that lesson with one more update weighted by delta_lp: the
+  synapses it just used still carry an eligibility trace that late dopamine strengthens (Yagishita et al. 2014).
+- **A pause does nothing.** There is no unlearning.
+
+Stand-ins (stated): progress is measured only every 4th batch, because the extra pass costs time (about +25-40 %). The
+weight of 1 and the tanh scaling are round choices, not fitted.
+
+Local smoke test (1,600 questions): ran from start to finish. Mean progress was +0.29, the critic predicted +0.20, and
+half of the measured lessons got a burst.
+
+| Run | What |
+|---|---|
+| r139_progress | right/wrong dopamine (Stage 137) plus progress dopamine |
+| r139_progress_only | progress dopamine alone (right/wrong gating and push off) |
+
+Both runs are seed 0 against `o133_read`, with the same failure line as Stage 138.
