@@ -23,3 +23,23 @@ Tests: the 5,000 COCO val photos, never seen.
   the machine time. The fair control (run e3: words-only eyes continued for another 280 min, same total time) beats it
   on every test. Verdict: at equal machine time, looking without words first does not help here; time spent with words
   helps more. A third block (e4) still improves everything, more slowly (+0.9 top 1, +0.02 naming).
+
+# Stage 144: the eyes joined to VEGA (27 Dec 2026)
+
+`scripts/see.py`, run see1 (52070033950), eyes from e4. A photo goes in; out come the 8 words that stand out most for
+it (each word's score minus its usual score over 3,000 photos). In the app: "Look at a picture" (Stories / Read a page).
+
+Picture questions: 1,000 held-out photos; one person's description with the name of an object in the photo replaced
+by "what"; VEGA's reading network (the app's) fills it in from
+
+| VEGA was given | right |
+|---|---|
+| the 8 words its eyes saw in the photo | **4.4 %** |
+| the 8 words its eyes saw in another photo (chance) | 0.2 % |
+| the photo's other 4 descriptions (reading about it instead) | 27.9 % |
+
+- The object's name is among the 8 words seen 28 % of the time; when it is, VEGA picks it 15 % of the time. The
+  reading network was trained to copy from sentences, not from a list of words, so it often picks another seen word.
+- Examples: "a man running towards a ball with a tennis what" - seen "tennis racket man serve court ..." -> racket;
+  "a what tower behind a building" - seen "clock tower ..." -> clock.
+- Next: say what is seen as sentences VEGA's reader knows, or train the reading network on seen words.
