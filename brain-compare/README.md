@@ -174,4 +174,11 @@ Two-page misses were not the article (right page 99.8 %, right sentence 97.7 %) 
 | SQuAD one / two | .294 / .278 | .310 / .285 | .303 / .286 | .314 / .295 |
 | mean error / passed 95 % | 9.93 / 18 | 9.92 / 18 | 10.06 / 18 | **9.17 / 19** |
 
-Words said once on the page: .61 -> .72. Round 2 (`r138b_qin`) is running.
+Words said once on the page: .61 -> .72. More rounds with the gain:
+
+| reading | round 1 | round 2 | round 3 | round 4 |
+|---|---|---|---|---|
+| Wikipedia fill-in / two pages | .772 / .759 | .809 / .810 | **.842 / .851** | .840 / .849 |
+| mean error / passed 95 % | 9.17 / 19 | 8.83 / 18 | **8.46 / 19** | 8.66 / 18 |
+
+Levels off after round 3. Best reading net: r138c_qin (previous VEGA .677 / .694, error 9.93 / 18).
