@@ -141,3 +141,30 @@ half of the measured lessons got a burst.
 | r139_progress_only | progress dopamine alone (right/wrong gating and push off) |
 
 Both runs are seed 0 against `o133_read`, with the same failure line as Stage 138.
+
+## Results, Stages 138 and 139 (27 Dec 2026)
+
+Same tests as Stage 137, all seed 0. `r139_progress` hit the 5.5-hour limit at 816,000 of 960,000 questions and is
+being resumed from its checkpoint; its row comes later.
+
+| Run | bAbI mean error | passed | wiki cloze | two pages | SQuAD one | SQuAD two | new names | largest weight | minutes |
+|---|---|---|---|---|---|---|---|---|---|
+| o133_read (no dopamine) | 9.93 % | 18 | 67.7 % | 69.4 % | 29.4 % | 27.8 % | 85.0 % | 1 | 194 |
+| r137_reward (gain 1) | 9.99 % | 17 | 69.5 % | 68.0 % | 29.5 % | 28.8 % | 84.2 % | 1.8 | 209 |
+| r138_gain4 | 10.05 % | 17 | 66.3 % | 69.3 % | 29.6 % | 28.9 % | 84.0 % | 3.6 | 201 |
+| r138_gain4_act1 (hard punishment) | 9.97 % | 17 | 68.7 % | 68.0 % | 30.8 % | 28.3 % | 84.3 % | 3.6 | 218 |
+| r138_gain10 | 10.36 % | 17 | 66.7 % | 69.2 % | 29.4 % | 28.6 % | 84.7 % | 6.1 | 306 |
+| r139_progress_only | 10.00 % | 17 | 68.6 % | 68.6 % | 29.4 % | 28.7 % | 83.8 % | 1 | 284 |
+
+What this shows:
+- **A stronger signal does not help.** Raising the gain from 1 to 4 and 10 left every score within about 2 points of
+  no dopamine. The strongest (gain 10) is the only one slightly worse on bAbI (+0.4 points of error) and on cloze
+  (-1.0). Hard punishment gives the best SQuAD single-page score (30.8 %, +1.4), about one standard error.
+- **Rewarding learning progress does not help either, so far.** Progress dopamine alone is level with no dopamine.
+  Its critic learned to predict the progress a lesson brings almost exactly (0.408 predicted vs 0.409 measured in the
+  last block), so few lessons were better than expected. A well-trained critic leaves little surprise to reward.
+- **None of these passes the failure line** set before the runs (more than 2 points better on SQuAD or wiki).
+- **Reading of the evidence:** on this setup (a network already trained on these tasks, then 960,000 more questions),
+  how much each lesson counts is not what limits VEGA. Dopamine in this form re-weights learning that correction
+  already does. Where reward could matter more is where there is no correction to give: choosing what to read,
+  when to check, or answering open questions with no answer key.
