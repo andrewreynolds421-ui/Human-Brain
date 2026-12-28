@@ -24,6 +24,17 @@ in use. What you tell VEGA is kept in `.vega/memory.json` in your home folder (F
 | Stories | the understanding network (`runs/b129_understanding`) | bAbI-style stories: type sentences, then ask questions. Made-up names work, and stories hidden among unrelated sentences (8% wrong with 400 of them). It answers with a word and shows the sentence its first thought landed on. Its speech was never taught, so it does not speak sentences yet. |
 | Read a page | the reading network (`runs/o133_read`) | Look a topic up on Simple English Wikipedia (the box on the right, or type `look up lighthouse`; needs an internet connection) or paste any page, then ask about it. It answers with one word copied from the page and shows the sentence it used. On questions people wrote about Wikipedia paragraphs it has not seen (SQuAD, one-word answers): 28% right with one paragraph, 26% with two (a simple word-matching rule: 20%); it finds the right sentence 55% of the time. Fill-in-the-blank: 56%. Long pages are read in parts of up to 30 sentences and the answer it is surest of is kept. |
 
+## The HUD
+
+The panel at the top right is an animated visualizer (`app/hud.py`): rotating rings, a glowing core, a bar ring and a
+confidence gauge. It shows what the app is doing: a network waking up, a question being worked on (radar sweep),
+an answer arriving (the bars move with its letters, the caption types it out, the orange gauge shows how sure the
+networks were) and standing by. **Look** switches between two styles, JARVIS (cyan) and RASPUTIN (red and amber),
+and the choice is remembered. It is decoration around the networks, not a view inside them.
+Preview it alone: `python app/hud.py`.
+
+![VEGA with the HUD](hud_preview.png)
+
 **Details** shows the answer word, how sure the networks are, whether the word was copied from what it was told,
 and (conversation) how sure it is that it was told anything about the question.
 
