@@ -271,12 +271,13 @@ def test(eyes, links, M, Wv, vocab):
         f = torch.cat([eyes(crops(X, range(k, min(k + 256, len(X))), None, train=False)) for k in range(0, len(X), 256)])
         a = F.normalize(links.img(f), dim=1)
         CV, _ = read_captions(M, [cs[0] for cs in meta["captions"]]); b = F.normalize(links.cap(CV), dim=1)
-        r1 = r5 = q1 = q5 = 0; nf = 0
+        r1 = r5 = q1 = q5 = 0; nf = 0; blocks = []
         for k in range(0, 5000, 1000):                                                   # the usual 5 x 1,000 split
             s = a[k:k + 1000] @ b[k:k + 1000].T; d = torch.arange(len(s))
             rk = (s.T.argsort(1, descending=True) == d[:, None]).float().argmax(1)       # description -> photo
             rq = (s.argsort(1, descending=True) == d[:, None]).float().argmax(1)         # photo -> description
             r1 += (rk < 1).sum().item(); r5 += (rk < 5).sum().item(); q1 += (rq < 1).sum().item(); q5 += (rq < 5).sum().item(); nf += len(s)
+            blocks.append(dict(r1=(rk < 1).float().mean().item(), r5=(rk < 5).float().mean().item(), q1=(rq < 1).float().mean().item(), q5=(rq < 5).float().mean().item()))
         nm = links.naming(f, Wv).numpy()
     col = {int(i): k for k, i in enumerate(vocab)}; aps = {}
     for kind in meta["kinds"]:
@@ -286,7 +287,11 @@ def test(eyes, links, M, Wv, vocab):
         pos = np.array([kind in o for o in meta["objects"]])
         aps[kind] = ap(nm[:, col[int(i)]], pos)
     base = {kind: float(np.mean([kind in o for o in meta["objects"]])) for kind in aps}
-    return {"find_photo_for_description": {"r1": r1 / nf, "r5": r5 / nf, "chance_r1": 0.001},
+    sel = lambda B: float(np.mean([(b["r5"] + b["q5"]) / 2 for b in B]))
+    return {"choose_on": {"blocks": "1-2 of 5", "mean_r5": sel(blocks[:2])},                 # seed batches: pick the best on these photos,
+            "report_on": {"blocks": "3-5 of 5", "mean_r5": sel(blocks[2:]),                # report on the other 3,000
+                          "r1": float(np.mean([(b["r1"] + b["q1"]) / 2 for b in blocks[2:]]))},
+            "find_photo_for_description": {"r1": r1 / nf, "r5": r5 / nf, "chance_r1": 0.001},
             "find_description_for_photo": {"r1": q1 / nf, "r5": q5 / nf},
             "name_objects": {"mean_ap": float(np.nanmean(list(aps.values()))), "chance_mean_ap": float(np.mean(list(base.values()))),
                              "kinds": len(aps), "ap": aps}}

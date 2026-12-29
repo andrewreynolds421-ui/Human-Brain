@@ -4,7 +4,8 @@
 #    "jobs": ["ssl" (stage A, self-taught eyes), "ground", "random", "shuffled", "ssl_ground" (stage B + tests),
 #             "see" (Stage 144: eyes-ground-<resume_tag> from resume_ground -> eyes_vega bundle + picture questions)],
 #    "ssl_run": <run id holding eyes-ssl-*, needed for cond ssl_ground>, "resume_ssl": <run id to continue stage A from>,
-#    "resume_ground": <run id holding eyes-<job>-<resume_tag> to continue stage B from>, "resume_tag": "e1"}
+#    "resume_ground": <run id holding eyes-<job>-<resume_tag><resume_suffix> to continue stage B from>, "resume_tag": "e1", "resume_suffix": "-s2",
+#    "seeds": [1, 2, 3, 4] (a batch: one machine per seed, all continuing from the same network; artifacts eyes-<job>-<tag>-s<seed>)}
 # Results (JSON) are pushed to runs/eyes_coco_<tag>/.
 name: eyes-coco
 on:
@@ -53,8 +54,8 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      matrix: {job: "${{ fromJson(needs.plan.outputs.cfg).jobs }}"}
-    env: {JOB: "${{ matrix.job }}", CFG: "${{ needs.plan.outputs.cfg }}", EYES_DATA: /tmp/coco, EYES_RES: /tmp/res, VEGA: /tmp/vega}
+      matrix: {job: "${{ fromJson(needs.plan.outputs.cfg).jobs }}", seed: "${{ fromJson(needs.plan.outputs.cfg).seeds || fromJson('[0]') }}"}
+    env: {JOB: "${{ matrix.job }}", SEED: "${{ matrix.seed }}", CFG: "${{ needs.plan.outputs.cfg }}", EYES_DATA: /tmp/coco, EYES_RES: /tmp/res, VEGA: /tmp/vega}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -75,24 +76,24 @@ jobs:
           if [ "$JOB" = ssl ] && [ -n "$(c resume_ssl)" ]; then find /tmp/dl/$(c resume_ssl) -name 'eyes_ssl_*.pt' -exec cp {} /tmp/coco/ \; ; fi
           RG=$(c resume_ground)
           if [ -n "$RG" ] && [ "$JOB" = see ]; then gh run download $RG -n "eyes-ground-$(c resume_tag)" -D /tmp/dl/rg -R ${{ github.repository }} && cp /tmp/dl/rg/eyes_ground_s*.pt /tmp/coco/; fi
-          if [ -n "$RG" ] && [ "$JOB" != ssl ] && [ "$JOB" != see ]; then gh run download $RG -n "eyes-$JOB-$(c resume_tag)" -D /tmp/dl/rg -R ${{ github.repository }} && cp /tmp/dl/rg/eyes_${JOB}_s*.pt /tmp/coco/resume.pt; fi
+          if [ -n "$RG" ] && [ "$JOB" != ssl ] && [ "$JOB" != see ]; then gh run download $RG -n "eyes-$JOB-$(c resume_tag)$(c resume_suffix)" -D /tmp/dl/rg -R ${{ github.repository }} && cp /tmp/dl/rg/eyes_${JOB}_s*.pt /tmp/coco/resume.pt; fi
           if [ "$JOB" = ssl_ground ]; then find /tmp/dl/$(c ssl_run) -name 'eyes_ssl_*.pt' -exec cp {} /tmp/coco/ \; ; fi
           ls -la /tmp/coco; df -h /; free -g
       - name: learn (and test)
         run: |
           c() { python3 -c "import json,os;v=json.loads(os.environ['CFG']).get('$1');print('' if v is None or v is False else v)"; }
           export EYES_MIN=$(c minutes); [ -f /tmp/coco/resume.pt ] && export EYES_RESUME=/tmp/coco/resume.pt; cd synthetic-connectome
-          if [ "$JOB" = ssl ]; then python3 scripts/eyes_coco.py ssl --seed $(c seed)
-          elif [ "$JOB" = see ]; then python3 scripts/see.py bundle --seed $(c seed) && python3 scripts/see.py test --seed $(c seed)   # Stage 144
-          else python3 scripts/eyes_coco.py ground --seed $(c seed) --cond $JOB; fi 2>&1 | tee /tmp/log.txt
+          if [ "$JOB" = ssl ]; then python3 scripts/eyes_coco.py ssl --seed $SEED
+          elif [ "$JOB" = see ]; then python3 scripts/see.py bundle --seed $SEED && python3 scripts/see.py test --seed $SEED   # Stage 144
+          else python3 scripts/eyes_coco.py ground --seed $SEED --cond $JOB; fi 2>&1 | tee /tmp/log.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: "eyes-${{ matrix.job }}-${{ fromJson(needs.plan.outputs.cfg).tag }}", path: "/tmp/coco/eyes_*.pt", retention-days: 90, if-no-files-found: ignore}
+        with: {name: "eyes-${{ matrix.job }}-${{ fromJson(needs.plan.outputs.cfg).tag }}${{ fromJson(needs.plan.outputs.cfg).seeds && format('-s{0}', matrix.seed) || '' }}", path: "/tmp/coco/eyes_*.pt", retention-days: 90, if-no-files-found: ignore}
       - name: push the results (or the log)
         if: always()
         run: |
           D=runs/eyes_coco_${{ fromJson(needs.plan.outputs.cfg).tag }}; mkdir -p $D
-          cp /tmp/res/*.json $D/ 2>/dev/null || true; tail -c 60000 /tmp/log.txt > $D/log_$JOB.txt 2>/dev/null || true
+          cp /tmp/res/*.json $D/ 2>/dev/null || true; tail -c 60000 /tmp/log.txt > $D/log_${JOB}_s$SEED.txt 2>/dev/null || true
           git config user.name "vega-runs"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add runs && git commit -q -m "eyes coco ${{ fromJson(needs.plan.outputs.cfg).tag }} $JOB: ${{ job.status }}"
           for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin claude/project-thread-39nmw0 && git push -q origin HEAD:claude/project-thread-39nmw0 && break; sleep $((RANDOM % 20 + 5)); done
