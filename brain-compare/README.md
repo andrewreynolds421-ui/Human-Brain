@@ -126,7 +126,12 @@ fill-in .592 (previous .677). Third round (`r134M_*`, 1.44M questions in all):
 
 Conversation now beats the previous VEGA, stories is level, reading is still behind on Wikipedia fill-in.
 
-## Stage 135: longer thinking, 8 thought slots instead of 5 (21 Dec 2026)
+> Stage numbers: this branch's stages were renumbered on 29 Dec to avoid main's reward stages 137-139 (and the ears
+> thread's 135-136): 8 thought slots = Stage 140, SQuAD practice runs (r136_*) = Stage 141, Wikipedia pages = Stage 142,
+> question-word gain = Stage 143. Run names (r135_*, r136_*, r137_*, r138_*) keep their old prefixes: their networks
+> are stored in the releases under those names.
+
+## Stage 140: longer thinking, 8 thought slots instead of 5 (21 Dec 2026)
 
 `WIDEN_HOPS=5 HOPS=8` carries the r134M networks into 8 slots, every weight in place (the decoder's output is unchanged;
 the new slots start with ~2 % of the answer mix). Then 480k questions (`r135_*`).
@@ -148,7 +153,7 @@ Room to think helps at once (untrained column), and training adds more. Two more
 Reading and conversation level off after round 2, stories still edges down. Best set: r135b_read, r135c_stories,
 r135b_conv (reader v1, 8 thought slots). Still behind the previous VEGA: Wikipedia fill-in (.59 vs .68).
 
-## Stage 137: Wikipedia fill-in back up on the 8-slot VEGA (26 Dec 2026)
+## Stage 142: Wikipedia fill-in back up on the 8-slot VEGA (26 Dec 2026)
 
 Pages are already read like stories (the right sentence is found 97 % of the time); the miss was pointing at the word,
 under-trained (train sample ~= test). From r136_squad80 (80 % reading batches), another 480k questions at 80 %:
@@ -162,7 +167,7 @@ under-trained (train sample ~= test). From r136_squad80 (80 % reading batches), 
 More distinct pages is what helps. Best reading net: r137_wiki_more (level with the previous VEGA overall, fill-in
 recovered; the two-page test, finding the right article, is still 4 points behind and stopped improving).
 
-## Stage 138: the word-picker learns that the question's own words are not the answer (27 Dec 2026)
+## Stage 143: the word-picker learns that the question's own words are not the answer (27 Dec 2026)
 
 Two-page misses were not the article (right page 99.8 %, right sentence 97.7 %) but the word, worst for words said once.
 `COPY_QIN=1`: one learned gain (starts at 0) on "this stored word is also in the question". From r137_wiki_more, 480k q:

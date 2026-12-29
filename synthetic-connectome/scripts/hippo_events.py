@@ -160,7 +160,7 @@ DEEP_CUE = int(os.environ.get("DEEP_CUE", 0))     # k layers on what each though
 DEEP_TIME = int(os.environ.get("DEEP_TIME", 0))   # k hidden layers under the time heads (recency, before / after, day stamp), reading the state and the question
 # Stage 120: answers copied from memory (both off by default: earlier stages reproduce exactly)
 COPY = bool(int(os.environ.get("COPY", 0)))           # the answer may be any stored word: a pointer over the memory's word positions, mixed with the answer
-COPY_QIN = bool(int(os.environ.get("COPY_QIN", 0)))   # Stage 138 (Andrew, 27 Dec 2026): the pointer also learns how much to trust a stored word the question already says
+COPY_QIN = bool(int(os.environ.get("COPY_QIN", 0)))   # Stage 143 (Andrew, 27 Dec 2026): the pointer also learns how much to trust a stored word the question already says
                                                       # list by a learned gate (shut at the start: a warm start answers as before); speech gets a copy switch
 NOVEL = bool(int(os.environ.get("NOVEL", 0)))         # people and pets get made-up names the reader never read: in training (NOVEL_SHARE of lives / stories) and a test
 NOVEL_SHARE = float(os.environ.get("NOVEL_SHARE", 0.5))
@@ -222,7 +222,7 @@ def load_all():
 
 
 def widen_hops(sd0, own, bad, h0):
-    """Stage 135 (Andrew, 21 Dec 2026: "train the longer-thinking version"): carry a network trained with h0 thought slots
+    """Stage 140 (Andrew, 21 Dec 2026: "train the longer-thinking version"): carry a network trained with h0 thought slots
     into one with more (HOPS). Every weight the h0 slots had keeps its place; the new slots start silent (zero weights in, the
     answer mix leans away from them), so the widened network answers as before until training teaches it to use them."""
     import torch
@@ -395,7 +395,7 @@ def build(M, seed):
                 s.cp_k = nn.Linear(H + E, D); s.cp_q = nn.Linear(P + E + H, D); s.cp_r = nn.Parameter(torch.ones(3))   # pointer: each stored word in context / what is looked for / priors
                 s.cp_g = nn.Linear(P + H + E + 2, 1); s.cp_sg = nn.Parameter(torch.zeros(1)); s._sc = {}   # the gate (copy or the list); the spelling code's gain
                 if SPEAK: s.sp_cp = nn.Linear(HID + E, 1)                                          # speech: say the answer word here
-                if COPY_QIN: s.cp_qg = nn.Parameter(torch.zeros(1))                                # Stage 138: gain on "the question already says this word" (0: as before)
+                if COPY_QIN: s.cp_qg = nn.Parameter(torch.zeros(1))                                # Stage 143: gain on "the question already says this word" (0: as before)
                 with torch.no_grad():                                                              # gate and switch shut (weights 0, bias -0.8, read x10: -8): the list wins, speech
                     for m_ in [s.cp_g] + ([s.sp_cp] if SPEAK else []): m_.weight.zero_(); m_.bias.fill_(-0.8)   # as before (x10: they open in hundreds of steps, not thousands)
             if PERSPECTIVE:                                                                        # Stage 120 (created last, zeros: all else starts as before)
@@ -715,7 +715,7 @@ def build(M, seed):
                 pri = [sum(to_words(x) for x in atts_all) / len(atts_all)] + ([sum(s.cp_w2) / len(s.cp_w2)] if ROLES else [])   # priors: the recalled events; the role picked
                 cosz = torch.bmm(es, (z / (z.norm(dim=-1, keepdim=True) + 1e-6))[:, :, None])[..., 0] / (es.norm(dim=-1) + 1e-6)
                 u = u + sum(s.cp_r[i] * torch.log(p_ + 1e-4) for i, p_ in enumerate(pri)) + s.cp_r[2] * s.temp * cosz
-                if COPY_QIN:                                                                     # Stage 138: repetition - is this stored word one the question itself says? (same
+                if COPY_QIN:                                                                     # Stage 143: repetition - is this stored word one the question itself says? (same
                     cq_ = torch.bmm(es / (es.norm(dim=-1, keepdim=True) + 1e-6), (qe / (qe.norm(dim=-1, keepdim=True) + 1e-6)).transpose(1, 2))   # embedding; the gain is learned)
                     u = u + s.cp_qg * ((cq_ > 0.999).float() * (lm[:, None, :] > -1).float()).amax(-1)
                 pc = torch.softmax(u.masked_fill(mask == 0, -1e9), -1); pe = torch.bmm(pc[:, None], es)[:, 0]   # (the answer vector's own word, as the list would score it)
@@ -1174,7 +1174,7 @@ def main():
         if start == 0 and os.environ.get("INIT_PT") and not os.path.exists(path):
             sd0 = fix_keys(torch.load(os.environ["INIT_PT"])); own = net.state_dict(); bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape]
             if SMALL and bad: sd0, bad = narrow_init(sd0, own, bad)
-            if os.environ.get("WIDEN_HOPS") and bad: sd0, bad = widen_hops(sd0, own, bad, int(os.environ["WIDEN_HOPS"]))   # Stage 135: more thought slots                       # Stage 127: the small brain starts from the full one's leading units
+            if os.environ.get("WIDEN_HOPS") and bad: sd0, bad = widen_hops(sd0, own, bad, int(os.environ["WIDEN_HOPS"]))   # Stage 140: more thought slots                       # Stage 127: the small brain starts from the full one's leading units
             print("not carried over (size changed):", bad); print(net.load_state_dict({k: v for k, v in sd0.items() if k not in bad}, strict=False)); print("warm start from", os.environ["INIT_PT"], flush=True)
             rd_ = os.environ["INIT_PT"][:-3] + "_reader.pt"                                        # a network trained with nights carries the reader they made
             if os.path.exists(rd_) and getattr(M, "grown", None) is not None:
