@@ -187,3 +187,21 @@ Words said once on the page: .61 -> .72. More rounds with the gain:
 | mean error / passed 95 % | 9.17 / 19 | 8.83 / 18 | **8.46 / 19** | 8.66 / 18 |
 
 Levels off after round 3. Best reading net: r138c_qin (previous VEGA .677 / .694, error 9.93 / 18).
+
+## Stage 144-145: the reward setting on the new VEGA, then training seeds (29 Dec 2026)
+
+Stage 144: the best new nets (r138c_qin, r135c_stories, r135b_conv) trained 480k more questions with the best reward
+setting from main (r137_gate_only: `DOPA=1 DOPA_ACT=0`), each with a no-dopamine twin. Reward adds nothing measurable:
+reading 8.61 vs 8.51, stories 2.22 vs 2.24, conversation 12.74 vs 12.75 (error, dopamine vs twin).
+
+Stage 145: `TRAIN_SEED` (lesson order and training draws only; `--seed` also picks the reader and stories) - three seeds
+from each r144_dopa net, 480k questions:
+
+| error / passed 95 % | previous VEGA | r144_dopa | seed 1 | seed 2 | seed 3 |
+|---|---|---|---|---|---|
+| reading | 9.93 / 18 | 8.61 / 18 | 8.25 / 17 | **8.23 / 17** | 8.31 / 17 |
+| stories | 2.78 / 19 | 2.22 / 20 | 2.26 / 20 | **2.09 / 21** | 2.19 / 19 |
+| conversation | 12.98 / 8 | 12.74 / 10 | **11.39 / 11** | 11.80 / 10 | 11.77 / 10 |
+
+Seeds differ little; the extra training helps more than the seed. Wikipedia fill-in / two pages: .888 / .891 (all seeds).
+Best: r145_s2_read, r145_s2_stories, r145_s1_conv.
