@@ -53,6 +53,7 @@ The best is picked on val photos 1-2,000 (mean top 5, both directions) and repor
 |---|---|---|---|---|---|
 | b1 | e4 | seed 2 (others .263-.273) | .284 | .277 | 8.5 % / 28.3 % / .276 |
 | b2 | b1 seed 2 | seed 1 (others .274-.281) | .286 | .287 | 9.5 % / 28.9 % / .285 |
-| b3 | b2 seed 1 | running | | | |
+| b3 | b2 seed 1 | seed 1 (others .288-.291) | .297 | .301 | 9.8 % / 30.0 % / .288 |
+| b4 | b3 seed 1 | running | | | |
 
 Seeds differ by 1-2 points; the gain per batch is now about 1 point.
