@@ -1,12 +1,62 @@
 [
  {
-  "name": "ei_gru480_parent_s0",
+  "name": "ei_gen1_c1",
   "script": "hippo_events.py",
   "flags": "--sup 1",
   "seed": 0,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TRAIN_SEED=1 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gru480_parent_s0/events_sup1_s0.pt",
   "batch": "s1-lineage-2026-12-29",
-  "round": 1
+  "round": 2
+ },
+ {
+  "name": "ei_gen1_c2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1",
+  "seed": 0,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TRAIN_SEED=2 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gru480_parent_s0/events_sup1_s0.pt",
+  "batch": "s1-lineage-2026-12-29",
+  "round": 2
+ },
+ {
+  "name": "ei_gen1_c3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1",
+  "seed": 0,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TRAIN_SEED=3 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gru480_parent_s0/events_sup1_s0.pt",
+  "batch": "s1-lineage-2026-12-29",
+  "round": 2
+ },
+ {
+  "name": "ei_gen1_c4",
+  "script": "hippo_events.py",
+  "flags": "--sup 1",
+  "seed": 0,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TRAIN_SEED=4 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gru480_parent_s0/events_sup1_s0.pt",
+  "batch": "s1-lineage-2026-12-29",
+  "round": 2
+ },
+ {
+  "name": "ei_gen1_c5",
+  "script": "hippo_events.py",
+  "flags": "--sup 1",
+  "seed": 0,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TRAIN_SEED=5 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gru480_parent_s0/events_sup1_s0.pt",
+  "batch": "s1-lineage-2026-12-29",
+  "round": 2
+ },
+ {
+  "name": "ei_gen1_c6",
+  "script": "hippo_events.py",
+  "flags": "--sup 1",
+  "seed": 0,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TRAIN_SEED=6 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gru480_parent_s0/events_sup1_s0.pt",
+  "batch": "s1-lineage-2026-12-29",
+  "round": 2
  }
 ]
