@@ -45,7 +45,7 @@ jobs:
           YR=$(python -c 'import json;print(json.load(open("runs/app_jobs.json")).get("eyes_run") or "")'); YT=$(python -c 'import json;print(json.load(open("runs/app_jobs.json")).get("eyes_tag") or "")')
           EYES=""
           if [ -n "$YR" ]; then
-            gh run download $YR -n eyes-see-$YT -D /tmp/eyes -R ${{ github.repository }} && EYES="--eyes /tmp/eyes/eyes_vega_s0.pt"
+            gh run download $YR -n eyes-see-$YT -D /tmp/eyes -R ${{ github.repository }} && EYES="--eyes $(ls /tmp/eyes/eyes_vega_s*.pt | head -1)"
             gh run download 51878902469 -n coco-val -D /tmp/cv -R ${{ github.repository }}
             pip install -q pillow
             python - <<'PY'

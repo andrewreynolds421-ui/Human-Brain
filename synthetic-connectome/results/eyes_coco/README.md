@@ -54,6 +54,9 @@ The best is picked on val photos 1-2,000 (mean top 5, both directions) and repor
 | b1 | e4 | seed 2 (others .263-.273) | .284 | .277 | 8.5 % / 28.3 % / .276 |
 | b2 | b1 seed 2 | seed 1 (others .274-.281) | .286 | .287 | 9.5 % / 28.9 % / .285 |
 | b3 | b2 seed 1 | seed 1 (others .288-.291) | .297 | .301 | 9.8 % / 30.0 % / .288 |
-| b4 | b3 seed 1 | running | | | |
+| b4 | b3 seed 1 | seed 1 (others .295-.299) | .307 | .295 | 10.2 % / 30.1 % / .288 |
 
-Seeds differ by 1-2 points; the gain per batch is now about 1 point.
+Seeds differ by 1-2 points. Batches 2 and 3 each gained about a point; batch 4 gained nothing on the photos held for reporting
+(.295 vs .301; the full test is level, 30.1 vs 30.0 % top 5), so the batches stopped there.
+Batch 4's seed 1 (picked by the rule, on photos 1-2,000) became the eyes in the app (run see2).
+From e4 to the end of the batches, 4 more blocks of 280 min: top 1 8.0 -> 10.2 %, top 5 26.0 -> 30.1 %, naming .27 -> .29.
