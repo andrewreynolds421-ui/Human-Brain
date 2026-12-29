@@ -1,0 +1,293 @@
+built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
+VOCAB_GROW: 5000 new words, 50000 names read as names
+reading kinds: {61: (120000, 1000), 62: (120000, 1000), 63: (23782, 2000), 64: (12004, 1326)} (train, test items); {'articles_read': 286945, 'pages_used': 136978, 'download_s': 72.1, 'parse_s': 108.9, 'rss_mb_after': 1830, 'squad_train': {'questions': 80319, 'one_word_answers': 23782, 'share_one_word': 0.296, 'paragraphs_used': 12027, 'questions_on_too_long_paragraphs': 7280, 'download_s': 0.3}, 'squad_test': {'questions': 9490, 'one_word_answers': 2729, 'share_one_word': 0.288, 'paragraphs_used': 1329, 'questions_on_too_long_paragraphs': 1080, 'download_s': 0.2}, 'squad_build_s': 3.0} answers read as {'grown_row': 0.123, 'known': 0.485, 'name_row': 0.115, 'unknown': 0.278}
+yardsticks on the test pages (hand-written, not VEGA): {'wiki_cloze': {'page_most_frequent_word': 0.33, 'matcher_answer': 0.999, 'matcher_nearest': 0.999, 'matcher_source': 0.996}, 'wiki_two_pages': {'page_most_frequent_word': 0.119, 'matcher_answer': 0.999, 'matcher_nearest': 0.999, 'matcher_source': 0.997}, 'squad_one': {'page_most_frequent_word': 0.066, 'matcher_answer': 0.1045, 'matcher_nearest': 0.201, 'matcher_source': 0.7895}, 'squad_two': {'page_most_frequent_word': 0.0256, 'matcher_answer': 0.0995, 'matcher_nearest': 0.1983, 'matcher_source': 0.77}}
+made-up names, e.g. ['droolin', 'prinelle', 'pebroockwick', 'gebeko', 'koowornut', 'kleeg'] (training) ['daffnut', 'sewoolet', 'loopreeffet', 'plitainin', 'pooreepet', 'grepoobin'] (test)
+not carried over (size changed): []
+<All keys matched successfully>
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/s130_random/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_s130_random_s0.pt
+study 1 decisions; quiz {'real_ques': 0.26, 'fill_in_t': 0.604, 'stories': 0.995} recent choices {'real_questions': 0.0, 'fill_in_the_blank': 0.0, 'stories': 1.0, 'review_mistakes': 0.0}
+/home/claude/synthetic-connectome/scripts/hippo_events.py:1333: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:249.)
+  if ix: loss = loss + ((net.space["delta"][ix] - torch.tensor([np.sum([MOVES[w] for w in items[i]["ans"]], 0) for i in ix], dtype=torch.float32)) ** 2).sum(-1).mean()
+study 2 decisions; quiz {'real_ques': 0.26, 'fill_in_t': 0.604, 'stories': 0.995} recent choices {'real_questions': 0.0, 'fill_in_the_blank': 0.0, 'stories': 0.5, 'review_mistakes': 0.5}
+study 10 decisions; quiz {'real_ques': 0.276, 'fill_in_t': 0.599, 'stories': 0.995} recent choices {'real_questions': 0.1, 'fill_in_the_blank': 0.3, 'stories': 0.3, 'review_mistakes': 0.3}
+{'questions': 16000, 'minutes': 3.2, 'loss': 2.171}
+dopamine {'questions': 16000, 'right': 0.6368, 'predicted': 0.6327, 'critic_brier': 0.1787, 'burst_on_reward': 0.2811, 'pause_mean': -0.4333, 'max_weight': 1.718}
+study 20 decisions; quiz {'real_ques': 0.219, 'fill_in_t': 0.682, 'stories': 0.995} recent choices {'real_questions': 0.1, 'fill_in_the_blank': 0.45, 'stories': 0.25, 'review_mistakes': 0.2}
+study 30 decisions; quiz {'real_ques': 0.219, 'fill_in_t': 0.646, 'stories': 0.958} recent choices {'real_questions': 0.167, 'fill_in_the_blank': 0.433, 'stories': 0.167, 'review_mistakes': 0.233}
+{'questions': 32000, 'minutes': 6.7, 'loss': 2.871}
+dopamine {'questions': 32000, 'right': 0.5562, 'predicted': 0.5559, 'critic_brier': 0.197, 'burst_on_reward': 0.3541, 'pause_mean': -0.3987, 'max_weight': 1.701}
+study 40 decisions; quiz {'real_ques': 0.24, 'fill_in_t': 0.63, 'stories': 0.963} recent choices {'real_questions': 0.125, 'fill_in_the_blank': 0.4, 'stories': 0.2, 'review_mistakes': 0.275}
+{'questions': 48000, 'minutes': 10.3, 'loss': 2.009}
+dopamine {'questions': 48000, 'right': 0.5883, 'predicted': 0.5884, 'critic_brier': 0.1952, 'burst_on_reward': 0.3293, 'pause_mean': -0.4236, 'max_weight': 1.703}
+study 50 decisions; quiz {'real_ques': 0.292, 'fill_in_t': 0.609, 'stories': 0.984} recent choices {'real_questions': 0.14, 'fill_in_the_blank': 0.34, 'stories': 0.2, 'review_mistakes': 0.32}
+study 60 decisions; quiz {'real_ques': 0.255, 'fill_in_t': 0.542, 'stories': 0.952} recent choices {'real_questions': 0.16, 'fill_in_the_blank': 0.28, 'stories': 0.24, 'review_mistakes': 0.32}
+{'questions': 64000, 'minutes': 13.5, 'loss': 5.744}
+dopamine {'questions': 64000, 'right': 0.581, 'predicted': 0.5825, 'critic_brier': 0.1572, 'burst_on_reward': 0.268, 'pause_mean': -0.3377, 'max_weight': 1.706}
+task weights [0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04] errors [0.0, 0.03, 0.06, 0.03, 0.0, 0.0, 0.11, 0.06, 0.02, 0.08, 0.02, 0.0, 0.02, 0.02, 0.0, 0.05, 0.11, 0.08, 0.12, 0.03, 0.11, 0.44, 0.5, 0.61, 0.8]
+study 70 decisions; quiz {'real_ques': 0.266, 'fill_in_t': 0.583, 'stories': 0.979} recent choices {'real_questions': 0.18, 'fill_in_the_blank': 0.18, 'stories': 0.26, 'review_mistakes': 0.38}
+{'questions': 80000, 'minutes': 16.6, 'loss': 14.603}
+dopamine {'questions': 80000, 'right': 0.5777, 'predicted': 0.5768, 'critic_brier': 0.1683, 'burst_on_reward': 0.2893, 'pause_mean': -0.3543, 'max_weight': 1.698}
+study 80 decisions; quiz {'real_ques': 0.271, 'fill_in_t': 0.552, 'stories': 0.968} recent choices {'real_questions': 0.18, 'fill_in_the_blank': 0.16, 'stories': 0.3, 'review_mistakes': 0.36}
+study 90 decisions; quiz {'real_ques': 0.24, 'fill_in_t': 0.484, 'stories': 0.958} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.12, 'stories': 0.28, 'review_mistakes': 0.36}
+{'questions': 96000, 'minutes': 19.8, 'loss': 0.727}
+dopamine {'questions': 96000, 'right': 0.5176, 'predicted': 0.516, 'critic_brier': 0.1814, 'burst_on_reward': 0.349, 'pause_mean': -0.334, 'max_weight': 1.72}
+study 100 decisions; quiz {'real_ques': 0.219, 'fill_in_t': 0.573, 'stories': 0.968} recent choices {'real_questions': 0.2, 'fill_in_the_blank': 0.14, 'stories': 0.32, 'review_mistakes': 0.34}
+study 110 decisions; quiz {'real_ques': 0.198, 'fill_in_t': 0.594, 'stories': 0.952} recent choices {'real_questions': 0.18, 'fill_in_the_blank': 0.22, 'stories': 0.24, 'review_mistakes': 0.36}
+{'questions': 112000, 'minutes': 23.0, 'loss': 4.579}
+dopamine {'questions': 112000, 'right': 0.5898, 'predicted': 0.591, 'critic_brier': 0.1937, 'burst_on_reward': 0.3248, 'pause_mean': -0.423, 'max_weight': 1.706}
+study 120 decisions; quiz {'real_ques': 0.266, 'fill_in_t': 0.568, 'stories': 0.984} recent choices {'real_questions': 0.2, 'fill_in_the_blank': 0.26, 'stories': 0.22, 'review_mistakes': 0.32}
+{'questions': 128000, 'minutes': 26.2, 'loss': 4.488}
+dopamine {'questions': 128000, 'right': 0.5861, 'predicted': 0.5856, 'critic_brier': 0.1825, 'burst_on_reward': 0.3104, 'pause_mean': -0.3946, 'max_weight': 1.719}
+task weights [0.023, 0.027, 0.031, 0.027, 0.023, 0.023, 0.037, 0.031, 0.025, 0.033, 0.025, 0.023, 0.025, 0.025, 0.023, 0.029, 0.037, 0.033, 0.039, 0.027, 0.037, 0.08, 0.089, 0.103, 0.128] errors [0.0, 0.05, 0.12, 0.0, 0.02, 0.0, 0.11, 0.02, 0.02, 0.03, 0.0, 0.0, 0.0, 0.02, 0.0, 0.05, 0.09, 0.08, 0.09, 0.0, 0.08, 0.38, 0.39, 0.59, 0.8]
+study 130 decisions; quiz {'real_ques': 0.292, 'fill_in_t': 0.552, 'stories': 0.952} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.22, 'stories': 0.22, 'review_mistakes': 0.34}
+study 140 decisions; quiz {'real_ques': 0.318, 'fill_in_t': 0.599, 'stories': 0.989} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.26, 'stories': 0.22, 'review_mistakes': 0.28}
+{'questions': 144000, 'minutes': 29.7, 'loss': 7.498}
+dopamine {'questions': 144000, 'right': 0.4874, 'predicted': 0.4875, 'critic_brier': 0.1988, 'burst_on_reward': 0.4049, 'pause_mean': -0.3467, 'max_weight': 1.702}
+study 150 decisions; quiz {'real_ques': 0.266, 'fill_in_t': 0.63, 'stories': 0.974} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.26, 'stories': 0.22, 'review_mistakes': 0.28}
+{'questions': 160000, 'minutes': 33.1, 'loss': 7.265}
+dopamine {'questions': 160000, 'right': 0.6311, 'predicted': 0.632, 'critic_brier': 0.161, 'burst_on_reward': 0.2523, 'pause_mean': -0.3907, 'max_weight': 1.726}
+study 160 decisions; quiz {'real_ques': 0.276, 'fill_in_t': 0.661, 'stories': 0.974} recent choices {'real_questions': 0.28, 'fill_in_the_blank': 0.22, 'stories': 0.26, 'review_mistakes': 0.24}
+study 170 decisions; quiz {'real_ques': 0.318, 'fill_in_t': 0.578, 'stories': 0.979} recent choices {'real_questions': 0.32, 'fill_in_the_blank': 0.18, 'stories': 0.24, 'review_mistakes': 0.26}
+{'questions': 176000, 'minutes': 36.7, 'loss': 0.387}
+dopamine {'questions': 176000, 'right': 0.5588, 'predicted': 0.5586, 'critic_brier': 0.1815, 'burst_on_reward': 0.3225, 'pause_mean': -0.3671, 'max_weight': 1.732}
+study 180 decisions; quiz {'real_ques': 0.312, 'fill_in_t': 0.573, 'stories': 0.942} recent choices {'real_questions': 0.32, 'fill_in_the_blank': 0.2, 'stories': 0.24, 'review_mistakes': 0.24}
+{'questions': 192000, 'minutes': 40.5, 'loss': 1.326}
+dopamine {'questions': 192000, 'right': 0.5034, 'predicted': 0.5032, 'critic_brier': 0.2203, 'burst_on_reward': 0.4343, 'pause_mean': -0.3959, 'max_weight': 1.654}
+task weights [0.023, 0.03, 0.041, 0.023, 0.025, 0.023, 0.039, 0.025, 0.025, 0.027, 0.023, 0.023, 0.023, 0.025, 0.023, 0.03, 0.037, 0.034, 0.037, 0.023, 0.034, 0.078, 0.08, 0.11, 0.139] errors [0.0, 0.06, 0.14, 0.0, 0.02, 0.02, 0.12, 0.03, 0.02, 0.11, 0.02, 0.0, 0.02, 0.08, 0.0, 0.05, 0.12, 0.08, 0.12, 0.0, 0.06, 0.31, 0.36, 0.61, 0.81]
+study 190 decisions; quiz {'real_ques': 0.24, 'fill_in_t': 0.609, 'stories': 0.963} recent choices {'real_questions': 0.28, 'fill_in_the_blank': 0.26, 'stories': 0.22, 'review_mistakes': 0.24}
+study 200 decisions; quiz {'real_ques': 0.292, 'fill_in_t': 0.594, 'stories': 0.937} recent choices {'real_questions': 0.32, 'fill_in_the_blank': 0.22, 'stories': 0.22, 'review_mistakes': 0.24}
+{'questions': 208000, 'minutes': 43.9, 'loss': 2.152}
+dopamine {'questions': 208000, 'right': 0.6567, 'predicted': 0.6563, 'critic_brier': 0.1542, 'burst_on_reward': 0.2343, 'pause_mean': -0.4023, 'max_weight': 1.741}
+study 210 decisions; quiz {'real_ques': 0.281, 'fill_in_t': 0.615, 'stories': 0.931} recent choices {'real_questions': 0.28, 'fill_in_the_blank': 0.22, 'stories': 0.24, 'review_mistakes': 0.26}
+{'questions': 224000, 'minutes': 47.4, 'loss': 4.619}
+dopamine {'questions': 224000, 'right': 0.5633, 'predicted': 0.5642, 'critic_brier': 0.207, 'burst_on_reward': 0.3626, 'pause_mean': -0.4227, 'max_weight': 1.671}
+study 220 decisions; quiz {'real_ques': 0.26, 'fill_in_t': 0.62, 'stories': 0.931} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.28, 'stories': 0.22, 'review_mistakes': 0.28}
+study 230 decisions; quiz {'real_ques': 0.271, 'fill_in_t': 0.625, 'stories': 0.958} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.28, 'stories': 0.22, 'review_mistakes': 0.26}
+{'questions': 240000, 'minutes': 50.8, 'loss': 2.56}
+dopamine {'questions': 240000, 'right': 0.5467, 'predicted': 0.5474, 'critic_brier': 0.2061, 'burst_on_reward': 0.3744, 'pause_mean': -0.4078, 'max_weight': 1.715}
+study 240 decisions; quiz {'real_ques': 0.302, 'fill_in_t': 0.562, 'stories': 0.984} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.18, 'stories': 0.24, 'review_mistakes': 0.36}
+study 250 decisions; quiz {'real_ques': 0.266, 'fill_in_t': 0.641, 'stories': 0.984} recent choices {'real_questions': 0.2, 'fill_in_the_blank': 0.24, 'stories': 0.24, 'review_mistakes': 0.32}
+{'questions': 256000, 'minutes': 54.1, 'loss': 4.747}
+dopamine {'questions': 256000, 'right': 0.6728, 'predicted': 0.6718, 'critic_brier': 0.1646, 'burst_on_reward': 0.2452, 'pause_mean': -0.4509, 'max_weight': 1.73}
+task weights [0.023, 0.031, 0.042, 0.023, 0.025, 0.025, 0.04, 0.027, 0.025, 0.038, 0.025, 0.023, 0.025, 0.033, 0.023, 0.029, 0.04, 0.033, 0.04, 0.023, 0.031, 0.065, 0.072, 0.106, 0.134] errors [0.0, 0.06, 0.14, 0.0, 0.03, 0.0, 0.06, 0.09, 0.02, 0.02, 0.0, 0.0, 0.02, 0.05, 0.0, 0.03, 0.12, 0.08, 0.11, 0.0, 0.03, 0.27, 0.42, 0.58, 0.8]
+study 260 decisions; quiz {'real_ques': 0.26, 'fill_in_t': 0.651, 'stories': 0.968} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.26, 'stories': 0.2, 'review_mistakes': 0.32}
+{'questions': 272000, 'minutes': 57.7, 'loss': 7.217}
+dopamine {'questions': 272000, 'right': 0.6081, 'predicted': 0.6091, 'critic_brier': 0.184, 'burst_on_reward': 0.2995, 'pause_mean': -0.4207, 'max_weight': 1.735}
+study 270 decisions; quiz {'real_ques': 0.234, 'fill_in_t': 0.677, 'stories': 0.974} recent choices {'real_questions': 0.2, 'fill_in_the_blank': 0.24, 'stories': 0.26, 'review_mistakes': 0.3}
+study 280 decisions; quiz {'real_ques': 0.255, 'fill_in_t': 0.688, 'stories': 0.979} recent choices {'real_questions': 0.16, 'fill_in_the_blank': 0.3, 'stories': 0.24, 'review_mistakes': 0.3}
+{'questions': 288000, 'minutes': 61.2, 'loss': 4.33}
+dopamine {'questions': 288000, 'right': 0.638, 'predicted': 0.6358, 'critic_brier': 0.184, 'burst_on_reward': 0.289, 'pause_mean': -0.453, 'max_weight': 1.699}
+study 290 decisions; quiz {'real_ques': 0.229, 'fill_in_t': 0.672, 'stories': 0.979} recent choices {'real_questions': 0.2, 'fill_in_the_blank': 0.3, 'stories': 0.32, 'review_mistakes': 0.18}
+{'questions': 304000, 'minutes': 64.4, 'loss': 1.927}
+dopamine {'questions': 304000, 'right': 0.6004, 'predicted': 0.6011, 'critic_brier': 0.1758, 'burst_on_reward': 0.2894, 'pause_mean': -0.3929, 'max_weight': 1.725}
+study 300 decisions; quiz {'real_ques': 0.24, 'fill_in_t': 0.646, 'stories': 0.963} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.28, 'stories': 0.24, 'review_mistakes': 0.24}
+study 310 decisions; quiz {'real_ques': 0.266, 'fill_in_t': 0.656, 'stories': 0.984} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.28, 'stories': 0.26, 'review_mistakes': 0.2}
+{'questions': 320000, 'minutes': 67.9, 'loss': 3.906}
+dopamine {'questions': 320000, 'right': 0.5908, 'predicted': 0.5907, 'critic_brier': 0.1862, 'burst_on_reward': 0.3127, 'pause_mean': -0.406, 'max_weight': 1.754}
+task weights [0.023, 0.032, 0.043, 0.023, 0.027, 0.023, 0.032, 0.037, 0.025, 0.025, 0.023, 0.023, 0.025, 0.03, 0.023, 0.027, 0.041, 0.034, 0.039, 0.023, 0.027, 0.062, 0.085, 0.107, 0.139] errors [0.0, 0.03, 0.11, 0.0, 0.02, 0.0, 0.12, 0.05, 0.0, 0.02, 0.0, 0.0, 0.02, 0.0, 0.0, 0.05, 0.12, 0.02, 0.06, 0.0, 0.02, 0.23, 0.39, 0.61, 0.84]
+study 320 decisions; quiz {'real_ques': 0.286, 'fill_in_t': 0.63, 'stories': 0.984} recent choices {'real_questions': 0.28, 'fill_in_the_blank': 0.24, 'stories': 0.24, 'review_mistakes': 0.24}
+{'questions': 336000, 'minutes': 71.3, 'loss': 2.966}
+dopamine {'questions': 336000, 'right': 0.6172, 'predicted': 0.6168, 'critic_brier': 0.1769, 'burst_on_reward': 0.2853, 'pause_mean': -0.4131, 'max_weight': 1.719}
+study 330 decisions; quiz {'real_ques': 0.271, 'fill_in_t': 0.646, 'stories': 0.974} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.2, 'stories': 0.28, 'review_mistakes': 0.26}
+study 340 decisions; quiz {'real_ques': 0.312, 'fill_in_t': 0.656, 'stories': 0.974} recent choices {'real_questions': 0.3, 'fill_in_the_blank': 0.2, 'stories': 0.18, 'review_mistakes': 0.32}
+{'questions': 352000, 'minutes': 74.8, 'loss': 2.673}
+dopamine {'questions': 352000, 'right': 0.5453, 'predicted': 0.5452, 'critic_brier': 0.195, 'burst_on_reward': 0.3549, 'pause_mean': -0.383, 'max_weight': 1.709}
+study 350 decisions; quiz {'real_ques': 0.24, 'fill_in_t': 0.641, 'stories': 0.979} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.24, 'stories': 0.24, 'review_mistakes': 0.26}
+study 360 decisions; quiz {'real_ques': 0.292, 'fill_in_t': 0.656, 'stories': 0.984} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.2, 'stories': 0.24, 'review_mistakes': 0.32}
+{'questions': 368000, 'minutes': 78.3, 'loss': 6.162}
+dopamine {'questions': 368000, 'right': 0.6156, 'predicted': 0.6165, 'critic_brier': 0.1845, 'burst_on_reward': 0.2959, 'pause_mean': -0.4285, 'max_weight': 1.749}
+study 370 decisions; quiz {'real_ques': 0.271, 'fill_in_t': 0.651, 'stories': 0.984} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.24, 'stories': 0.24, 'review_mistakes': 0.26}
+{'questions': 384000, 'minutes': 81.9, 'loss': 1.154}
+dopamine {'questions': 384000, 'right': 0.6112, 'predicted': 0.6112, 'critic_brier': 0.1878, 'burst_on_reward': 0.3045, 'pause_mean': -0.4309, 'max_weight': 1.758}
+task weights [0.023, 0.028, 0.04, 0.023, 0.026, 0.023, 0.043, 0.03, 0.023, 0.026, 0.023, 0.023, 0.026, 0.023, 0.023, 0.03, 0.043, 0.026, 0.033, 0.023, 0.026, 0.06, 0.084, 0.118, 0.155] errors [0.02, 0.03, 0.08, 0.05, 0.03, 0.0, 0.11, 0.11, 0.02, 0.03, 0.0, 0.0, 0.0, 0.02, 0.03, 0.06, 0.12, 0.0, 0.05, 0.02, 0.06, 0.27, 0.41, 0.62, 0.75]
+study 380 decisions; quiz {'real_ques': 0.292, 'fill_in_t': 0.641, 'stories': 0.989} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.26, 'stories': 0.2, 'review_mistakes': 0.28}
+study 390 decisions; quiz {'real_ques': 0.281, 'fill_in_t': 0.661, 'stories': 0.995} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.26, 'stories': 0.2, 'review_mistakes': 0.3}
+{'questions': 400000, 'minutes': 85.6, 'loss': 4.434}
+dopamine {'questions': 400000, 'right': 0.53, 'predicted': 0.5299, 'critic_brier': 0.2093, 'burst_on_reward': 0.392, 'pause_mean': -0.3977, 'max_weight': 1.722}
+study 400 decisions; quiz {'real_ques': 0.255, 'fill_in_t': 0.693, 'stories': 0.984} recent choices {'real_questions': 0.28, 'fill_in_the_blank': 0.22, 'stories': 0.16, 'review_mistakes': 0.34}
+{'questions': 416000, 'minutes': 89.2, 'loss': 2.238}
+dopamine {'questions': 416000, 'right': 0.5571, 'predicted': 0.5575, 'critic_brier': 0.2023, 'burst_on_reward': 0.36, 'pause_mean': -0.4083, 'max_weight': 1.73}
+study 410 decisions; quiz {'real_ques': 0.245, 'fill_in_t': 0.661, 'stories': 0.968} recent choices {'real_questions': 0.28, 'fill_in_the_blank': 0.28, 'stories': 0.12, 'review_mistakes': 0.32}
+study 420 decisions; quiz {'real_ques': 0.255, 'fill_in_t': 0.698, 'stories': 0.984} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.28, 'stories': 0.14, 'review_mistakes': 0.32}
+{'questions': 432000, 'minutes': 92.7, 'loss': 2.503}
+dopamine {'questions': 432000, 'right': 0.6229, 'predicted': 0.6225, 'critic_brier': 0.1878, 'burst_on_reward': 0.3008, 'pause_mean': -0.4461, 'max_weight': 1.726}
+study 430 decisions; quiz {'real_ques': 0.26, 'fill_in_t': 0.703, 'stories': 0.979} recent choices {'real_questions': 0.3, 'fill_in_the_blank': 0.3, 'stories': 0.14, 'review_mistakes': 0.26}
+{'questions': 448000, 'minutes': 96.2, 'loss': 2.123}
+dopamine {'questions': 448000, 'right': 0.6226, 'predicted': 0.6229, 'critic_brier': 0.1873, 'burst_on_reward': 0.2981, 'pause_mean': -0.4433, 'max_weight': 1.716}
+task weights [0.025, 0.028, 0.035, 0.03, 0.028, 0.023, 0.039, 0.039, 0.025, 0.028, 0.023, 0.023, 0.023, 0.025, 0.028, 0.032, 0.041, 0.023, 0.03, 0.025, 0.032, 0.062, 0.083, 0.116, 0.134] errors [0.0, 0.03, 0.09, 0.02, 0.03, 0.0, 0.12, 0.03, 0.03, 0.05, 0.03, 0.0, 0.02, 0.03, 0.0, 0.03, 0.12, 0.09, 0.0, 0.0, 0.06, 0.22, 0.36, 0.53, 0.77]
+study 440 decisions; quiz {'real_ques': 0.297, 'fill_in_t': 0.693, 'stories': 0.979} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.32, 'stories': 0.16, 'review_mistakes': 0.26}
+study 450 decisions; quiz {'real_ques': 0.286, 'fill_in_t': 0.693, 'stories': 0.979} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.36, 'stories': 0.2, 'review_mistakes': 0.22}
+{'questions': 464000, 'minutes': 99.6, 'loss': 7.226}
+dopamine {'questions': 464000, 'right': 0.6783, 'predicted': 0.6799, 'critic_brier': 0.1591, 'burst_on_reward': 0.2311, 'pause_mean': -0.4432, 'max_weight': 1.745}
+study 460 decisions; quiz {'real_ques': 0.286, 'fill_in_t': 0.714, 'stories': 0.984} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.3, 'stories': 0.26, 'review_mistakes': 0.2}
+{'questions': 480000, 'minutes': 103.1, 'loss': 5.207}
+dopamine {'questions': 480000, 'right': 0.6029, 'predicted': 0.603, 'critic_brier': 0.1912, 'burst_on_reward': 0.3141, 'pause_mean': -0.4294, 'max_weight': 1.75}
+study 470 decisions; quiz {'real_ques': 0.297, 'fill_in_t': 0.698, 'stories': 0.989} recent choices {'real_questions': 0.28, 'fill_in_the_blank': 0.3, 'stories': 0.22, 'review_mistakes': 0.2}
+study 480 decisions; quiz {'real_ques': 0.281, 'fill_in_t': 0.708, 'stories': 0.979} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.24, 'stories': 0.26, 'review_mistakes': 0.24}
+{'questions': 496000, 'minutes': 106.4, 'loss': 7.263}
+dopamine {'questions': 496000, 'right': 0.6716, 'predicted': 0.6732, 'critic_brier': 0.1653, 'burst_on_reward': 0.2436, 'pause_mean': -0.4527, 'max_weight': 1.748}
+study 490 decisions; quiz {'real_ques': 0.307, 'fill_in_t': 0.672, 'stories': 0.984} recent choices {'real_questions': 0.28, 'fill_in_the_blank': 0.22, 'stories': 0.28, 'review_mistakes': 0.22}
+study 500 decisions; quiz {'real_ques': 0.318, 'fill_in_t': 0.703, 'stories': 0.979} recent choices {'real_questions': 0.34, 'fill_in_the_blank': 0.2, 'stories': 0.24, 'review_mistakes': 0.22}
+{'questions': 512000, 'minutes': 110.1, 'loss': 4.152}
+dopamine {'questions': 512000, 'right': 0.5803, 'predicted': 0.5773, 'critic_brier': 0.1957, 'burst_on_reward': 0.3353, 'pause_mean': -0.4109, 'max_weight': 1.747}
+task weights [0.023, 0.028, 0.038, 0.026, 0.028, 0.023, 0.043, 0.028, 0.028, 0.031, 0.028, 0.023, 0.026, 0.028, 0.023, 0.028, 0.043, 0.038, 0.023, 0.023, 0.033, 0.058, 0.08, 0.107, 0.144] errors [0.0, 0.02, 0.02, 0.02, 0.0, 0.0, 0.09, 0.05, 0.02, 0.05, 0.02, 0.0, 0.0, 0.02, 0.0, 0.03, 0.08, 0.08, 0.03, 0.02, 0.0, 0.25, 0.39, 0.47, 0.75]
+study 510 decisions; quiz {'real_ques': 0.255, 'fill_in_t': 0.698, 'stories': 0.984} recent choices {'real_questions': 0.32, 'fill_in_the_blank': 0.26, 'stories': 0.22, 'review_mistakes': 0.2}
+{'questions': 528000, 'minutes': 113.8, 'loss': 2.85}
+dopamine {'questions': 528000, 'right': 0.6476, 'predicted': 0.6499, 'critic_brier': 0.1807, 'burst_on_reward': 0.2731, 'pause_mean': -0.4576, 'max_weight': 1.723}
+study 520 decisions; quiz {'real_ques': 0.271, 'fill_in_t': 0.693, 'stories': 0.952} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.26, 'stories': 0.2, 'review_mistakes': 0.28}
+study 530 decisions; quiz {'real_ques': 0.281, 'fill_in_t': 0.724, 'stories': 0.989} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.26, 'stories': 0.22, 'review_mistakes': 0.3}
+{'questions': 544000, 'minutes': 117.4, 'loss': 0.15}
+dopamine {'questions': 544000, 'right': 0.6732, 'predicted': 0.6715, 'critic_brier': 0.1784, 'burst_on_reward': 0.2659, 'pause_mean': -0.4883, 'max_weight': 1.71}
+study 540 decisions; quiz {'real_ques': 0.302, 'fill_in_t': 0.688, 'stories': 0.984} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.3, 'stories': 0.2, 'review_mistakes': 0.26}
+{'questions': 560000, 'minutes': 121.2, 'loss': 3.177}
+dopamine {'questions': 560000, 'right': 0.6208, 'predicted': 0.622, 'critic_brier': 0.1907, 'burst_on_reward': 0.3004, 'pause_mean': -0.4455, 'max_weight': 1.721}
+study 550 decisions; quiz {'real_ques': 0.297, 'fill_in_t': 0.703, 'stories': 0.979} recent choices {'real_questions': 0.2, 'fill_in_the_blank': 0.34, 'stories': 0.18, 'review_mistakes': 0.28}
+study 560 decisions; quiz {'real_ques': 0.323, 'fill_in_t': 0.724, 'stories': 0.979} recent choices {'real_questions': 0.18, 'fill_in_the_blank': 0.3, 'stories': 0.22, 'review_mistakes': 0.3}
+{'questions': 576000, 'minutes': 124.6, 'loss': 4.823}
+dopamine {'questions': 576000, 'right': 0.7125, 'predicted': 0.7113, 'critic_brier': 0.1539, 'burst_on_reward': 0.2149, 'pause_mean': -0.4756, 'max_weight': 1.754}
+task weights [0.023, 0.026, 0.026, 0.026, 0.023, 0.023, 0.04, 0.032, 0.026, 0.032, 0.026, 0.023, 0.023, 0.026, 0.023, 0.029, 0.037, 0.037, 0.029, 0.026, 0.023, 0.067, 0.091, 0.105, 0.154] errors [0.0, 0.02, 0.06, 0.0, 0.0, 0.0, 0.08, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.02, 0.0, 0.03, 0.05, 0.08, 0.03, 0.0, 0.0, 0.25, 0.38, 0.53, 0.78]
+study 570 decisions; quiz {'real_ques': 0.286, 'fill_in_t': 0.708, 'stories': 0.984} recent choices {'real_questions': 0.2, 'fill_in_the_blank': 0.26, 'stories': 0.3, 'review_mistakes': 0.24}
+{'questions': 592000, 'minutes': 127.9, 'loss': 1.264}
+dopamine {'questions': 592000, 'right': 0.6453, 'predicted': 0.6446, 'critic_brier': 0.1546, 'burst_on_reward': 0.2359, 'pause_mean': -0.3846, 'max_weight': 1.737}
+study 580 decisions; quiz {'real_ques': 0.276, 'fill_in_t': 0.714, 'stories': 0.995} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.26, 'stories': 0.28, 'review_mistakes': 0.22}
+study 590 decisions; quiz {'real_ques': 0.302, 'fill_in_t': 0.708, 'stories': 0.989} recent choices {'real_questions': 0.18, 'fill_in_the_blank': 0.24, 'stories': 0.3, 'review_mistakes': 0.28}
+{'questions': 608000, 'minutes': 131.5, 'loss': 4.768}
+dopamine {'questions': 608000, 'right': 0.6072, 'predicted': 0.6128, 'critic_brier': 0.1777, 'burst_on_reward': 0.283, 'pause_mean': -0.4064, 'max_weight': 1.736}
+study 600 decisions; quiz {'real_ques': 0.297, 'fill_in_t': 0.714, 'stories': 0.995} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.2, 'stories': 0.32, 'review_mistakes': 0.26}
+study 610 decisions; quiz {'real_ques': 0.323, 'fill_in_t': 0.708, 'stories': 0.995} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.18, 'stories': 0.28, 'review_mistakes': 0.3}
+{'questions': 624000, 'minutes': 134.9, 'loss': 5.736}
+dopamine {'questions': 624000, 'right': 0.6364, 'predicted': 0.6342, 'critic_brier': 0.1742, 'burst_on_reward': 0.2732, 'pause_mean': -0.4249, 'max_weight': 1.756}
+study 620 decisions; quiz {'real_ques': 0.286, 'fill_in_t': 0.74, 'stories': 0.995} recent choices {'real_questions': 0.3, 'fill_in_the_blank': 0.2, 'stories': 0.22, 'review_mistakes': 0.28}
+{'questions': 640000, 'minutes': 138.3, 'loss': 2.605}
+dopamine {'questions': 640000, 'right': 0.5304, 'predicted': 0.5284, 'critic_brier': 0.2083, 'burst_on_reward': 0.3883, 'pause_mean': -0.3909, 'max_weight': 1.748}
+task weights [0.024, 0.026, 0.035, 0.024, 0.024, 0.024, 0.037, 0.032, 0.024, 0.024, 0.024, 0.024, 0.024, 0.026, 0.024, 0.029, 0.032, 0.037, 0.029, 0.024, 0.024, 0.067, 0.089, 0.117, 0.161] errors [0.0, 0.05, 0.05, 0.02, 0.0, 0.0, 0.06, 0.02, 0.0, 0.0, 0.09, 0.0, 0.03, 0.03, 0.0, 0.02, 0.0, 0.08, 0.0, 0.0, 0.0, 0.22, 0.34, 0.55, 0.77]
+study 630 decisions; quiz {'real_ques': 0.307, 'fill_in_t': 0.729, 'stories': 0.989} recent choices {'real_questions': 0.3, 'fill_in_the_blank': 0.24, 'stories': 0.16, 'review_mistakes': 0.3}
+study 640 decisions; quiz {'real_ques': 0.276, 'fill_in_t': 0.708, 'stories': 0.995} recent choices {'real_questions': 0.32, 'fill_in_the_blank': 0.26, 'stories': 0.14, 'review_mistakes': 0.28}
+{'questions': 656000, 'minutes': 141.9, 'loss': 2.601}
+dopamine {'questions': 656000, 'right': 0.6316, 'predicted': 0.6305, 'critic_brier': 0.1858, 'burst_on_reward': 0.2937, 'pause_mean': -0.4505, 'max_weight': 1.726}
+study 650 decisions; quiz {'real_ques': 0.292, 'fill_in_t': 0.724, 'stories': 0.989} recent choices {'real_questions': 0.36, 'fill_in_the_blank': 0.24, 'stories': 0.14, 'review_mistakes': 0.26}
+{'questions': 672000, 'minutes': 145.5, 'loss': 4.975}
+dopamine {'questions': 672000, 'right': 0.6319, 'predicted': 0.6361, 'critic_brier': 0.1924, 'burst_on_reward': 0.297, 'pause_mean': -0.4692, 'max_weight': 1.733}
+study 660 decisions; quiz {'real_ques': 0.297, 'fill_in_t': 0.719, 'stories': 0.989} recent choices {'real_questions': 0.4, 'fill_in_the_blank': 0.24, 'stories': 0.12, 'review_mistakes': 0.24}
+study 670 decisions; quiz {'real_ques': 0.312, 'fill_in_t': 0.677, 'stories': 0.984} recent choices {'real_questions': 0.32, 'fill_in_the_blank': 0.22, 'stories': 0.2, 'review_mistakes': 0.26}
+{'questions': 688000, 'minutes': 148.8, 'loss': 1.781}
+dopamine {'questions': 688000, 'right': 0.6783, 'predicted': 0.6749, 'critic_brier': 0.1357, 'burst_on_reward': 0.1967, 'pause_mean': -0.3639, 'max_weight': 1.752}
+study 680 decisions; quiz {'real_ques': 0.328, 'fill_in_t': 0.714, 'stories': 0.984} recent choices {'real_questions': 0.34, 'fill_in_the_blank': 0.18, 'stories': 0.26, 'review_mistakes': 0.22}
+{'questions': 704000, 'minutes': 152.3, 'loss': 7.53}
+dopamine {'questions': 704000, 'right': 0.6204, 'predicted': 0.6244, 'critic_brier': 0.1682, 'burst_on_reward': 0.2629, 'pause_mean': -0.3962, 'max_weight': 1.746}
+task weights [0.024, 0.032, 0.032, 0.026, 0.024, 0.024, 0.035, 0.026, 0.024, 0.024, 0.04, 0.024, 0.029, 0.029, 0.024, 0.026, 0.024, 0.037, 0.024, 0.024, 0.024, 0.062, 0.085, 0.121, 0.16] errors [0.02, 0.02, 0.06, 0.0, 0.0, 0.0, 0.05, 0.02, 0.02, 0.02, 0.08, 0.0, 0.0, 0.0, 0.0, 0.03, 0.09, 0.08, 0.0, 0.0, 0.03, 0.22, 0.39, 0.55, 0.78]
+study 690 decisions; quiz {'real_ques': 0.302, 'fill_in_t': 0.688, 'stories': 0.989} recent choices {'real_questions': 0.32, 'fill_in_the_blank': 0.16, 'stories': 0.28, 'review_mistakes': 0.24}
+study 700 decisions; quiz {'real_ques': 0.307, 'fill_in_t': 0.719, 'stories': 0.995} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.16, 'stories': 0.34, 'review_mistakes': 0.26}
+{'questions': 720000, 'minutes': 155.6, 'loss': 3.482}
+dopamine {'questions': 720000, 'right': 0.6804, 'predicted': 0.6773, 'critic_brier': 0.1544, 'burst_on_reward': 0.2243, 'pause_mean': -0.421, 'max_weight': 1.75}
+study 710 decisions; quiz {'real_ques': 0.312, 'fill_in_t': 0.724, 'stories': 0.995} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.18, 'stories': 0.32, 'review_mistakes': 0.28}
+{'questions': 736000, 'minutes': 159.0, 'loss': 4.415}
+dopamine {'questions': 736000, 'right': 0.6273, 'predicted': 0.6272, 'critic_brier': 0.1669, 'burst_on_reward': 0.2598, 'pause_mean': -0.3933, 'max_weight': 1.742}
+study 720 decisions; quiz {'real_ques': 0.292, 'fill_in_t': 0.74, 'stories': 0.995} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.22, 'stories': 0.28, 'review_mistakes': 0.24}
+study 730 decisions; quiz {'real_ques': 0.302, 'fill_in_t': 0.729, 'stories': 0.995} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.2, 'stories': 0.26, 'review_mistakes': 0.28}
+{'questions': 752000, 'minutes': 162.5, 'loss': 4.845}
+dopamine {'questions': 752000, 'right': 0.5883, 'predicted': 0.5892, 'critic_brier': 0.1795, 'burst_on_reward': 0.296, 'pause_mean': -0.3827, 'max_weight': 1.736}
+study 740 decisions; quiz {'real_ques': 0.302, 'fill_in_t': 0.734, 'stories': 0.989} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.24, 'stories': 0.2, 'review_mistakes': 0.3}
+study 750 decisions; quiz {'real_ques': 0.333, 'fill_in_t': 0.724, 'stories': 0.984} recent choices {'real_questions': 0.28, 'fill_in_the_blank': 0.24, 'stories': 0.18, 'review_mistakes': 0.3}
+{'questions': 768000, 'minutes': 166.2, 'loss': 2.538}
+dopamine {'questions': 768000, 'right': 0.6008, 'predicted': 0.6005, 'critic_brier': 0.1713, 'burst_on_reward': 0.2778, 'pause_mean': -0.3756, 'max_weight': 1.734}
+task weights [0.026, 0.026, 0.034, 0.023, 0.023, 0.023, 0.031, 0.026, 0.026, 0.026, 0.037, 0.023, 0.023, 0.023, 0.023, 0.029, 0.039, 0.037, 0.023, 0.023, 0.029, 0.061, 0.09, 0.116, 0.156] errors [0.0, 0.02, 0.05, 0.0, 0.0, 0.0, 0.09, 0.02, 0.02, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.03, 0.05, 0.08, 0.03, 0.0, 0.0, 0.25, 0.33, 0.52, 0.77]
+study 760 decisions; quiz {'real_ques': 0.312, 'fill_in_t': 0.745, 'stories': 0.984} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.24, 'stories': 0.26, 'review_mistakes': 0.26}
+{'questions': 784000, 'minutes': 169.7, 'loss': 1.638}
+dopamine {'questions': 784000, 'right': 0.7416, 'predicted': 0.7442, 'critic_brier': 0.1147, 'burst_on_reward': 0.1499, 'pause_mean': -0.3964, 'max_weight': 1.767}
+study 770 decisions; quiz {'real_ques': 0.297, 'fill_in_t': 0.734, 'stories': 0.989} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.22, 'stories': 0.28, 'review_mistakes': 0.26}
+study 780 decisions; quiz {'real_ques': 0.323, 'fill_in_t': 0.719, 'stories': 0.984} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.24, 'stories': 0.3, 'review_mistakes': 0.24}
+{'questions': 800000, 'minutes': 173.4, 'loss': 2.962}
+dopamine {'questions': 800000, 'right': 0.7087, 'predicted': 0.7038, 'critic_brier': 0.1525, 'burst_on_reward': 0.2127, 'pause_mean': -0.4504, 'max_weight': 1.747}
+study 790 decisions; quiz {'real_ques': 0.307, 'fill_in_t': 0.74, 'stories': 0.984} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.22, 'stories': 0.34, 'review_mistakes': 0.2}
+{'questions': 816000, 'minutes': 177.2, 'loss': 3.461}
+dopamine {'questions': 816000, 'right': 0.6026, 'predicted': 0.6042, 'critic_brier': 0.179, 'burst_on_reward': 0.2819, 'pause_mean': -0.3884, 'max_weight': 1.754}
+study 800 decisions; quiz {'real_ques': 0.307, 'fill_in_t': 0.745, 'stories': 0.984} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.28, 'stories': 0.3, 'review_mistakes': 0.2}
+study 810 decisions; quiz {'real_ques': 0.276, 'fill_in_t': 0.74, 'stories': 0.984} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.32, 'stories': 0.26, 'review_mistakes': 0.2}
+{'questions': 832000, 'minutes': 181.0, 'loss': 4.008}
+dopamine {'questions': 832000, 'right': 0.6694, 'predicted': 0.668, 'critic_brier': 0.1607, 'burst_on_reward': 0.2335, 'pause_mean': -0.4217, 'max_weight': 1.755}
+task weights [0.024, 0.026, 0.032, 0.024, 0.024, 0.024, 0.041, 0.026, 0.026, 0.026, 0.024, 0.024, 0.024, 0.024, 0.024, 0.029, 0.032, 0.038, 0.029, 0.024, 0.024, 0.069, 0.083, 0.117, 0.163] errors [0.0, 0.02, 0.08, 0.0, 0.0, 0.0, 0.06, 0.02, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.03, 0.03, 0.14, 0.08, 0.03, 0.0, 0.0, 0.25, 0.34, 0.55, 0.78]
+study 820 decisions; quiz {'real_ques': 0.307, 'fill_in_t': 0.724, 'stories': 0.984} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.32, 'stories': 0.22, 'review_mistakes': 0.22}
+{'questions': 848000, 'minutes': 184.8, 'loss': 1.621}
+dopamine {'questions': 848000, 'right': 0.4803, 'predicted': 0.4842, 'critic_brier': 0.1734, 'burst_on_reward': 0.3379, 'pause_mean': -0.2877, 'max_weight': 1.741}
+study 830 decisions; quiz {'real_ques': 0.302, 'fill_in_t': 0.708, 'stories': 0.984} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.3, 'stories': 0.18, 'review_mistakes': 0.28}
+study 840 decisions; quiz {'real_ques': 0.302, 'fill_in_t': 0.719, 'stories': 0.989} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.3, 'stories': 0.18, 'review_mistakes': 0.26}
+{'questions': 864000, 'minutes': 188.4, 'loss': 2.091}
+dopamine {'questions': 864000, 'right': 0.6999, 'predicted': 0.6962, 'critic_brier': 0.1604, 'burst_on_reward': 0.2255, 'pause_mean': -0.4622, 'max_weight': 1.75}
+study 850 decisions; quiz {'real_ques': 0.286, 'fill_in_t': 0.724, 'stories': 0.989} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.28, 'stories': 0.24, 'review_mistakes': 0.24}
+study 860 decisions; quiz {'real_ques': 0.276, 'fill_in_t': 0.724, 'stories': 0.989} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.24, 'stories': 0.32, 'review_mistakes': 0.2}
+{'questions': 880000, 'minutes': 191.5, 'loss': 2.265}
+dopamine {'questions': 880000, 'right': 0.8381, 'predicted': 0.8376, 'critic_brier': 0.0933, 'burst_on_reward': 0.1095, 'pause_mean': -0.5071, 'max_weight': 1.771}
+study 870 decisions; quiz {'real_ques': 0.276, 'fill_in_t': 0.74, 'stories': 0.984} recent choices {'real_questions': 0.22, 'fill_in_the_blank': 0.26, 'stories': 0.3, 'review_mistakes': 0.22}
+{'questions': 896000, 'minutes': 194.9, 'loss': 1.517}
+dopamine {'questions': 896000, 'right': 0.6508, 'predicted': 0.6502, 'critic_brier': 0.1619, 'burst_on_reward': 0.2406, 'pause_mean': -0.4021, 'max_weight': 1.745}
+task weights [0.023, 0.026, 0.037, 0.023, 0.023, 0.023, 0.034, 0.026, 0.026, 0.023, 0.023, 0.023, 0.023, 0.023, 0.029, 0.029, 0.047, 0.037, 0.029, 0.023, 0.023, 0.066, 0.082, 0.117, 0.157] errors [0.0, 0.02, 0.05, 0.0, 0.0, 0.0, 0.08, 0.02, 0.02, 0.0, 0.02, 0.0, 0.0, 0.0, 0.0, 0.02, 0.05, 0.08, 0.05, 0.0, 0.0, 0.22, 0.36, 0.56, 0.81]
+study 880 decisions; quiz {'real_ques': 0.281, 'fill_in_t': 0.729, 'stories': 0.984} recent choices {'real_questions': 0.24, 'fill_in_the_blank': 0.26, 'stories': 0.38, 'review_mistakes': 0.12}
+study 890 decisions; quiz {'real_ques': 0.286, 'fill_in_t': 0.74, 'stories': 0.984} recent choices {'real_questions': 0.2, 'fill_in_the_blank': 0.28, 'stories': 0.38, 'review_mistakes': 0.14}
+{'questions': 912000, 'minutes': 198.3, 'loss': 6.8}
+dopamine {'questions': 912000, 'right': 0.6632, 'predicted': 0.6725, 'critic_brier': 0.1401, 'burst_on_reward': 0.1986, 'pause_mean': -0.3767, 'max_weight': 1.753}
+study 900 decisions; quiz {'real_ques': 0.286, 'fill_in_t': 0.724, 'stories': 0.984} recent choices {'real_questions': 0.26, 'fill_in_the_blank': 0.22, 'stories': 0.34, 'review_mistakes': 0.18}
+{'questions': 928000, 'minutes': 201.9, 'loss': 0.105}
+dopamine {'questions': 928000, 'right': 0.5801, 'predicted': 0.579, 'critic_brier': 0.1733, 'burst_on_reward': 0.2842, 'pause_mean': -0.351, 'max_weight': 1.765}
+study 910 decisions; quiz {'real_ques': 0.271, 'fill_in_t': 0.729, 'stories': 0.984} recent choices {'real_questions': 0.3, 'fill_in_the_blank': 0.24, 'stories': 0.22, 'review_mistakes': 0.24}
+study 920 decisions; quiz {'real_ques': 0.292, 'fill_in_t': 0.719, 'stories': 0.984} recent choices {'real_questions': 0.36, 'fill_in_the_blank': 0.22, 'stories': 0.24, 'review_mistakes': 0.18}
+{'questions': 944000, 'minutes': 205.1, 'loss': 4.058}
+dopamine {'questions': 944000, 'right': 0.6845, 'predicted': 0.6821, 'critic_brier': 0.1619, 'burst_on_reward': 0.2343, 'pause_mean': -0.4507, 'max_weight': 1.765}
+study 930 decisions; quiz {'real_ques': 0.292, 'fill_in_t': 0.724, 'stories': 0.984} recent choices {'real_questions': 0.3, 'fill_in_the_blank': 0.24, 'stories': 0.16, 'review_mistakes': 0.3}
+{'questions': 960000, 'minutes': 208.5, 'loss': 4.206}
+dopamine {'questions': 960000, 'right': 0.5056, 'predicted': 0.5098, 'critic_brier': 0.1459, 'burst_on_reward': 0.2699, 'pause_mean': -0.256, 'max_weight': 1.732}
+qa1_single-supporting-fact 1.0 [0.999]
+qa2_two-supporting-facts 0.985 [0.998, 0.971]
+qa3_three-supporting-facts 0.948 [0.999, 0.979, 0.921]
+qa4_two-arg-relations 0.997 [0.989]
+qa5_three-arg-relations 0.993 [0.986]
+qa6_yes-no-questions 0.985 [0.986]
+qa7_counting 0.947 [0.994, 0.937, 0.846, 0.867, 0.968]
+qa8_lists-sets 0.964 [1.0, 0.96, 0.79, 0.87, 0.684]
+qa9_simple-negation 0.991 [0.991]
+qa10_indefinite-knowledge 0.964 [0.97]
+qa11_basic-coreference 1.0 [1.0, 0.997]
+qa12_conjunction 1.0 [1.0]
+qa13_compound-coreference 1.0 [1.0, 1.0]
+qa14_time-reasoning 0.986 [0.995, 0.983]
+qa15_basic-deduction 1.0 [1.0, 1.0]
+qa16_basic-induction 0.997 [1.0, 0.992, 0.994]
+qa17_positional-reasoning 0.919 [0.996, 0.995]
+qa18_size-reasoning 0.975 [0.639, 0.871]
+qa19_path-finding 0.987 [0.746, 0.992]
+qa20_agents-motivations 0.999 [1.0]
+qa21_nested-containers 0.9083 [1.0, 0.999, 0.987, 0.964, 0.924]
+wq61_wiki_cloze 0.695 [0.975]
+wq62_wiki_two_pages 0.68 [0.976]
+wq63_squad_one 0.295 [0.591]
+wq64_squad_two 0.2881 [0.534]
+wiki reading: wq61_wiki_cloze {'n': 1000, 'acc': 0.695, 'source_right': 0.975, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.695, 'acc_answer_recurs': 0.6982, 'acc_answer_once': 0.6774, 'acc_capital': 0.7033, 'acc_reader_unknown': 0.7538, 'acc_when_source_right': 0.7036}
+wiki reading: wq62_wiki_two_pages {'n': 1000, 'acc': 0.68, 'source_right': 0.976, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.68, 'acc_answer_recurs': 0.6946, 'acc_answer_once': 0.6061, 'acc_capital': 0.7028, 'acc_reader_unknown': 0.7517, 'acc_when_source_right': 0.6885, 'page_right': 0.998}
+wiki reading: wq63_squad_one {'n': 2000, 'acc': 0.295, 'source_right': 0.591, 'copied': 1.0, 'gate': 0.9998, 'pointer_right': 0.295, 'acc_answer_recurs': 0.307, 'acc_answer_once': 0.2919, 'acc_capital': 0.2344, 'acc_reader_unknown': 0.3439, 'acc_when_source_right': 0.39}
+wiki reading: wq64_squad_two {'n': 1326, 'acc': 0.2881, 'source_right': 0.5339, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.2881, 'acc_answer_recurs': 0.2577, 'acc_answer_once': 0.2966, 'acc_capital': 0.1971, 'acc_reader_unknown': 0.3314, 'acc_when_source_right': 0.4054, 'page_right': 0.8567}
+speech: {}
+examples: {}
+{'passages': {'1': 0.3295, '2': 0.4057, '3': 0.2933, '4': 0.2433, '5': 0.2333, '6': 0.2167, '7+': 0.2533}, 'passages_reader': {'1': 0.4215, '2': 0.4139, '3': 0.36, '4': 0.39, '5': 0.27, '6': 0.3233, '7+': 0.3033}, 'passages_both': {'1': 0.4636, '2': 0.5246, '3': 0.4033, '4': 0.37, '5': 0.36, '6': 0.3633, '7+': 0.3767}, 'passages_most_frequent': {'1': 0.1762, '2': 0.2869, '3': 0.2967, '4': 0.2833, '5': 0.2367, '6': 0.3233, '7+': 0.2733}}
+novel names: qa1_single-supporting-fact {'n': 1000, 'acc': 0.937, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.937}
+novel names: qa2_two-supporting-facts {'n': 1000, 'acc': 0.896, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.896}
+novel names: qa3_three-supporting-facts {'n': 1000, 'acc': 0.849, 'copied': 1.0, 'gate': 0.9999, 'pointer_right': 0.849}
+novel names: qa5_three-arg-relations {'n': 1000, 'acc': 0.969, 'copied': 0.999, 'gate': 0.998, 'pointer_right': 0.969, 'n_off_list': 670, 'acc_off_list': 0.9597}
+novel names: qa6_yes-no-questions {'n': 1000, 'acc': 0.944, 'copied': 0.0, 'gate': 0.0, 'pointer_right': 0.0}
+novel names: qa7_counting {'n': 1000, 'acc': 0.834, 'copied': 0.0, 'gate': 0.0, 'pointer_right': 0.0}
+novel names: qa8_lists-sets {'n': 1000, 'acc': 0.909, 'copied': 0.0, 'gate': 0.0, 'pointer_right': 0.577}
+novel names: qa9_simple-negation {'n': 1000, 'acc': 0.949, 'copied': 0.0, 'gate': 0.0, 'pointer_right': 0.353}
+novel names: qa10_indefinite-knowledge {'n': 1000, 'acc': 0.921, 'copied': 0.0, 'gate': 0.0, 'pointer_right': 0.0}
+novel names: qa11_basic-coreference {'n': 1000, 'acc': 0.965, 'copied': 1.0, 'gate': 0.9992, 'pointer_right': 0.965}
+novel names: qa12_conjunction {'n': 1000, 'acc': 0.92, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.92}
+novel names: qa13_compound-coreference {'n': 1000, 'acc': 0.962, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.962}
+novel names: qa14_time-reasoning {'n': 1000, 'acc': 0.917, 'copied': 0.996, 'gate': 0.994, 'pointer_right': 0.917}
+novel names: qa15_basic-deduction {'n': 1000, 'acc': 0.956, 'copied': 0.0, 'gate': 0.0, 'pointer_right': 0.607}
+novel names: qa16_basic-induction {'n': 1000, 'acc': 0.908, 'copied': 0.999, 'gate': 0.9976, 'pointer_right': 0.908}
+novel names: qa20_agents-motivations {'n': 1000, 'acc': 0.993, 'copied': 0.151, 'gate': 0.1446, 'pointer_right': 0.696}
+novel names: wq61_wiki_cloze {'n': 116, 'acc': 0.681, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.681, 'n_off_list': 114, 'acc_off_list': 0.6754}
+novel names: wq62_wiki_two_pages {'n': 213, 'acc': 0.6761, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.6761, 'n_off_list': 211, 'acc_off_list': 0.6825}
+novel names: wq63_squad_one {'n': 214, 'acc': 0.3645, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.3645, 'n_off_list': 206, 'acc_off_list': 0.3689}
+novel names: wq64_squad_two {'n': 273, 'acc': 0.2821, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.2821, 'n_off_list': 268, 'acc_off_list': 0.2836}
+novel names, world: {'world_carried': {'n': 500, 'acc': 0.912, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.912}, 'world_who_has': {'n': 250, 'acc': 0.928, 'copied': 1.0, 'gate': 0.9971, 'pointer_right': 0.928}, 'world_where_person': {'n': 250, 'acc': 0.908, 'copied': 1.0, 'gate': 1.0, 'pointer_right': 0.908}}
+{"seed": 0, "questions": 960000, "tasks": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 0.985, "qa3_three-supporting-facts": 0.948, "qa4_two-arg-relations": 0.997, "qa5_three-arg-relations": 0.993, "qa6_yes-no-questions": 0.985, "qa7_counting": 0.947, "qa8_lists-sets": 0.964, "qa9_simple-negation": 0.991, "qa10_indefinite-knowledge": 0.964, "qa11_basic-coreference": 1.0, "qa12_conjunction": 1.0, "qa13_compound-coreference": 1.0, "qa14_time-reasoning": 0.986, "qa15_basic-deduction": 1.0, "qa16_basic-induction": 0.997, "qa17_positional-reasoning": 0.919, "qa18_size-reasoning": 0.975, "qa19_path-finding": 0.987, "qa20_agents-motivations": 0.999, "qa21_nested-containers": 0.9083, "wq61_wiki_cloze": 0.695, "wq62_wiki_two_pages": 0.68, "wq63_squad_one": 0.295, "wq64_squad_two": 0.2881}, "step_hits": {"qa1_single-supporting-fact": [0.999], "qa2_two-supporting-facts": [0.998, 0.971], "qa3_three-supporting-facts": [0.999, 0.979, 0.921], "qa4_two-arg-relations": [0.989], "qa5_three-arg-relations": [0.986], "qa6_yes-no-questions": [0.986], "qa7_counting": [0.994, 0.937, 0.846, 0.867, 0.968], "qa8_lists-sets": [1.0, 0.96, 0.79, 0.87, 0.684], "qa9_simple-negation": [0.991], "qa10_indefinite-knowledge": [0.97], "qa11_basic-coreference": [1.0, 0.997], "qa12_conjunction": [1.0], "qa13_compound-coreference": [1.0, 1.0], "qa14_time-reasoning": [0.995, 0.983], "qa15_basic-deduction": [1.0, 1.0], "qa16_basic-induction": [1.0, 0.992, 0.994], "qa17_positional-reasoning": [0.996, 0.995], "qa18_size-reasoning": [0.639, 0.871], "qa19_path-finding": [0.746, 0.992], "qa20_agents-motivations": [1.0], "qa21_nested-containers": [1.0, 0.999, 0.987, 0.964, 0.924], "wq61_wiki_cloze": [0.975], "wq62_wiki_two_pages": [0.976], "wq63_squad_one": [0.591], "wq64_squad_two": [0.534]}, "dopamine": {"blocks": [{"questions": 16000, "right": 0.6368, "predicted": 0.6327, "critic_brier": 0.1787, "burst_on_reward": 0.2811, "pause_mean": -0.4333, "max_weight": 1.718}, {"questions": 32000, "right": 0.5562, "predicted": 0.5559, "critic_brier": 0.197, "burst_on_reward": 0.3541, "pause_mean": -0.3987, "max_weight": 1.701}, {"questions": 48000, "right": 0.5883, "predicted": 0.5884, "critic_brier": 0.1952, "burst_on_reward": 0.3293, "pause_mean": -0.4236, "max_weight": 1.703}, {"questions": 64000, "right": 0.581, "predicted": 0.5825, "critic_brier": 0.1572, "burst_on_reward": 0.268, "pause_mean": -0.3377, "max_weight": 1.706}, {"questions": 80000, "right": 0.5777, "predicted": 0.5768, "critic_brier": 0.1683, "burst_on_reward": 0.2893, "pause_mean": -0.3543, "max_weight": 1.698}, {"questions": 96000, "right": 0.5176, "predicted": 0.516, "critic_brier": 0.1814, "burst_on_reward": 0.349, "pause_mean": -0.334, "max_weight": 1.72}, {"questions": 112000, "right": 0.5898, "predicted": 0.591, "critic_brier": 0.1937, "burst_on_reward": 0.3248, "pause_mean": -0.423, "max_weight": 1.706}, {"questions": 128000, "right": 0.5861, "predicted": 0.5856, "critic_brier": 0.1825, "burst_on_reward": 0.
