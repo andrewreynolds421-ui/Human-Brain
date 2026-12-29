@@ -999,7 +999,7 @@ def main():
             import stage100 as S100
             tasks, allc = S100.load(LIFE)
         else: tasks, allc = load_all()
-        T = sorted(tasks); rng = np.random.default_rng(890 + a.seed)
+        T = sorted(tasks); TRAIN_SEED = int(os.environ.get("TRAIN_SEED", a.seed)); rng = np.random.default_rng(890 + TRAIN_SEED)   # TRAIN_SEED (29 Dec): a child run's own question order, data split kept at --seed
         if os.environ.get("ONLY_TASKS"): T = [int(x) for x in os.environ["ONLY_TASKS"].split(",")]   # Stage 110: train / test these tasks only (quick checks)
         def noise_pool(part):                                                                   # Stage 112/113: unrelated children's-book sentences, split in two by a hash
             import zlib                                                                         # (part 0 for training with clutter, part 1 for the haystack test)
@@ -1139,7 +1139,7 @@ def main():
         if start == 0 and os.environ.get("INIT_PT") and not os.path.exists(path):
             sd0 = fix_keys(torch.load(os.environ["INIT_PT"])); own = net.state_dict(); bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape] + [k for k in sd0 if k.startswith("pfc.") and (PFC_FRESH or PFC_CELL != "gru")]
             if SMALL and bad: sd0, bad = narrow_init(sd0, own, bad)                       # Stage 127: the small brain starts from the full one's leading units
-            print("not carried over (size changed):", bad); print(net.load_state_dict({k: v for k, v in sd0.items() if k not in bad}, strict=False)); print("warm start from", os.environ["INIT_PT"], flush=True)
+            print("not carried over (size changed):", bad); print(net.load_state_dict({k: v for k, v in sd0.items() if k not in bad}, strict=False)); print("warm start from", os.environ["INIT_PT"], flush=True); torch.manual_seed(7700 + int(os.environ.get("TRAIN_SEED", a.seed)))   # a child run's own dropout / sampling noise
             rd_ = os.environ["INIT_PT"][:-3] + "_reader.pt"                                        # a network trained with nights carries the reader they made
             if os.path.exists(rd_) and getattr(M, "grown", None) is not None:
                 import night as NG_; NG_.load_reader(M, rd_); cache.clear(); life_read.clear()

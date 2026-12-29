@@ -1,32 +1,12 @@
 [
  {
-  "name": "ei_gru480_s0",
+  "name": "ei_gru480_parent_s0",
   "script": "hippo_events.py",
   "flags": "--sup 1",
   "seed": 0,
   "questions": 480000,
   "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
-  "batch": "s1-step4-2026-12-27",
-  "round": 3
- },
- {
-  "name": "ei_gru480_s1",
-  "script": "hippo_events.py",
-  "flags": "--sup 1",
-  "seed": 1,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
-  "batch": "s1-step4-2026-12-27",
-  "round": 3
- },
- {
-  "name": "ei_gru480_s2",
-  "script": "hippo_events.py",
-  "flags": "--sup 1",
-  "seed": 2,
-  "questions": 480000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru",
-  "batch": "s1-step4-2026-12-27",
-  "round": 3
+  "batch": "s1-lineage-2026-12-29",
+  "round": 1
  }
 ]

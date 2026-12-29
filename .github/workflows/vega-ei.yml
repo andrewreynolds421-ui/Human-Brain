@@ -85,7 +85,7 @@ jobs:
             O="/tmp/out/$n"; D="runs/$n"; mkdir -p "$D"
             cp "$O"/*.json "$O"/*.pt "$D"/ 2>/dev/null || true
             rm -f "$D"/*.ckpt; cp "$O"/*.ckpt "$D"/ 2>/dev/null || true          # a run stopped at the time limit continues when relaunched
-            rm -f "$D"/*.pt                                                       # test branch: no release upload, trained nets not kept (only JSON + logs; .ckpt kept to resume)
+            git add -f "$D"/*.pt 2>/dev/null || true                            # test branch: trained nets (~5 MB) kept in git so children can start from them
             tail -c 200000 /tmp/out/setup.txt > "$D/setup.txt" 2>/dev/null || echo "none" > "$D/setup.txt"
             tail -c 200000 "$O/train.txt" > "$D/train.txt" 2>/dev/null || echo "none" > "$D/train.txt"
             cp "$O/exit.txt" "$D/exit.txt" 2>/dev/null || true
