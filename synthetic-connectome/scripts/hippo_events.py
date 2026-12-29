@@ -163,6 +163,8 @@ DEEP_TIME = int(os.environ.get("DEEP_TIME", 0))   # k hidden layers under the ti
 # Stage 120: answers copied from memory (both off by default: earlier stages reproduce exactly)
 COPY = bool(int(os.environ.get("COPY", 0)))           # the answer may be any stored word: a pointer over the memory's word positions, mixed with the answer
 COPY_QIN = bool(int(os.environ.get("COPY_QIN", 0)))   # Stage 143 (Andrew, 27 Dec 2026): the pointer also learns how much to trust a stored word the question already says
+TRAIN_SEED = int(os.environ.get("TRAIN_SEED", 0))   # Stage 145 (Andrew, 29 Dec 2026: seeds of one VEGA): > 0 changes only the lesson order and training draws;
+                                                       # --seed also picks the reader and the stories, so a warm start would meet a different VEGA
                                                       # list by a learned gate (shut at the start: a warm start answers as before); speech gets a copy switch
 NOVEL = bool(int(os.environ.get("NOVEL", 0)))         # people and pets get made-up names the reader never read: in training (NOVEL_SHARE of lives / stories) and a test
 NOVEL_SHARE = float(os.environ.get("NOVEL_SHARE", 0.5))
@@ -1054,7 +1056,8 @@ def main():
             import stage100 as S100
             tasks, allc = S100.load(LIFE)
         else: tasks, allc = load_all()
-        T = sorted(tasks); rng = np.random.default_rng(890 + a.seed)
+        T = sorted(tasks); rng = np.random.default_rng(890 + a.seed + 1000 * TRAIN_SEED)
+        if TRAIN_SEED: torch.manual_seed(8900 + a.seed + 1000 * TRAIN_SEED)                      # Stage 145: another training draw of the same VEGA
         if os.environ.get("ONLY_TASKS"): T = [int(x) for x in os.environ["ONLY_TASKS"].split(",")]   # Stage 110: train / test these tasks only (quick checks)
         def noise_pool(part):                                                                   # Stage 112/113: unrelated children's-book sentences, split in two by a hash
             import zlib                                                                         # (part 0 for training with clutter, part 1 for the haystack test)
