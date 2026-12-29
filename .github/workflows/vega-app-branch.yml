@@ -70,6 +70,7 @@ jobs:
       matrix:
         include:
           # macOS (macos-14) is left out: on 16 Dec its jobs were cancelled without ever getting a machine
+          - {os: windows-latest, pkg: VEGA-windows, torch: "--index-url https://download.pytorch.org/whl/cpu"}
           - {os: ubuntu-22.04, pkg: VEGA-linux, torch: "--index-url https://download.pytorch.org/whl/cpu"}
     runs-on: ${{ matrix.os }}
     defaults: {run: {shell: bash}}
@@ -86,7 +87,8 @@ jobs:
       - name: libraries
         run: |
           pip install -q torch ${{ matrix.torch }}
-          pip install -q numpy pyinstaller scipy soundfile rapidfuzz pillow
+          pip install -q numpy pyinstaller scipy soundfile rapidfuzz pillow sounddevice
+          if [ "${{ runner.os }}" = Linux ]; then sudo apt-get install -y -q libportaudio2 > /dev/null || true; fi
       - name: build
         run: python app/build.py --data vega
       - name: check the package (each network answers one question)
@@ -104,7 +106,7 @@ jobs:
         if: always()
         run: |
           cd /tmp && git clone -q --depth 1 -b claude/project-thread-39nmw0 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r && cd r
-          mkdir -p runs/app_test; cp "$GITHUB_WORKSPACE"/check.json "$GITHUB_WORKSPACE"/heard_check.json "$GITHUB_WORKSPACE"/seen_check.json ~/.vega/hear.log ~/.vega/see.log runs/app_test/ 2>/dev/null || true; git add runs/app_test
+          D=runs/app_test/${{ matrix.pkg }}; mkdir -p $D; cp "$GITHUB_WORKSPACE"/check.json "$GITHUB_WORKSPACE"/heard_check.json "$GITHUB_WORKSPACE"/seen_check.json ~/.vega/hear.log ~/.vega/see.log $D/ 2>/dev/null || true; git add runs/app_test
           git -c user.name=vega-runs -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "VEGA app test build: hear.log"
           for i in 1 2 3 4 5; do git pull -q --rebase origin claude/project-thread-39nmw0 && git push -q origin HEAD:claude/project-thread-39nmw0 && break; sleep 10; done
       - name: worker logs (if the check failed)
@@ -120,7 +122,7 @@ jobs:
           esac
           ls -la out; cp check.json "out/${{ matrix.pkg }}-check.json"
       - uses: actions/upload-artifact@v4
-        with: {name: "${{ matrix.pkg }}", path: out, retention-days: 7}
+        with: {name: "${{ matrix.pkg }}", path: out, retention-days: 30}
 
   screenshots:
     needs: gather

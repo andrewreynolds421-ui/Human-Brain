@@ -225,6 +225,8 @@ class App:
         ttk.Button(row, text="Send", command=self.send).pack(side="left", padx=(6, 0))
         self.b_hear = ttk.Button(row, text="Hear a sound file", command=self.hear_file)
         if os.path.exists(os.path.join(data, "ears_vega_s0.pt")): self.b_hear.pack(side="left", padx=(6, 0))
+        self.b_mic = ttk.Button(row, text="Listen (microphone)", command=self.mic); self.rec = None
+        if os.path.exists(os.path.join(data, "ears_vega_s0.pt")): self.b_mic.pack(side="left", padx=(6, 0))
         self.b_see = ttk.Button(row, text="Look at a picture", command=self.see_file)
         if os.path.exists(os.path.join(data, "eyes_vega_s0.pt")): self.b_see.pack(side="left", padx=(6, 0))
 
@@ -273,6 +275,7 @@ class App:
         self.help.configure(text=HELP[mode])
         self.b_day.configure(state="normal" if mode == "conversation" else "disabled")
         self.b_hear.configure(state="disabled" if mode == "conversation" else "normal")
+        self.b_mic.configure(state="disabled" if mode == "conversation" else "normal")
         self.b_see.configure(state="disabled" if mode == "conversation" else "normal")
         self.b_clear.configure(text={"conversation": "Forget all", "stories": "New story", "reading": "Clear page"}[mode])
         self.redraw(); self.show_side()
@@ -359,6 +362,27 @@ class App:
         if self.mode == "reading": self.show_side()
 
     # -- hearing (Stage 143) -----------------------------------------------------------------------------------------
+    def mic(self):
+        """press to start listening through the microphone, press again to stop: the ears then hear the recording"""
+        if self.rec is None:
+            if self.mode == "conversation" or self.busy: return
+            try:
+                import sounddevice as sd
+                chunks = []
+                st = sd.InputStream(samplerate=16000, channels=1, dtype="float32", callback=lambda d, n, t, f: chunks.append(d.copy()))
+                st.start(); self.rec = (st, chunks)
+            except Exception as e:
+                self.write(f"No microphone could be opened ({type(e).__name__}: {e}).", "err"); return
+            self.b_mic.configure(text="Stop listening"); self.write("(listening through the microphone ... press Stop listening when done)", "note")
+        else:
+            st, chunks = self.rec; self.rec = None; st.stop(); st.close(); self.b_mic.configure(text="Listen (microphone)")
+            if not chunks: self.write("(nothing was recorded)", "note"); return
+            import numpy as np, wave
+            x = np.concatenate(chunks)[:, 0]; os.makedirs(HOME, exist_ok=True); path = os.path.join(HOME, "microphone.wav")
+            with wave.open(path, "wb") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
+            self.hear_file(path)
+
     def hear_file(self, path=None):
         if self.mode == "conversation" or self.busy: return
         if path is None:
@@ -562,6 +586,11 @@ def check(data, out):
         res["hearing"] = dict(ok=len(hw) >= 10, rc=rc, seconds=round(time.time() - t1, 1), words=len(hw), said=len(said),
                               said_words_heard=round(sum(w in set(hw) for w in said) / max(1, len(said)), 3), heard=" / ".join(" ".join(u["words"]) for u in heard))
         ok = ok and res["hearing"]["ok"]
+    if os.path.exists(os.path.join(data, "ears_vega_s0.pt")):                              # the microphone library loads (no microphone on a build machine)
+        try:
+            import sounddevice as sd; res["microphone"] = dict(library="ok", devices=len(sd.query_devices()))
+        except Exception as e:
+            res["microphone"] = dict(library=f"{type(e).__name__}: {e}")
     pic = os.environ.get("VEGA_SEE_CHECK")
     if os.path.exists(os.path.join(data, "eyes_vega_s0.pt")) and pic and os.path.exists(pic):   # Stage 144: the eyes look at one photo
         t1 = time.time(); so = os.path.join(os.path.dirname(os.path.abspath(out)), "seen_check.json")
