@@ -1093,6 +1093,9 @@ def main():
             return new
 
         tw = np.ones(len(T)) / len(T)                                                         # how often each task is practised (--prio changes this)
+        BOOST = {k: float(v) for k, v in (x.split(":") for x in os.environ.get("TASK_BOOST", "").split(",") if x)}   # (29 Dec) e.g. "qa3:4": extra practice on named bAbI tasks
+        boost = np.array([BOOST.get(tasks[t]["name"].split("_")[0], 1.0) for t in T])
+        if BOOST: tw = tw * boost / (tw * boost).sum()
 
         def task_items(n):
             if STUDY is not None:                                                             # Stage 130: VEGA chose this block's lessons (scripts/study.py)
@@ -1116,7 +1119,7 @@ def main():
                     tr = tasks[T[k]]["train"]; out.append(clutter(augment(tr[int(rng.integers(len(tr)))], T[k])))
                     if NOVEL: out[-1] = nov_train(out[-1])
                 return out
-            k = int(rng.choice(len(T), p=tw)) if a.prio else int(rng.integers(len(T))); tr = tasks[T[k]]["train"]   # uniform draw kept bit-identical to earlier stages
+            k = int(rng.choice(len(T), p=tw)) if (a.prio or BOOST) else int(rng.integers(len(T))); tr = tasks[T[k]]["train"]   # uniform draw kept bit-identical to earlier stages
             return [clutter(augment(tr[i], T[k])) if not NOVEL else nov_train(clutter(augment(tr[i], T[k]))) for i in rng.choice(len(tr), n, replace=False)]
 
         def clutter(it):                                                                      # Stage 113: 3 in 4 stories hidden among filler, up to the current length
@@ -1128,6 +1131,7 @@ def main():
             src = "val" if a.val else "train"
             err = np.array([1 - accuracy(tasks[t][src][:64]) for t in T])
             tw = 0.5 / len(T) + 0.5 * (err + 0.02) / (err + 0.02).sum()
+            if BOOST: tw = tw * boost / (tw * boost).sum()
             return err
         PASS = None; STUDY = None
         if os.environ.get("PASSAGES"):
