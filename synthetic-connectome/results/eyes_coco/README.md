@@ -43,3 +43,16 @@ by "what"; VEGA's reading network (the app's) fills it in from
 - Examples: "a man running towards a ball with a tennis what" - seen "tennis racket man serve court ..." -> racket;
   "a what tower behind a building" - seen "clock tower ..." -> clock.
 - Next: say what is seen as sentences VEGA's reader knows, or train the reading network on seen words.
+
+# Seed batches (Andrew, 29 Dec: "take the best seed from this batch, run another batch with that version as the baseline")
+
+Each batch: 4 machines continue the same eyes for 280 min, each with its own seed (order and crops of the photos).
+The best is picked on val photos 1-2,000 (mean top 5, both directions) and reported on photos 2,001-5,000.
+
+| batch | started from | picked | picked on 2,000 | reported on 3,000 | full test top 1 / top 5 / naming |
+|---|---|---|---|---|---|
+| b1 | e4 | seed 2 (others .263-.273) | .284 | .277 | 8.5 % / 28.3 % / .276 |
+| b2 | b1 seed 2 | seed 1 (others .274-.281) | .286 | .287 | 9.5 % / 28.9 % / .285 |
+| b3 | b2 seed 1 | running | | | |
+
+Seeds differ by 1-2 points; the gain per batch is now about 1 point.
