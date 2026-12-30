@@ -60,3 +60,6 @@ Seeds differ by 1-2 points. Batches 2 and 3 each gained about a point; batch 4 g
 (.295 vs .301; the full test is level, 30.1 vs 30.0 % top 5), so the batches stopped there.
 Batch 4's seed 1 (picked by the rule, on photos 1-2,000) became the eyes in the app (run see2).
 From e4 to the end of the batches, 4 more blocks of 280 min: top 1 8.0 -> 10.2 %, top 5 26.0 -> 30.1 %, naming .27 -> .29.
+
+Picture questions with the batch-4 eyes (run see2, 1,000 questions; seed 1 draws a different question set than see1, so compare loosely):
+seen words 5.6 % right (see1: 4.4 %), the text 30.1 % (27.9 %), another photo 0.5 % (0.2 %); answer among the 8 seen words 33.7 % (28.4 %).
