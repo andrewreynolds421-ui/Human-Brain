@@ -30,7 +30,7 @@ jobs:
           python models/release.py upload-run senses_ears && python models/release.py upload-run senses_eyes
       - name: check samples -> app/check/
         run: |
-          pip install -q numpy pillow
+          pip install -q numpy pillow; mkdir -p app/check
           gh run download 50734731463 -n ears-data -D /tmp/ed -R ${{ github.repository }} && mkdir -p /tmp/ed/x && tar xf /tmp/ed/ears.tar -C /tmp/ed/x tg/wheretheressmoke.TextGrid
           EARS_DATA=/tmp/ed/x python - <<'PY'
           import sys; sys.path.insert(0, "synthetic-connectome/scripts"); import ears as E
