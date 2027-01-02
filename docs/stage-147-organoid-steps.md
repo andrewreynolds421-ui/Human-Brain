@@ -62,5 +62,4 @@ training only. 4. Learned or hand-written: skill learned, reward a scaffold. 5. 
 
 ## Next
 
-Let the culture grow new links while it learns. The growth rule exists from Stage 145 but is switched off after the culture matures.
-That targets the crossed cultures directly.
+Let the culture grow new links while it learns. Done in [Stage 148](stage-148-organoid-growth.md); it did not help.
