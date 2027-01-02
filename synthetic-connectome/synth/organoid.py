@@ -30,7 +30,7 @@ def _seed(s):
 
 @njit(cache=True, fastmath=True)
 def _run(T, t0, V, ge, gn, gi, ahp, ref, xr, tr_pre, tr_post, buf_e, buf_i, is_e, drive, e_gaba,
-         out_ptr, out_post, out_delay, w, in_ptr, in_syn, in_pre, plastic, a_plus, a_minus, w_max, w_ref,
+         out_ptr, out_post, out_delay, w, in_ptr, in_syn, in_pre, plastic, a_plus, a_minus, w_max, w_ref, elig,
          block_glu, block_gaba, noise, U, tau_rec, b_ahp, tau_ahp,
          st_t, st_e, el_ptr, el_cell, el_p, sp_t, sp_i):
     """Advance T ms. Pulses (st_t, st_e) are sorted times within the chunk. Returns the number of spikes."""
@@ -88,7 +88,10 @@ def _run(T, t0, V, ge, gn, gi, ahp, ref, xr, tr_pre, tr_post, buf_e, buf_i, is_e
             elif not block_gaba:
                 for k in range(out_ptr[i], out_ptr[i + 1]):
                     buf_i[(slot + out_delay[k]) % MAX_DELAY, out_post[k]] += w[k] * gain
-            if plastic and not block_glu and is_e[i]:
+            if plastic == 2 and not block_glu and is_e[i]:           # dopamine-gated: only tag the synapse
+                for q in range(in_ptr[i], in_ptr[i + 1]):
+                    elig[in_syn[q]] += tr_pre[in_pre[q]]
+            if plastic == 1 and not block_glu and is_e[i]:
                 for k in range(out_ptr[i], out_ptr[i + 1]):          # post fired before this pre: weaken
                     j = out_post[k]
                     if is_e[j]:
@@ -179,7 +182,18 @@ class Culture:
 
     # --------------------------------------------------------- activity
     def run(self, ms, pulses=(), plastic=True):
-        """Run `ms` milliseconds with pulses [(time in this chunk, electrode), ...]. Returns spikes (times, cells)."""
+        """Run `ms` milliseconds with pulses [(time in this chunk, electrode), ...]. Returns spikes (times, cells).
+
+        plastic: False = fixed synapses, True = every spike pairing counts (STDP), "dopamine" = pairings only leave a
+        fading tag on the synapse, which `dopamine()` turns into a lasting change.
+        """
+        mode = 2 if plastic == "dopamine" else int(plastic)
+        if mode == 2:
+            if getattr(self, "elig", None) is None or len(self.elig) != len(self.w):
+                self.elig = np.zeros(len(self.w))
+                self.in_total = np.bincount(self.post[self.ee], self.w[self.ee], self.n)
+            self.elig *= np.exp(-ms / self.tau_elig)
+        elig = self.elig if mode == 2 else np.zeros(0)
         ms = int(ms)
         if len(pulses):
             p = np.asarray(sorted(pulses), np.int64)
@@ -190,11 +204,23 @@ class Culture:
         sp_t, sp_i = np.empty(cap, np.int64), np.empty(cap, np.int64)
         m = _run(ms, self.t, self.V, self.ge, self.gn, self.gi, self.ahp, self.ref, self.xr, self.tr_pre, self.tr_post,
                  self.buf_e, self.buf_i, self.is_e, self.drive, self.e_gaba, self.out_ptr, self.post, self.delay, self.w,
-                 self.in_ptr, self.in_syn, self.in_pre, plastic, self.a_plus, self.a_minus, self.w_max, self.w_e,
+                 self.in_ptr, self.in_syn, self.in_pre, mode, self.a_plus, self.a_minus, self.w_max, self.w_e, elig,
                  self.block_glu, self.block_gaba, self.noise, self.U, self.tau_rec, self.b_ahp, self.tau_ahp,
                  st_t, st_e, self.el_ptr, self.el_cell, self.el_p, sp_t, sp_i)
         t0, self.t = self.t, self.t + ms
         return sp_t[:m] - t0, sp_i[:m]
+
+    tau_elig = 1000.0                                   # ms a tag lasts
+
+    def dopamine(self, da, eta):
+        """Dopamine above (+) or below (-) its usual level: tagged synapses change, in proportion to tag and dopamine.
+
+        The rule of learning/rstdp.py (Izhikevich 2007): strengthen-only tags, and each cell's total input held fixed.
+        """
+        ee = self.ee
+        w = np.clip(self.w[ee] + eta * self.w_e * da * self.elig[ee], 0, self.w_max)
+        total = np.bincount(self.post[ee], w, self.n)
+        self.w[ee] = np.minimum(w * (self.in_total / np.maximum(total, 1e-9))[self.post[ee]], self.w_max)
 
     def scale(self, rates, eta=0.05):
         """Synaptic scaling: cells that fire too little strengthen all their excitatory inputs, and the reverse."""

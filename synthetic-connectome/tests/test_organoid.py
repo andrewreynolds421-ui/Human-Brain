@@ -33,3 +33,19 @@ def test_pre_before_post_strengthens_and_reverse_weakens():
         first, second = (0, 1) if order == 1 else (1, 0)
         c.run(40, [(5, first), (15, second)])
         assert np.sign(c.w[k] - c.w_e / 10) == sign
+
+
+def test_dopamine_gates_learning():
+    for da, sign in ((1, 1), (-1, -1), (0, 0)):
+        c = Culture(0, n=200, diameter=600, noise=0.0, drive_mu=0.0, drive_sd=0.0)
+        j = np.bincount(c.post[c.ee], minlength=c.n).argmax()
+        k, other = np.flatnonzero(c.ee & (c.post == j))[:2]
+        c.w[:] = 0.0
+        c.w[[k, other]] = c.w_e / 10
+        c.el_ptr, c.el_cell, c.el_p = np.array([0, 1, 2]), np.array([c.pre[k], c.post[k]]), np.ones(2)
+        before = c.w.copy()
+        c.run(40, [(5, 0), (15, 1)], "dopamine")
+        assert np.array_equal(c.w, before)              # a pairing alone changes nothing
+        c.dopamine(da, 0.1)
+        assert np.sign(round(c.w[k] - before[k], 9)) == sign
+        assert np.isclose(c.w.sum(), before.sum())      # the cell's total input is held
