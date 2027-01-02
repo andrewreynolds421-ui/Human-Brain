@@ -150,19 +150,21 @@ HELP = {
         "The understanding network (bAbI-style stories). Type story sentences; type a question to ask about the story so far. "
         "It answers with a word and shows the sentence its first thought landed on. It has not learned to speak sentences.\n"
         "Try:  Mary went to the kitchen. John picked up the football. John went to the garden.  Then:  Where is the football?  "
-        "Is Mary in the kitchen?  How many objects is John carrying?  Made-up names work too (zorvax went to the office)."),
+        "Is Mary in the kitchen?  How many objects is John carrying?  Made-up names work too (zorvax went to the office).\n"
+        "Hear a sound file: VEGA's own ears (Stages 135-143) listen to a recording of speech and add what they heard to the story."),
     "reading": (
         "The reading network. Look a topic up on Simple English Wikipedia (box on the right, or type: look up lighthouse), or paste "
         "any page. Then ask a question about it, or give a sentence from the page with one word replaced by \"what\". It answers with one "
         "word copied from the page and shows the sentence it used. On questions people wrote about new Wikipedia paragraphs it gets about "
-        "28% right (a simple word-matching rule gets 20%); on fill-in-the-blank about 56%. Long pages are read in parts and the answer it is surest of is kept."),
+        "28% right (a simple word-matching rule gets 20%); on fill-in-the-blank about 56%. Long pages are read in parts and the answer it is surest of is kept.\n"
+        "Hear a sound file: VEGA's own ears listen to a recording of speech and put what they heard on the page (they get many words wrong)."),
 }
 MODES = [("conversation", "Conversation"), ("stories", "Stories"), ("reading", "Read a page")]
 SELFTEST = {
     "conversation": ["hello", "emma went to the garden", "emma picked up the cup", "where is the cup now", "who has it now",
                      "is the cup in the barn", "no the cup is in the barn", "where is the cup now", "thank you"],
     "stories": ["Mary went to the kitchen. John picked up the football. John went to the garden.", "Where is the football?",
-                "Zorvax travelled to the office.", "Where is zorvax?", "Is Mary in the kitchen?"],
+                "Zorvax travelled to the office.", "Where is zorvax?", "Is Mary in the kitchen?", "(hear)", "(see)"],
     "reading": ["The keeper lived in a small what beside the tower", "It stands on a ___ rock at the mouth of the river",
                 "when was the lighthouse built", "look up lighthouse", "what do lighthouses help ships to do"],
 }
@@ -221,6 +223,12 @@ class App:
         self.entry = tk.Entry(row, bg="#1c2530", fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 12))
         self.entry.pack(side="left", fill="x", expand=True, ipady=6); self.entry.bind("<Return>", lambda e: self.send())
         ttk.Button(row, text="Send", command=self.send).pack(side="left", padx=(6, 0))
+        self.b_hear = ttk.Button(row, text="Hear a sound file", command=self.hear_file)
+        if os.path.exists(os.path.join(data, "ears_vega_s0.pt")): self.b_hear.pack(side="left", padx=(6, 0))
+        self.b_mic = ttk.Button(row, text="Listen (microphone)", command=self.mic); self.rec = None
+        if os.path.exists(os.path.join(data, "ears_vega_s0.pt")): self.b_mic.pack(side="left", padx=(6, 0))
+        self.b_see = ttk.Button(row, text="Look at a picture", command=self.see_file)
+        if os.path.exists(os.path.join(data, "eyes_vega_s0.pt")): self.b_see.pack(side="left", padx=(6, 0))
 
         r.protocol("WM_DELETE_WINDOW", self.close); r.after(100, self.poll); self.test = None; self.busy = False; self.groups = {}
         self.logs = {m: [] for m, _ in MODES}
@@ -266,6 +274,9 @@ class App:
         for m, b in self.mbtn.items(): b.configure(style="On.TButton" if m == mode else "Mode.TButton")
         self.help.configure(text=HELP[mode])
         self.b_day.configure(state="normal" if mode == "conversation" else "disabled")
+        self.b_hear.configure(state="disabled" if mode == "conversation" else "normal")
+        self.b_mic.configure(state="disabled" if mode == "conversation" else "normal")
+        self.b_see.configure(state="disabled" if mode == "conversation" else "normal")
         self.b_clear.configure(text={"conversation": "Forget all", "stories": "New story", "reading": "Clear page"}[mode])
         self.redraw(); self.show_side()
         if mode not in self.workers:
@@ -350,8 +361,101 @@ class App:
                    (f"  Other pages found: {', '.join(more)}." if more else ""), "note", "reading")
         if self.mode == "reading": self.show_side()
 
+    # -- hearing (Stage 143) -----------------------------------------------------------------------------------------
+    def mic(self):
+        """press to start listening through the microphone, press again to stop: the ears then hear the recording"""
+        if self.rec is None:
+            if self.mode == "conversation" or self.busy: return
+            try:
+                import sounddevice as sd
+                chunks = []
+                st = sd.InputStream(samplerate=16000, channels=1, dtype="float32", callback=lambda d, n, t, f: chunks.append(d.copy()))
+                st.start(); self.rec = (st, chunks)
+            except Exception as e:
+                self.write(f"No microphone could be opened ({type(e).__name__}: {e}).", "err"); return
+            self.b_mic.configure(text="Stop listening"); self.write("(listening through the microphone ... press Stop listening when done)", "note")
+        else:
+            st, chunks = self.rec; self.rec = None; st.stop(); st.close(); self.b_mic.configure(text="Listen (microphone)")
+            if not chunks: self.write("(nothing was recorded)", "note"); return
+            import numpy as np, wave
+            x = np.concatenate(chunks)[:, 0]; os.makedirs(HOME, exist_ok=True); path = os.path.join(HOME, "microphone.wav")
+            with wave.open(path, "wb") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
+            self.hear_file(path)
+
+    def hear_file(self, path=None):
+        if self.mode == "conversation" or self.busy: return
+        if path is None:
+            from tkinter import filedialog
+            path = filedialog.askopenfilename(title="A recording of speech", filetypes=[("Sound", "*.wav *.flac *.ogg"), ("All files", "*.*")])
+        if not path: return
+        self.busy = True; mode = self.mode
+        self.write(f"(VEGA is listening to {os.path.basename(path)} ... its ears take about a second per 10 seconds of speech)", "note")
+
+        def go():
+            out = os.path.join(HOME, "heard.json")
+            if getattr(sys, "frozen", False): cmd = [sys.executable, "--hear", path, "--out", out, "--data", self.data]
+            else: cmd = [sys.executable, os.path.abspath(__file__), "--hear", path, "--out", out, "--data", self.data]
+            try:
+                subprocess.run(cmd, check=True, timeout=3600, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                self.inbox.put((mode, dict(heard=json.load(open(out, encoding="utf-8")), file=os.path.basename(path))))
+            except Exception as e:
+                self.inbox.put((mode, dict(heard_failed=f"{type(e).__name__}: {e}", file=os.path.basename(path))))
+        threading.Thread(target=go, daemon=True).start()
+
+    # -- seeing (Stage 144) ------------------------------------------------------------------------------------------
+    def see_file(self, path=None):
+        if self.mode == "conversation" or self.busy: return
+        if path is None:
+            from tkinter import filedialog
+            path = filedialog.askopenfilename(title="A photo", filetypes=[("Pictures", "*.jpg *.jpeg *.png *.bmp *.gif *.webp"), ("All files", "*.*")])
+        if not path: return
+        self.busy = True; mode = self.mode
+        self.write(f"(VEGA is looking at {os.path.basename(path)} ...)", "note")
+
+        def go():
+            out = os.path.join(HOME, "seen.json")
+            cmd = ([sys.executable] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(__file__)]) + ["--see", path, "--out", out, "--data", self.data]
+            try:
+                subprocess.run(cmd, check=True, timeout=600, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                self.inbox.put((mode, dict(seen=json.load(open(out, encoding="utf-8")), file=os.path.basename(path))))
+            except Exception as e:
+                self.inbox.put((mode, dict(seen_failed=f"{type(e).__name__}: {e}", file=os.path.basename(path))))
+        threading.Thread(target=go, daemon=True).start()
+
+    def got_seen(self, mode, r):
+        self.busy = False
+        if r.get("seen_failed"): self.write(f"The eyes could not look at {r['file']} ({r['seen_failed']}). Log: {os.path.join(HOME, 'see.log')}", "err", mode); return
+        ws = r["seen"]["words"]
+        self.write("seen:  " + " ".join(ws), "you", mode)
+        self.write("      (the words that stand out most for this picture, to VEGA's eyes; ask about it, e.g. \"a what on the table\")", "note", mode)
+        line = "in the picture " + " ".join(ws)
+        if mode == "stories": self.store.d["stories"].append(line)
+        else:
+            self.store.d["page"] = (self.store.d["page"] + "\n" if self.store.d["page"] else "") + line + "."
+            self.store.d["page_title"] = f"seen: {r['file']}"
+        self.store.save()
+        if self.mode == mode: self.show_side()
+
+    def got_heard(self, mode, r):
+        self.busy = False
+        if r.get("heard_failed"): self.write(f"The ears could not hear {r['file']} ({r['heard_failed']}). Log: {os.path.join(HOME, 'hear.log')}", "err", mode); return
+        us = [u["words"] for u in r["heard"] if u["words"]]
+        self.write(f"(heard {sum(map(len, us))} words in {len(us)} stretches of speech)", "note", mode)
+        for u in us: self.write("heard:  " + " ".join(u), "you", mode)
+        if mode == "stories": self.store.d["stories"] += [" ".join(u) for u in us]
+        else:
+            self.store.d["page"] = (self.store.d["page"] + "\n" if self.store.d["page"] else "") + " ".join(" ".join(u) + "." for u in us)
+            self.store.d["page_title"] = f"heard: {r['file']}"
+        self.store.save()
+        if self.mode == mode: self.show_side()
+
     def got(self, mode, r):
         if "lookup" in r: self.got_lookup(r); return
+        if "heard" in r or "heard_failed" in r: self.got_heard(mode, r); return
+        if "seen" in r or "seen_failed" in r: self.got_seen(mode, r); return
         w = self.workers.get(mode)
         if "dead" in r:
             if w: w.dead = r["dead"]
@@ -417,6 +521,14 @@ class App:
         if not w.ready or self.pending or self.busy: return
         if not todo: t["plan"].pop(0); return
         if m == "reading" and todo[0].startswith("look up"): t["cut"] = len(self.logs["reading"])   # from here on the page is Wikipedia's
+        if todo[0] == "(see)":
+            todo.pop(0); pic = os.environ.get("VEGA_SEE_CHECK", "")
+            if os.path.exists(pic) and os.path.exists(os.path.join(self.data, "eyes_vega_s0.pt")): self.see_file(pic)
+            return
+        if todo[0] == "(hear)":
+            todo.pop(0); sample = os.path.join(self.data, "hear_check.wav")
+            if os.path.exists(sample) and os.path.exists(os.path.join(self.data, "ears_vega_s0.pt")): self.hear_file(sample)
+            return
         self.entry.delete(0, "end"); self.entry.insert(0, todo.pop(0)); self.send()
 
     def shot(self, path):
@@ -463,16 +575,64 @@ def check(data, out):
     try: lk = lookup("lighthouse"); res["wikipedia"] = dict(title=lk[0], chars=len(lk[1])) if lk else "no page"
     except Exception as e: res["wikipedia"] = f"not reachable: {type(e).__name__}: {e}"
     ok = all(isinstance(res.get(m), dict) and res[m].get("ok") for m in tests)
+    sample = os.path.join(data, "hear_check.wav")
+    if os.path.exists(os.path.join(data, "ears_vega_s0.pt")) and os.path.exists(sample):      # Stage 143: the ears hear a 30 s recording
+        t1 = time.time(); ho = os.path.join(os.path.dirname(os.path.abspath(out)), "heard_check.json")
+        cmd = ([sys.executable] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(__file__)]) + ["--hear", sample, "--out", ho, "--data", data]
+        rc = subprocess.call(cmd, timeout=900)
+        heard = json.load(open(ho, encoding="utf-8")) if rc == 0 and os.path.exists(ho) else []
+        said = open(os.path.join(data, "hear_check.txt"), encoding="utf-8").read().split() if os.path.exists(os.path.join(data, "hear_check.txt")) else []
+        hw = [w for u in heard for w in u["words"]]
+        res["hearing"] = dict(ok=len(hw) >= 10, rc=rc, seconds=round(time.time() - t1, 1), words=len(hw), said=len(said),
+                              said_words_heard=round(sum(w in set(hw) for w in said) / max(1, len(said)), 3), heard=" / ".join(" ".join(u["words"]) for u in heard))
+        ok = ok and res["hearing"]["ok"]
+    if os.path.exists(os.path.join(data, "ears_vega_s0.pt")):                              # the microphone library loads (no microphone on a build machine)
+        try:
+            import sounddevice as sd; res["microphone"] = dict(library="ok", devices=len(sd.query_devices()))
+        except Exception as e:
+            res["microphone"] = dict(library=f"{type(e).__name__}: {e}")
+    pic = os.environ.get("VEGA_SEE_CHECK")
+    if os.path.exists(os.path.join(data, "eyes_vega_s0.pt")) and pic and os.path.exists(pic):   # Stage 144: the eyes look at one photo
+        t1 = time.time(); so = os.path.join(os.path.dirname(os.path.abspath(out)), "seen_check.json")
+        cmd = ([sys.executable] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(__file__)]) + ["--see", pic, "--out", so, "--data", data]
+        rc = subprocess.call(cmd, timeout=600)
+        seen = json.load(open(so, encoding="utf-8"))["words"] if rc == 0 and os.path.exists(so) else []
+        res["seeing"] = dict(ok=len(seen) > 0, rc=rc, seconds=round(time.time() - t1, 1), seen=" ".join(seen), expected=os.environ.get("VEGA_SEE_EXPECT"))
+        ok = ok and res["seeing"]["ok"]
     json.dump(dict(ok=ok, **res), open(out, "w"), indent=1)
     return ok
 
 
+def run_hear(data, path, out):
+    """VEGA's ears (Stage 143) on one recording -> JSON list of stretches of speech, each with the words heard"""
+    os.makedirs(HOME, exist_ok=True)
+    f = open(os.path.join(HOME, "hear.log"), "w", encoding="utf-8", buffering=1); sys.stdout = sys.stderr = f
+    os.environ["VEGA"] = data; os.environ.setdefault("EARS_DATA", os.path.join(HOME, "ears"))
+    sys.path.insert(0, os.path.join(data, "code"))
+    import hear
+    ears = hear.Ears(os.path.join(data, "ears_vega_s0.pt"))
+    us = ears.hear_wav(path)
+    json.dump([dict(t=round(u[0][0], 2), words=[w for _, _, w in u]) for u in us], open(out, "w", encoding="utf-8"))
+
+
+def run_see(data, path, out):
+    """VEGA's eyes (Stage 144) on one picture -> JSON with the words that stand out most"""
+    os.makedirs(HOME, exist_ok=True)
+    f = open(os.path.join(HOME, "see.log"), "w", encoding="utf-8", buffering=1); sys.stdout = sys.stderr = f
+    os.environ["VEGA"] = data; os.environ.setdefault("EYES_DATA", os.path.join(HOME, "eyes")); os.environ.setdefault("EARS_DATA", os.path.join(HOME, "ears"))
+    sys.path.insert(0, os.path.join(data, "code"))
+    import see
+    json.dump(dict(words=see.Sight(os.path.join(data, "eyes_vega_s0.pt")).see_file(path)), open(out, "w", encoding="utf-8"))
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--data"); ap.add_argument("--worker"); ap.add_argument("--port", type=int)
-    ap.add_argument("--check"); ap.add_argument("--selftest")
+    ap.add_argument("--check"); ap.add_argument("--selftest"); ap.add_argument("--hear"); ap.add_argument("--out"); ap.add_argument("--see")
     a, _ = ap.parse_known_args()
     data = data_dir(a.data)
     if a.worker: run_worker(a.worker, data, a.port); return
+    if a.hear: run_hear(data, a.hear, a.out); return
+    if a.see: run_see(data, a.see, a.out); return
     if not os.path.exists(os.path.join(data, "nets.json")):
         raise SystemExit(f"VEGA's networks were not found in {data}")
     if a.check: raise SystemExit(0 if check(data, a.check) else 1)

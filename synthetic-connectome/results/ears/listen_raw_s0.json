@@ -1,0 +1,44 @@
+{
+ "config": {
+  "seed": 0,
+  "hear": "raw",
+  "questions": 720,
+  "stories": [
+   "wheretheressmoke",
+   "adollshouse",
+   "buck",
+   "exorcism",
+   "inamoment",
+   "legacy",
+   "naked",
+   "odetostepfather",
+   "sloth",
+   "souls",
+   "stagefright",
+   "tildeath"
+  ],
+  "gap_s": 0.25,
+  "network": "reading (s130_random)",
+  "dual_beta": null
+ },
+ "right": {
+  "text": 0.36944444444444446,
+  "heard": 0.025,
+  "other": 0.015277777777777777
+ },
+ "found_the_sentence": {
+  "text": 0.8527777777777777,
+  "heard": 0.14722222222222223,
+  "other": 0.0875
+ },
+ "heard": {
+  "answer_word_heard_right": 0.3638888888888889,
+  "right_when_answer_word_heard_right": 0.06870229007633588,
+  "right_when_answer_word_misheard": 0.0,
+  "words_heard_right_in_stories": null,
+  "note": "raw: answer word heard anywhere in the span; found_the_sentence is not meaningful (heard sentences differ)"
+ },
+ "raw_word_error_rate": 0.7546496115514401,
+ "raw_words_heard_per_word_said": 0.9322765439849329,
+ "reference": "VEGA's own reading test on unseen Wikipedia pages (wiki cloze): about 0.56-0.68 (battery)"
+}
