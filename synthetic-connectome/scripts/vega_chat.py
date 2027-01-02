@@ -31,7 +31,7 @@ NETS = {
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
         env=dict(HOPS="8", COPY="1", NOVEL="1", LONG_READER="{data}/long_reader_s0.pt")),
     "reading": dict(
-        title="Read a page", run="r145_s2_read", speaks=False,        # Stage 146 baseline: fill-in 88.7%, two pages 88.9%, real questions 32.3%           # Stage 133: s130_random +960k (fill-in 67.7%, two pages 69.4%, real questions 29.4%)
+        title="Read a page", run="r146_s4_read", speaks=False,        # Stage 146 baseline: fill-in 89.4%, two pages 90.8%, real questions 33.7% (Stage 133 o133_read: 67.7 / 69.4 / 29.4)
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
         env=dict(HOPS="8", COPY="1", NOVEL="1", WIKI_QA="1", BIG_VOCAB="{data}/grown_vocab_s0.pt", COPY_QIN="1", LONG_READER="{data}/long_reader_s0.pt")),
 }
