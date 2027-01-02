@@ -98,8 +98,7 @@ failure was defined as trained cultures doing no better than untrained ones, and
 
 ## Next
 
-Let dopamine decide which changes are kept. VEGA already has that rule (`learning/rstdp.py`). It aims at the
-likely cause above: spike pairings would fade unless a reward follows. Same cultures, same tasks, same controls.
+Let dopamine decide which changes are kept. Done in [Stage 146](stage-146-organoid-dopamine.md).
 
 ## Run it
 
