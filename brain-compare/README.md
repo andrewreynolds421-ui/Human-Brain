@@ -205,3 +205,10 @@ from each r144_dopa net, 480k questions:
 
 Seeds differ little; the extra training helps more than the seed. Wikipedia fill-in / two pages: .888 / .891 (all seeds).
 Best: r145_s2_read, r145_s2_stories, r145_s1_conv.
+
+## Baseline from 2 Jan 2027, and Stage 146
+
+Andrew made the best Stage 145 seeds the baseline: **r145_s2_read** (error 8.23), **r145_s2_stories** (2.09, 21 passed),
+**r145_s1_conv** (11.39, 11 passed), with reader v1 (r134_long_reader), 8 thought slots, the question-word gain on reading,
+and gate-only dopamine. Stage 146 trains three new seeds of each (TRAIN_SEED 4-6, 480k questions, same settings).
+(Main's senses work also used the numbers 143-145; run names keep the two apart.)
