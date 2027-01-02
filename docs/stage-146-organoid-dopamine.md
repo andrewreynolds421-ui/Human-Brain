@@ -70,4 +70,4 @@ happened on the pole and Pong.
 
 ## Next
 
-Climb in smaller steps: two lessons at once, then a moving target, before going back to Pong. Check by hand-wiring first that each step can be solved.
+Climb in smaller steps before going back to Pong. Done in [Stage 147](stage-147-organoid-steps.md).
