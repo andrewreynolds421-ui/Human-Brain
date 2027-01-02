@@ -28,6 +28,11 @@ from synth.organoid import grown
 
 SPOTS = [(-150, -120), (150, -120), (-150, 480), (150, 480)]        # A, B below the outputs; C, D above
 GROUPS = [(-150, 180), (150, 180)]
+# Stage 149, pickier tags: (pairing window ms, reverse order takes away, credit only unusual tags, dopamine strength)
+# The strength is scaled so that a typical tag has the same effect under every rule.
+TAGS = dict(w10=(10, 0, False, 0.43), w5=(5, 0, False, 0.7), signed=(20, 1, False, 0.53), signed10=(10, 1, False, 0.79),
+            signed5=(5, 1, False, 1.15), unusual=(20, 0, True, 0.21), w40=(40, 0, False, 0.21),
+            slow=(20, 0, False, 0.1), same=(20, 0, False, 0.3))
 GROW = (20, 0.2)            # how often (questions) weak links are replaced, and how weak
 
 
@@ -160,6 +165,18 @@ def by_hand(c, lay):
             c.w[m] = np.minimum(c.w[m] * 4, c.w_max) if g == (s % 2) ^ cross[s // 2] else c.w[m] * .1
 
 
+def right_share(c, lay):
+    """Share of the output groups' excitatory input that comes from the right spots, minus the wrong spots' share."""
+    els, G, cross = lay
+    into = c.ee & np.isin(c.post, np.concatenate(G))
+    v = np.zeros(2)
+    for s, e in enumerate(els):
+        near = np.hypot(*(c.pos - c.el_pos[e]).T) < 120
+        for g in (0, 1):
+            v[int(g == (s % 2) ^ cross[s // 2])] += c.w[c.ee & near[c.pre] & np.isin(c.post, G[g])].sum()
+    return float((v[1] - v[0]) / c.w[into].sum())
+
+
 def one(a):
     world, seed, arms, n, n_test = a
     t0, c = time.time(), grown(seed)
@@ -174,7 +191,13 @@ def one(a):
     out, curve, sprouted = {}, {}, {}
     for arm in arms:
         d = copy.deepcopy(c)
-        if "+grow" in arm:                                          # dopamine+grow, shuffled+grow[:every:weak]
+        if "@" in arm:                                              # dopamine@rule, shuffled@rule
+            kind, rule, *times = arm.split("@")                     # dopamine@slow@3 = three times the practice
+            d.tau_pair, d.tag_minus, d.only_unusual, eta = TAGS[rule]
+            r = play(d, lay, WORLDS[world](np.random.default_rng(7 + seed)), np.random.default_rng(8 + seed),
+                     n * int(times[0]) if times else n, kind, eta)
+            curve[arm] = [float(np.mean(x)) for x in np.array_split(r, 6)]
+        elif "+grow" in arm:                                          # dopamine+grow, shuffled+grow[:every:weak]
             kind, _, opt = arm.partition("+grow")
             every, weak = (float(x) for x in opt.split(":")[1:]) if opt else GROW
             r = play(d, lay, WORLDS[world](np.random.default_rng(7 + seed)), np.random.default_rng(8 + seed), n, kind,
@@ -200,7 +223,7 @@ def one(a):
         elif arm != "untrained":
             r = play(d, lay, WORLDS[world](np.random.default_rng(7 + seed)), np.random.default_rng(8 + seed), n, arm)
             curve[arm] = [float(np.mean(x)) for x in np.array_split(r, 6)]
-        out[arm] = test(d)
+        out[arm] = dict(test(d), share=right_share(d, lay))
         if arm == "dopamine":
             out["trained_gluoff"] = test(d, True)
     print(f"{world} culture {seed}: {time.time() - t0:.0f} s", flush=True)

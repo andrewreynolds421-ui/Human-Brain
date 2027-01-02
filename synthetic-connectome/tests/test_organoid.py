@@ -67,3 +67,15 @@ def test_turnover_keeps_each_cells_input_count_and_spares_strong_links():
     assert inhibitory == sorted(zip(c.pre[~c.ee], c.post[~c.ee], c.w[~c.ee]))
     assert np.array_equal(np.repeat(np.arange(c.n), np.diff(c.out_ptr)), c.pre)
     c.run(50)
+
+
+def test_signed_tags_cancel_the_reverse_order():
+    for order, sign in (((5, 15), 1), ((15, 5), -1)):
+        c = Culture(0, n=200, diameter=600, noise=0.0, drive_mu=0.0, drive_sd=0.0)
+        c.tag_minus = 1.0
+        k = np.flatnonzero(c.ee)[0]
+        c.w[:] = 0.0
+        c.w[k] = c.w_e / 10
+        c.el_ptr, c.el_cell, c.el_p = np.array([0, 1, 2]), np.array([c.pre[k], c.post[k]]), np.ones(2)
+        c.run(40, [(order[0], 0), (order[1], 1)], "dopamine")
+        assert np.sign(c.elig[k]) == sign

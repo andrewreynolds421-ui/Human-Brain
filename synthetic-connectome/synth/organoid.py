@@ -30,13 +30,13 @@ def _seed(s):
 
 @njit(cache=True, fastmath=True)
 def _run(T, t0, V, ge, gn, gi, ahp, ref, xr, tr_pre, tr_post, buf_e, buf_i, is_e, drive, e_gaba,
-         out_ptr, out_post, out_delay, w, in_ptr, in_syn, in_pre, plastic, a_plus, a_minus, w_max, w_ref, elig,
+         out_ptr, out_post, out_delay, w, in_ptr, in_syn, in_pre, plastic, a_plus, a_minus, w_max, w_ref, elig, tau_pair, tag_minus,
          block_glu, block_gaba, noise, U, tau_rec, b_ahp, tau_ahp,
          st_t, st_e, el_ptr, el_cell, el_p, sp_t, sp_i):
     """Advance T ms. Pulses (st_t, st_e) are sorted times within the chunk. Returns the number of spikes."""
     N = V.size
     d_e, d_n, d_i = np.exp(-1 / 5.0), np.exp(-1 / 80.0), np.exp(-1 / 10.0)
-    d_a, d_p = np.exp(-1 / tau_ahp), np.exp(-1 / 20.0)
+    d_a, d_p = np.exp(-1 / tau_ahp), np.exp(-1 / tau_pair)
     n_sp, k_st = 0, 0
     forced = np.zeros(N, np.bool_)
     for t in range(T):
@@ -91,6 +91,10 @@ def _run(T, t0, V, ge, gn, gi, ahp, ref, xr, tr_pre, tr_post, buf_e, buf_i, is_e
             if plastic == 2 and not block_glu and is_e[i]:           # dopamine-gated: only tag the synapse
                 for q in range(in_ptr[i], in_ptr[i + 1]):
                     elig[in_syn[q]] += tr_pre[in_pre[q]]
+                if tag_minus > 0:                                    # fired after the other cell: no cause, so untag
+                    for k in range(out_ptr[i], out_ptr[i + 1]):
+                        if is_e[out_post[k]]:
+                            elig[k] -= tag_minus * tr_post[out_post[k]]
             if plastic == 1 and not block_glu and is_e[i]:
                 for k in range(out_ptr[i], out_ptr[i + 1]):          # post fired before this pre: weaken
                     j = out_post[k]
@@ -236,20 +240,30 @@ class Culture:
         m = _run(ms, self.t, self.V, self.ge, self.gn, self.gi, self.ahp, self.ref, self.xr, self.tr_pre, self.tr_post,
                  self.buf_e, self.buf_i, self.is_e, self.drive, self.e_gaba, self.out_ptr, self.post, self.delay, self.w,
                  self.in_ptr, self.in_syn, self.in_pre, mode, self.a_plus, self.a_minus, self.w_max, self.w_e, elig,
+                 self.tau_pair if mode == 2 else 20.0, self.tag_minus,
                  self.block_glu, self.block_gaba, self.noise, self.U, self.tau_rec, self.b_ahp, self.tau_ahp,
                  st_t, st_e, self.el_ptr, self.el_cell, self.el_p, sp_t, sp_i)
         t0, self.t = self.t, self.t + ms
         return sp_t[:m] - t0, sp_i[:m]
 
     tau_elig = 1000.0                                   # ms a tag lasts
+    tau_pair = 20.0                                     # ms: how close two spikes must be to leave a tag
+    tag_minus = 0.0                                     # how much the reverse order (after, not before) takes away
+
+    only_unusual = False
 
     def dopamine(self, da, eta):
         """Dopamine above (+) or below (-) its usual level: tagged synapses change, in proportion to tag and dopamine.
 
         The rule of learning/rstdp.py (Izhikevich 2007): strengthen-only tags, and each cell's total input held fixed.
         """
-        ee = self.ee
-        w = np.clip(self.w[ee] + eta * self.w_e * da * self.elig[ee], 0, self.w_max)
+        ee, tag = self.ee, self.elig
+        if self.only_unusual:                           # credit a tag only for being above or below the link's usual tag
+            if getattr(self, "usual_tag", None) is None or len(self.usual_tag) != len(tag):
+                self.usual_tag = tag.copy()
+            tag = tag - self.usual_tag
+            self.usual_tag += 0.05 * tag
+        w = np.clip(self.w[ee] + eta * self.w_e * da * tag[ee], 0, self.w_max)
         total = np.bincount(self.post[ee], w, self.n)
         self.w[ee] = np.minimum(w * (self.in_total / np.maximum(total, 1e-9))[self.post[ee]], self.w_max)
 
