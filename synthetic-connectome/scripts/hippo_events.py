@@ -155,6 +155,7 @@ PERSP_SRC = os.environ.get("PERSP_SRC", "rule")      # "head": the gate reads th
 PERSP_FIX = os.environ.get("PERSP_FIX", "")          # tests: the gate by rule at this fixed gain (the kind from the question's form, nothing learned)
 _PSP = [None]                                         # Stage 120: (kind, who saw each sentence) of the latest batch (set by batch(), read by forward)
 P_WORLD, P_PASS = 0.15, 0.25                                            # share of training batches (ASSUMED)
+P_PASS = float(os.environ.get("P_PASS", P_PASS))   # (2 Jan 2027) larger share of book passages, to protect reading during extra bAbI practice
 # Stage 117: optional extra depth on the memory side (all 0 = off: earlier stages reproduce exactly). Every new layer is residual, x + g f(x),
 # with its gain g at zero, so a warm-started network answers exactly as before until training moves it.
 DEEP_KEY = int(os.environ.get("DEEP_KEY", 0))     # k layers on each word's stored key (EC -> DG). Still a function of the word alone, so Stage 116's

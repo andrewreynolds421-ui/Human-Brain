@@ -1,62 +1,62 @@
 [
  {
-  "name": "ei_gen2_plain_c1",
-  "script": "hippo_events.py",
-  "flags": "--sup 1",
-  "seed": 0,
-  "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TRAIN_SEED=21 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen1_c5/events_sup1_s0.pt",
-  "batch": "s1-lineage-2026-12-29",
-  "round": 3
- },
- {
-  "name": "ei_gen2_plain_c2",
-  "script": "hippo_events.py",
-  "flags": "--sup 1",
-  "seed": 0,
-  "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TRAIN_SEED=22 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen1_c5/events_sup1_s0.pt",
-  "batch": "s1-lineage-2026-12-29",
-  "round": 3
- },
- {
-  "name": "ei_gen2_prio_c1",
+  "name": "ei_gen3_combo_c1",
   "script": "hippo_events.py",
   "flags": "--sup 1 --prio",
   "seed": 0,
   "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TRAIN_SEED=21 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen1_c5/events_sup1_s0.pt",
-  "batch": "s1-lineage-2026-12-29",
-  "round": 3
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TASK_BOOST=qa3:4,qa2:2,qa19:2,qa17:2 TRAIN_SEED=31 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen2_plain_c2/events_sup1_s0.pt",
+  "batch": "s1-lineage-2027-01-02",
+  "round": 4
  },
  {
-  "name": "ei_gen2_prio_c2",
+  "name": "ei_gen3_combo_c2",
   "script": "hippo_events.py",
   "flags": "--sup 1 --prio",
   "seed": 0,
   "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TRAIN_SEED=22 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen1_c5/events_sup1_s0.pt",
-  "batch": "s1-lineage-2026-12-29",
-  "round": 3
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TASK_BOOST=qa3:4,qa2:2,qa19:2,qa17:2 TRAIN_SEED=32 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen2_plain_c2/events_sup1_s0.pt",
+  "batch": "s1-lineage-2027-01-02",
+  "round": 4
  },
  {
-  "name": "ei_gen2_boost_c1",
+  "name": "ei_gen3_combo_c3",
   "script": "hippo_events.py",
-  "flags": "--sup 1",
+  "flags": "--sup 1 --prio",
   "seed": 0,
   "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TASK_BOOST=qa3:4,qa2:2,qa19:2,qa17:2 TRAIN_SEED=21 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen1_c5/events_sup1_s0.pt",
-  "batch": "s1-lineage-2026-12-29",
-  "round": 3
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TASK_BOOST=qa3:4,qa2:2,qa19:2,qa17:2 TRAIN_SEED=33 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen2_plain_c2/events_sup1_s0.pt",
+  "batch": "s1-lineage-2027-01-02",
+  "round": 4
  },
  {
-  "name": "ei_gen2_boost_c2",
+  "name": "ei_gen3_combo_read_c1",
   "script": "hippo_events.py",
-  "flags": "--sup 1",
+  "flags": "--sup 1 --prio",
   "seed": 0,
   "questions": 160000,
-  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TASK_BOOST=qa3:4,qa2:2,qa19:2,qa17:2 TRAIN_SEED=22 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen1_c5/events_sup1_s0.pt",
-  "batch": "s1-lineage-2026-12-29",
-  "round": 3
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TASK_BOOST=qa3:4,qa2:2,qa19:2,qa17:2 P_PASS=0.40 TRAIN_SEED=31 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen2_plain_c2/events_sup1_s0.pt",
+  "batch": "s1-lineage-2027-01-02",
+  "round": 4
+ },
+ {
+  "name": "ei_gen3_combo_read_c2",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --prio",
+  "seed": 0,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TASK_BOOST=qa3:4,qa2:2,qa19:2,qa17:2 P_PASS=0.40 TRAIN_SEED=32 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen2_plain_c2/events_sup1_s0.pt",
+  "batch": "s1-lineage-2027-01-02",
+  "round": 4
+ },
+ {
+  "name": "ei_gen3_combo_read_c3",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --prio",
+  "seed": 0,
+  "questions": 160000,
+  "env": "PASSAGES=data/passages.json.gz PFC_CELL=gru TASK_BOOST=qa3:4,qa2:2,qa19:2,qa17:2 P_PASS=0.40 TRAIN_SEED=33 INIT_PT=$GITHUB_WORKSPACE/runs/ei_gen2_plain_c2/events_sup1_s0.pt",
+  "batch": "s1-lineage-2027-01-02",
+  "round": 4
  }
 ]
