@@ -22,7 +22,7 @@ jobs:
           cd /tmp/b && sha256sum -c vega_hippo_bundle.tar.gz.sha256 --ignore-missing && cat vega_hippo_bundle.tar.gz.part* > b.tgz
           tar xzf b.tgz home/claude/models/day_night/year4_cycle/books/awake_s0.pt && rm b.tgz
           cd "$GITHUB_WORKSPACE" && pip install -q numpy
-          python models/release.py fetch v119_grow_vocab_s0 $(python -c 'import sys;sys.path.insert(0,"synthetic-connectome/scripts");import vega_chat as V;print(" ".join(v["run"] for v in V.NETS.values()))')
+          python models/release.py fetch v119_grow_vocab_s0 r134_long_reader $(python -c 'import sys;sys.path.insert(0,"synthetic-connectome/scripts");import vega_chat as V;print(" ".join(v["run"] for v in V.NETS.values()))')
           # VEGA's ears (Stage 143) and eyes (Stage 144, seed batch 4), kept in models-archive (runs/senses_*/models.json)
           python models/release.py fetch senses_ears senses_eyes
           # 30 s of a held-out story (LeBel et al. 2023, OpenNeuro ds003020, CC0) to check the ears; its transcript is app/check/hear_check.txt
