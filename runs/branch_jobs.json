@@ -1,0 +1,22 @@
+[
+ {
+  "name": "r146_s5_stories",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
+  "seed": 0,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz HOPS=8 CHAIN_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/chain LR0=2e-4 COPY=1 NOVEL=1 TOMI_DIR=$GITHUB_WORKSPACE/synthetic-connectome/data/tomi_names HAY_TRAIN=200 HAY_RAMP=0.01 HAY_EVAL=50,100,200,400 HAY_NTEST=300 THINK_EVAL=1 INIT_PT=$GITHUB_WORKSPACE/runs/r145_s2_stories/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h8_r145_s2_stories_s0.pt EV_TAG=r146_s5_stories_ LONG_READER=$GITHUB_WORKSPACE/runs/r134_long_reader/long_reader_s0.pt DOPA=1 DOPA_ACT=0 TRAIN_SEED=5",
+  "batch": "146-2027-01-02",
+  "note": "Stage 146: training seed 5 from the new baseline r145_s2_stories, 480k q"
+ },
+ {
+  "name": "r146_s6_conv",
+  "script": "hippo_events.py",
+  "flags": "--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
+  "seed": 0,
+  "questions": 480000,
+  "env": "PASSAGES=data/passages.json.gz LIFE=store DIALOG=1 WORLD=big QKINDS=more DAY_SUP=1 DAY_EVAL=1 HOPS=8 LR0=2e-4 COPY=1 INIT_PT=$GITHUB_WORKSPACE/runs/r145_s1_conv/events_sup1_roles_val_cos_mix_prio_lifestore_daysup_day_speak_know_monitor_seq_ponder_h8_r145_s1_conv_s0.pt EV_TAG=r146_s6_conv_ LONG_READER=$GITHUB_WORKSPACE/runs/r134_long_reader/long_reader_s0.pt DOPA=1 DOPA_ACT=0 TRAIN_SEED=6",
+  "batch": "146-2027-01-02",
+  "note": "Stage 146: training seed 6 from the new baseline r145_s1_conv, 480k q"
+ }
+]

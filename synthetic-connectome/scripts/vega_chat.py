@@ -23,17 +23,17 @@ TAG = "@@VEGA "                                    # the worker's replies; anyth
 # What each network is, and the switches it was trained with (only those that shape the network; data switches are left out).
 NETS = {
     "conversation": dict(
-        title="Conversation", run="m129_conv_copy", speaks=True,
+        title="Conversation", run="r145_s1_conv", speaks=True,      # Stage 146 baseline (2 Jan 2027): 8 thoughts, reader v1 (error 11.39, 11 passed)
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --daystamp --ponder --speak --know --monitor",
-        env=dict(LIFE="store", DIALOG="1", WORLD="big", QKINDS="more", DAY_SUP="1", HOPS="5", COPY="1")),
+        env=dict(LIFE="store", DIALOG="1", WORLD="big", QKINDS="more", DAY_SUP="1", HOPS="8", COPY="1", LONG_READER="{data}/long_reader_s0.pt")),
     "stories": dict(
-        title="Stories", run="b129_understanding", speaks=False,   # (its speech and know parts were never taught: it answers with a word)
+        title="Stories", run="r145_s2_stories", speaks=False,    # Stage 146 baseline: error 2.09, 21 passed   # (its speech and know parts were never taught: it answers with a word)
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-        env=dict(HOPS="5", COPY="1", NOVEL="1")),
+        env=dict(HOPS="8", COPY="1", NOVEL="1", LONG_READER="{data}/long_reader_s0.pt")),
     "reading": dict(
-        title="Read a page", run="o133_read", speaks=False,           # Stage 133: s130_random +960k (fill-in 67.7%, two pages 69.4%, real questions 29.4%)
+        title="Read a page", run="r146_s4_read", speaks=False,        # Stage 146 baseline: fill-in 89.4%, two pages 90.8%, real questions 33.7% (Stage 133 o133_read: 67.7 / 69.4 / 29.4)
         flags="--sup 1 --roles --val --sched cos --prio --mix --seq --ponder --speak --know --monitor --space-sup --wm 4",
-        env=dict(HOPS="5", COPY="1", NOVEL="1", WIKI_QA="1", BIG_VOCAB="{data}/grown_vocab_s0.pt")),
+        env=dict(HOPS="8", COPY="1", NOVEL="1", WIKI_QA="1", BIG_VOCAB="{data}/grown_vocab_s0.pt", COPY_QIN="1", LONG_READER="{data}/long_reader_s0.pt")),
 }
 
 

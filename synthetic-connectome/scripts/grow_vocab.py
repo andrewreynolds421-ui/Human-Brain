@@ -71,7 +71,7 @@ def load_reader(seed=0, vocab=None, weights=None):
     try: M = PH.Reader(itos[4:], seed)
     finally: PP.ORDER = old
     assert M.itos == itos, "word list order not reproduced"
-    M.m.load_state_dict(torch.load(weights)); M.m.eval()
+    M.m.load_state_dict({k: v for k, v in torch.load(weights).items() if not k.startswith("e.grown.")}); M.m.eval()   # (a Stage 134 reader file also carries the grown table, attached separately)
     for p in M.m.parameters(): p.requires_grad_(False)
     return M
 

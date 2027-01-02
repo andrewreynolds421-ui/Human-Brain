@@ -162,6 +162,9 @@ DEEP_CUE = int(os.environ.get("DEEP_CUE", 0))     # k layers on what each though
 DEEP_TIME = int(os.environ.get("DEEP_TIME", 0))   # k hidden layers under the time heads (recency, before / after, day stamp), reading the state and the question
 # Stage 120: answers copied from memory (both off by default: earlier stages reproduce exactly)
 COPY = bool(int(os.environ.get("COPY", 0)))           # the answer may be any stored word: a pointer over the memory's word positions, mixed with the answer
+COPY_QIN = bool(int(os.environ.get("COPY_QIN", 0)))   # Stage 143 (Andrew, 27 Dec 2026): the pointer also learns how much to trust a stored word the question already says
+TRAIN_SEED = int(os.environ.get("TRAIN_SEED", 0))   # Stage 145 (Andrew, 29 Dec 2026: seeds of one VEGA): > 0 changes only the lesson order and training draws;
+                                                       # --seed also picks the reader and the stories, so a warm start would meet a different VEGA
                                                       # list by a learned gate (shut at the start: a warm start answers as before); speech gets a copy switch
 NOVEL = bool(int(os.environ.get("NOVEL", 0)))         # people and pets get made-up names the reader never read: in training (NOVEL_SHARE of lives / stories) and a test
 NOVEL_SHARE = float(os.environ.get("NOVEL_SHARE", 0.5))
@@ -220,6 +223,38 @@ def load_all():
     for t in tasks:
         for it in tasks[t]["train"] + tasks[t]["test"]: it["cands"] = allc; it["y"] = allc.index(it["ans"]) if it["ans"] in allc else -1
     return tasks, allc
+
+
+def widen_hops(sd0, own, bad, h0):
+    """Stage 140 (Andrew, 21 Dec 2026: "train the longer-thinking version"): carry a network trained with h0 thought slots
+    into one with more (HOPS). Every weight the h0 slots had keeps its place; the new slots start silent (zero weights in, the
+    answer mix leans away from them), so the widened network answers as before until training teaches it to use them."""
+    import torch
+    H1 = HOPS; dh = H1 - h0; sd0 = dict(sd0); done = []
+    for k in bad:
+        o, n = sd0[k], own[k]
+        if k in ("mix.weight", "mix.bias"):                                       # rows: NR blocks of h0 thoughts, then the decoder (+ entities)
+            extra = 1 + (1 if ENTITIES else 0); NR = (o.shape[0] - extra) // h0; w = torch.zeros_like(n)
+            for b in range(NR): w[b * H1:b * H1 + h0] = o[b * h0:(b + 1) * h0]
+            w[NR * H1:] = o[NR * h0:]
+            if k == "mix.bias":
+                for b in range(NR): w[b * H1 + h0:(b + 1) * H1] = o[:NR * h0].min() - 2.0
+        elif k == "dec.0.weight":                                                 # columns: st, q | NR * h0 recalls of E | h0 counts | the rest
+            PH = own["pfc0.weight"].shape[0] + own["pfc0.weight"].shape[1]; NR = (own["mix.weight"].shape[0] - 1 - (1 if ENTITIES else 0)) // H1
+            E = ((n.shape[1] - o.shape[1]) // dh - 1) // NR; w = torch.zeros_like(n); w[:, :PH] = o[:, :PH]
+            for i in range(NR * h0):
+                b, j = divmod(i, h0); w[:, PH + (b * H1 + j) * E:PH + (b * H1 + j + 1) * E] = o[:, PH + i * E:PH + (i + 1) * E]
+            c0, c1 = PH + NR * h0 * E, PH + NR * H1 * E; w[:, c1:c1 + h0] = o[:, c0:c0 + h0]; w[:, c1 + H1:] = o[:, c0 + h0:]
+        elif k in ("recw.weight", "recw.bias"):                                   # rows: everything recognised, then one gain per thought
+            w = torch.zeros_like(n); w[:1 + h0] = o
+        elif k == "know.0.weight":                                                # columns: 3 per thought, then 16 from the question
+            w = torch.zeros_like(n); w[:, :3 * h0] = o[:, :3 * h0]; w[:, 3 * H1:] = o[:, 3 * h0:]
+        elif k == "age_read.weight":                                              # columns: 30 days per thought
+            w = torch.zeros_like(n); w[:, :30 * h0] = o
+        else: continue
+        assert w.shape == n.shape, (k, w.shape, n.shape); sd0[k] = w; done.append(k)
+    print("widened from", h0, "to", H1, "thoughts:", done, flush=True)
+    return sd0, [k for k in bad if k not in done]
 
 
 def narrow_init(sd0, own, bad):
@@ -364,6 +399,7 @@ def build(M, seed):
                 s.cp_k = nn.Linear(H + E, D); s.cp_q = nn.Linear(P + E + H, D); s.cp_r = nn.Parameter(torch.ones(3))   # pointer: each stored word in context / what is looked for / priors
                 s.cp_g = nn.Linear(P + H + E + 2, 1); s.cp_sg = nn.Parameter(torch.zeros(1)); s._sc = {}   # the gate (copy or the list); the spelling code's gain
                 if SPEAK: s.sp_cp = nn.Linear(HID + E, 1)                                          # speech: say the answer word here
+                if COPY_QIN: s.cp_qg = nn.Parameter(torch.zeros(1))                                # Stage 143: gain on "the question already says this word" (0: as before)
                 with torch.no_grad():                                                              # gate and switch shut (weights 0, bias -0.8, read x10: -8): the list wins, speech
                     for m_ in [s.cp_g] + ([s.sp_cp] if SPEAK else []): m_.weight.zero_(); m_.bias.fill_(-0.8)   # as before (x10: they open in hundreds of steps, not thousands)
             if PERSPECTIVE:                                                                        # Stage 120 (created last, zeros: all else starts as before)
@@ -683,6 +719,9 @@ def build(M, seed):
                 pri = [sum(to_words(x) for x in atts_all) / len(atts_all)] + ([sum(s.cp_w2) / len(s.cp_w2)] if ROLES else [])   # priors: the recalled events; the role picked
                 cosz = torch.bmm(es, (z / (z.norm(dim=-1, keepdim=True) + 1e-6))[:, :, None])[..., 0] / (es.norm(dim=-1) + 1e-6)
                 u = u + sum(s.cp_r[i] * torch.log(p_ + 1e-4) for i, p_ in enumerate(pri)) + s.cp_r[2] * s.temp * cosz
+                if COPY_QIN:                                                                     # Stage 143: repetition - is this stored word one the question itself says? (same
+                    cq_ = torch.bmm(es / (es.norm(dim=-1, keepdim=True) + 1e-6), (qe / (qe.norm(dim=-1, keepdim=True) + 1e-6)).transpose(1, 2))   # embedding; the gain is learned)
+                    u = u + s.cp_qg * ((cq_ > 0.999).float() * (lm[:, None, :] > -1).float()).amax(-1)
                 pc = torch.softmax(u.masked_fill(mask == 0, -1e9), -1); pe = torch.bmm(pc[:, None], es)[:, 0]   # (the answer vector's own word, as the list would score it)
                 gl = 10 * s.cp_g(torch.cat([st, q, pe, (pc * cinl).sum(-1, keepdim=True), torch.softmax(lg, -1).max(-1, keepdim=True).values.detach()], -1))[:, 0]
                 s.cp = dict(p=pc, g=torch.sigmoid(gl), wid=cwid)                                 # the gate reads: state, question, the word pointed at, is it on the list, how sure the list is
@@ -733,6 +772,8 @@ def main():
             import reader_adapter as RA
             M = RA.BigM(torch, os.environ["BIG_READER"]); print("reading network:", M.name, "width", M.H, flush=True)
         if os.environ.get("STORY_READER"): M.m.load_state_dict(torch.load(os.environ["STORY_READER"]), strict=False); print("reading network:", os.environ["STORY_READER"], flush=True)   # Stage 91
+        if os.environ.get("LONG_READER"):                                                    # Stage 134: the reader taught on whole passages (scripts/long_reader.py), same shape
+            M.m.load_state_dict({k: v for k, v in torch.load(os.environ["LONG_READER"]).items() if not k.startswith("e.grown.")}); print("reading network:", os.environ["LONG_READER"], flush=True)
         if os.environ.get("BIG_VOCAB"): import grow_vocab as GV; GV.attach(M, os.environ["BIG_VOCAB"], strict=bool(os.environ.get("BIG_VOCAB_STRICT")))   # Stage 119 VOCAB_GROW: new words' rows (known text reads bit-identically)
         M.m.eval(); READER_GRU = [None]
         if not os.environ.get("SLOW_READ") and hasattr(M.m, "cell") and hasattr(M.m, "null"):   # Stage 116: the same reading in one fused GRU call
@@ -1015,7 +1056,8 @@ def main():
             import stage100 as S100
             tasks, allc = S100.load(LIFE)
         else: tasks, allc = load_all()
-        T = sorted(tasks); rng = np.random.default_rng(890 + a.seed)
+        T = sorted(tasks); rng = np.random.default_rng(890 + a.seed + 1000 * TRAIN_SEED)
+        if TRAIN_SEED: torch.manual_seed(8900 + a.seed + 1000 * TRAIN_SEED)                      # Stage 145: another training draw of the same VEGA
         if os.environ.get("ONLY_TASKS"): T = [int(x) for x in os.environ["ONLY_TASKS"].split(",")]   # Stage 110: train / test these tasks only (quick checks)
         def noise_pool(part):                                                                   # Stage 112/113: unrelated children's-book sentences, split in two by a hash
             import zlib                                                                         # (part 0 for training with clutter, part 1 for the haystack test)
@@ -1154,7 +1196,8 @@ def main():
             print("resumed at step", start, flush=True)
         if start == 0 and os.environ.get("INIT_PT") and not os.path.exists(path):
             sd0 = fix_keys(torch.load(os.environ["INIT_PT"])); own = net.state_dict(); bad = [k for k in sd0 if k in own and sd0[k].shape != own[k].shape]
-            if SMALL and bad: sd0, bad = narrow_init(sd0, own, bad)                       # Stage 127: the small brain starts from the full one's leading units
+            if SMALL and bad: sd0, bad = narrow_init(sd0, own, bad)
+            if os.environ.get("WIDEN_HOPS") and bad: sd0, bad = widen_hops(sd0, own, bad, int(os.environ["WIDEN_HOPS"]))   # Stage 140: more thought slots                       # Stage 127: the small brain starts from the full one's leading units
             print("not carried over (size changed):", bad); print(net.load_state_dict({k: v for k, v in sd0.items() if k not in bad}, strict=False)); print("warm start from", os.environ["INIT_PT"], flush=True)
             rd_ = os.environ["INIT_PT"][:-3] + "_reader.pt"                                        # a network trained with nights carries the reader they made
             if os.path.exists(rd_) and getattr(M, "grown", None) is not None:

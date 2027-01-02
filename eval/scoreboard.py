@@ -21,7 +21,7 @@ def flat(prefix, d, out, keep=lambda k: True):
 
 
 def scoreboard(run_dir):
-    ev = [p for p in glob.glob(os.path.join(run_dir, "events_*.json"))]
+    ev = [p for p in glob.glob(os.path.join(run_dir, "events_*.json")) if not p.endswith("_dopamine.json")]   # (Stage 137: the dopamine log is not a result)
     th = [p for p in glob.glob(os.path.join(run_dir, "think_*.json"))]
     if len(ev) != 1:
         raise SystemExit(f"{run_dir}: expected one events_*.json, found {len(ev)}")

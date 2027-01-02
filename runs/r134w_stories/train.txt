@@ -1,0 +1,117 @@
+built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
+reading network: /home/runner/work/Human-Brain/Human-Brain/runs/r134w_long_reader/long_reader_s0.pt
+made-up names, e.g. ['droolin', 'prinelle', 'pebroockwick', 'gebeko', 'koowornut', 'kleeg'] (training) ['daffnut', 'sewoolet', 'loopreeffet', 'plitainin', 'pooreepet', 'grepoobin'] (test)
+training with clutter up to 200 sentences; filler to draw from: 35383
+not carried over (size changed): []
+<All keys matched successfully>
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/b125_understanding/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_b125_s0.pt
+/home/claude/synthetic-connectome/scripts/hippo_events.py:1315: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_new.cpp:249.)
+  if ix: loss = loss + ((net.space["delta"][ix] - torch.tensor([np.sum([MOVES[w] for w in items[i]["ans"]], 0) for i in ix], dtype=torch.float32)) ** 2).sum(-1).mean()
+{'questions': 16000, 'minutes': 8.4, 'loss': 5.307}
+{'questions': 32000, 'minutes': 18.1, 'loss': 2.551}
+{'questions': 48000, 'minutes': 27.6, 'loss': 1.926}
+{'questions': 64000, 'minutes': 37.2, 'loss': 0.009}
+task weights [0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045, 0.045] errors [0.02, 0.11, 0.12, 0.16, 0.02, 0.02, 0.16, 0.02, 0.0, 0.02, 0.05, 0.02, 0.05, 0.02, 0.0, 0.06, 0.17, 0.09, 0.33, 0.0, 0.02, 0.27]
+{'questions': 80000, 'minutes': 47.1, 'loss': 4.767}
+{'questions': 96000, 'minutes': 56.7, 'loss': 4.194}
+{'questions': 112000, 'minutes': 66.5, 'loss': 5.667}
+{'questions': 128000, 'minutes': 75.8, 'loss': 4.451}
+task weights [0.031, 0.053, 0.057, 0.064, 0.031, 0.031, 0.064, 0.031, 0.027, 0.031, 0.038, 0.031, 0.038, 0.031, 0.027, 0.042, 0.068, 0.049, 0.105, 0.027, 0.031, 0.09] errors [0.0, 0.08, 0.08, 0.05, 0.05, 0.03, 0.16, 0.11, 0.0, 0.02, 0.11, 0.0, 0.11, 0.08, 0.0, 0.02, 0.09, 0.08, 0.2, 0.02, 0.02, 0.2]
+{'questions': 144000, 'minutes': 85.7, 'loss': 2.354}
+{'questions': 160000, 'minutes': 94.7, 'loss': 0.103}
+{'questions': 176000, 'minutes': 104.2, 'loss': 3.247}
+{'questions': 192000, 'minutes': 114.0, 'loss': 0.04}
+task weights [0.028, 0.048, 0.048, 0.04, 0.04, 0.036, 0.069, 0.056, 0.028, 0.032, 0.056, 0.028, 0.056, 0.048, 0.028, 0.032, 0.052, 0.048, 0.081, 0.032, 0.032, 0.081] errors [0.02, 0.06, 0.16, 0.05, 0.05, 0.02, 0.11, 0.0, 0.0, 0.02, 0.0, 0.02, 0.02, 0.09, 0.0, 0.02, 0.11, 0.08, 0.12, 0.02, 0.03, 0.22]
+{'questions': 208000, 'minutes': 123.2, 'loss': 5.144}
+{'questions': 224000, 'minutes': 132.7, 'loss': 3.585}
+{'questions': 240000, 'minutes': 142.3, 'loss': 2.963}
+{'questions': 256000, 'minutes': 151.5, 'loss': 3.313}
+task weights [0.034, 0.048, 0.077, 0.043, 0.043, 0.034, 0.062, 0.029, 0.029, 0.034, 0.029, 0.034, 0.034, 0.058, 0.029, 0.034, 0.062, 0.053, 0.067, 0.034, 0.038, 0.096] errors [0.0, 0.06, 0.05, 0.05, 0.03, 0.02, 0.06, 0.05, 0.02, 0.0, 0.02, 0.03, 0.03, 0.08, 0.0, 0.0, 0.25, 0.08, 0.09, 0.0, 0.0, 0.19]
+{'questions': 272000, 'minutes': 161.0, 'loss': 0.008}
+{'questions': 288000, 'minutes': 170.6, 'loss': 3.811}
+{'questions': 304000, 'minutes': 180.0, 'loss': 0.751}
+{'questions': 320000, 'minutes': 189.8, 'loss': 0.097}
+task weights [0.029, 0.05, 0.045, 0.045, 0.039, 0.034, 0.05, 0.045, 0.034, 0.029, 0.034, 0.039, 0.039, 0.055, 0.029, 0.029, 0.111, 0.055, 0.06, 0.029, 0.029, 0.09] errors [0.0, 0.05, 0.12, 0.03, 0.05, 0.0, 0.08, 0.05, 0.0, 0.02, 0.02, 0.0, 0.03, 0.05, 0.0, 0.03, 0.09, 0.08, 0.02, 0.0, 0.02, 0.16]
+{'questions': 336000, 'minutes': 199.4, 'loss': 3.248}
+{'questions': 352000, 'minutes': 208.8, 'loss': 3.234}
+{'questions': 368000, 'minutes': 218.4, 'loss': 0.006}
+{'questions': 384000, 'minutes': 227.9, 'loss': 2.056}
+task weights [0.03, 0.048, 0.078, 0.042, 0.048, 0.03, 0.06, 0.048, 0.03, 0.036, 0.036, 0.03, 0.042, 0.048, 0.03, 0.042, 0.066, 0.06, 0.036, 0.03, 0.036, 0.09] errors [0.0, 0.05, 0.09, 0.0, 0.03, 0.0, 0.08, 0.03, 0.0, 0.02, 0.0, 0.0, 0.03, 0.06, 0.0, 0.02, 0.09, 0.08, 0.03, 0.0, 0.03, 0.16]
+{'questions': 400000, 'minutes': 237.5, 'loss': 2.255}
+{'questions': 416000, 'minutes': 247.2, 'loss': 0.985}
+{'questions': 432000, 'minutes': 257.0, 'loss': 3.576}
+{'questions': 448000, 'minutes': 266.5, 'loss': 3.832}
+task weights [0.031, 0.05, 0.069, 0.031, 0.043, 0.031, 0.062, 0.043, 0.031, 0.037, 0.031, 0.031, 0.043, 0.056, 0.031, 0.037, 0.069, 0.062, 0.043, 0.031, 0.043, 0.094] errors [0.0, 0.05, 0.08, 0.0, 0.03, 0.02, 0.06, 0.03, 0.0, 0.02, 0.02, 0.0, 0.03, 0.08, 0.0, 0.02, 0.09, 0.08, 0.02, 0.0, 0.02, 0.17]
+{'questions': 464000, 'minutes': 276.5, 'loss': 1.101}
+{'questions': 480000, 'minutes': 286.4, 'loss': 4.488}
+qa1_single-supporting-fact {'after_1': 0.996, 'after_2': 0.991, 'after_3': 1.0, 'after_4': 1.0, 'after_5': 1.0, 'sure0.9': {'acc': 0.994, 'mean_thoughts': 2.01}, 'sure0.99': {'acc': 0.996, 'mean_thoughts': 2.03}, 'second_try': {'wrong': 4, 'right_on_second': 0.75, 'after_two_tries': 0.999}}
+qa2_two-supporting-facts {'after_1': 0.169, 'after_2': 0.955, 'after_3': 0.955, 'after_4': 0.96, 'after_5': 0.961, 'sure0.9': {'acc': 0.959, 'mean_thoughts': 2.17}, 'sure0.99': {'acc': 0.96, 'mean_thoughts': 3.34}, 'second_try': {'wrong': 40, 'right_on_second': 0.75, 'after_two_tries': 0.99}}
+qa3_three-supporting-facts {'after_1': 0.217, 'after_2': 0.223, 'after_3': 0.924, 'after_4': 0.927, 'after_5': 0.927, 'sure0.9': {'acc': 0.927, 'mean_thoughts': 3.26}, 'sure0.99': {'acc': 0.927, 'mean_thoughts': 4.55}, 'second_try': {'wrong': 73, 'right_on_second': 0.4795, 'after_two_tries': 0.962}}
+qa4_two-arg-relations {'after_1': 0.968, 'after_2': 0.98, 'after_3': 0.983, 'after_4': 0.984, 'after_5': 0.983, 'sure0.9': {'acc': 0.983, 'mean_thoughts': 2.15}, 'sure0.99': {'acc': 0.983, 'mean_thoughts': 3.04}, 'second_try': {'wrong': 17, 'right_on_second': 0.8235, 'after_two_tries': 0.997}}
+qa5_three-arg-relations {'after_1': 0.945, 'after_2': 0.987, 'after_3': 0.993, 'after_4': 0.994, 'after_5': 0.994, 'sure0.9': {'acc': 0.991, 'mean_thoughts': 2.02}, 'sure0.99': {'acc': 0.992, 'mean_thoughts': 3.06}, 'second_try': {'wrong': 8, 'right_on_second': 0.75, 'after_two_tries': 0.998}}
+qa6_yes-no-questions {'after_1': 0.9, 'after_2': 0.989, 'after_3': 0.988, 'after_4': 0.986, 'after_5': 0.987, 'sure0.9': {'acc': 0.987, 'mean_thoughts': 2.04}, 'sure0.99': {'acc': 0.987, 'mean_thoughts': 3.06}, 'second_try': {'wrong': 13, 'right_on_second': 1.0, 'after_two_tries': 1.0}}
+qa7_counting {'after_1': 0.535, 'after_2': 0.819, 'after_3': 0.852, 'after_4': 0.902, 'after_5': 0.919, 'sure0.9': {'acc': 0.898, 'mean_thoughts': 3.14}, 'sure0.99': {'acc': 0.919, 'mean_thoughts': 3.98}, 'second_try': {'wrong': 81, 'right_on_second': 0.9012, 'after_two_tries': 0.992}}
+qa8_lists-sets {'after_1': 0.565, 'after_2': 0.868, 'after_3': 0.931, 'after_4': 0.952, 'after_5': 0.95, 'sure0.9': {'acc': 0.928, 'mean_thoughts': 2.67}, 'sure0.99': {'acc': 0.95, 'mean_thoughts': 4.66}, 'second_try': {'wrong': 50, 'right_on_second': 0.5, 'after_two_tries': 0.975}}
+qa9_simple-negation {'after_1': 0.928, 'after_2': 0.991, 'after_3': 0.991, 'after_4': 0.991, 'after_5': 0.991, 'sure0.9': {'acc': 0.991, 'mean_thoughts': 2.02}, 'sure0.99': {'acc': 0.991, 'mean_thoughts': 2.7}, 'second_try': {'wrong': 9, 'right_on_second': 1.0, 'after_two_tries': 1.0}}
+qa10_indefinite-knowledge {'after_1': 0.819, 'after_2': 0.979, 'after_3': 0.982, 'after_4': 0.982, 'after_5': 0.982, 'sure0.9': {'acc': 0.982, 'mean_thoughts': 2.13}, 'sure0.99': {'acc': 0.982, 'mean_thoughts': 3.32}, 'second_try': {'wrong': 18, 'right_on_second': 0.9444, 'after_two_tries': 0.999}}
+qa11_basic-coreference {'after_1': 0.0, 'after_2': 0.998, 'after_3': 0.996, 'after_4': 0.996, 'after_5': 0.996, 'sure0.9': {'acc': 0.997, 'mean_thoughts': 2.0}, 'sure0.99': {'acc': 0.997, 'mean_thoughts': 2.1}, 'second_try': {'wrong': 3, 'right_on_second': 0.3333, 'after_two_tries': 0.998}}
+qa12_conjunction {'after_1': 0.997, 'after_2': 0.998, 'after_3': 1.0, 'after_4': 1.0, 'after_5': 0.999, 'sure0.9': {'acc': 1.0, 'mean_thoughts': 2.03}, 'sure0.99': {'acc': 0.999, 'mean_thoughts': 2.36}, 'second_try': {'wrong': 1, 'right_on_second': 1.0, 'after_two_tries': 1.0}}
+qa13_compound-coreference {'after_1': 0.0, 'after_2': 0.998, 'after_3': 0.998, 'after_4': 0.998, 'after_5': 0.998, 'sure0.9': {'acc': 0.999, 'mean_thoughts': 2.0}, 'sure0.99': {'acc': 0.998, 'mean_thoughts': 2.23}, 'second_try': {'wrong': 2, 'right_on_second': 1.0, 'after_two_tries': 1.0}}
+qa14_time-reasoning {'after_1': 0.016, 'after_2': 0.951, 'after_3': 0.96, 'after_4': 0.96, 'after_5': 0.96, 'sure0.9': {'acc': 0.955, 'mean_thoughts': 2.18}, 'sure0.99': {'acc': 0.959, 'mean_thoughts': 3.02}, 'second_try': {'wrong': 41, 'right_on_second': 0.4634, 'after_two_tries': 0.978}}
+qa15_basic-deduction {'after_1': 0.218, 'after_2': 1.0, 'after_3': 1.0, 'after_4': 1.0, 'after_5': 1.0, 'sure0.9': {'acc': 1.0, 'mean_thoughts': 2.0}, 'sure0.99': {'acc': 1.0, 'mean_thoughts': 2.16}}
+qa16_basic-induction {'after_1': 0.343, 'after_2': 0.6, 'after_3': 0.99, 'after_4': 0.992, 'after_5': 0.992, 'sure0.9': {'acc': 0.987, 'mean_thoughts': 3.46}, 'sure0.99': {'acc': 0.992, 'mean_thoughts': 4.18}, 'second_try': {'wrong': 8, 'right_on_second': 0.5, 'after_two_tries': 0.996}}
+qa17_positional-reasoning {'after_1': 0.606, 'after_2': 0.831, 'after_3': 0.886, 'after_4': 0.89, 'after_5': 0.892, 'sure0.9': {'acc': 0.89, 'mean_thoughts': 3.31}, 'sure0.99': {'acc': 0.892, 'mean_thoughts': 4.52}, 'second_try': {'wrong': 108, 'right_on_second': 1.0, 'after_two_tries': 1.0}}
+qa18_size-reasoning {'after_1': 0.852, 'after_2': 0.959, 'after_3': 0.961, 'after_4': 0.96, 'after_5': 0.961, 'sure0.9': {'acc': 0.961, 'mean_thoughts': 2.22}, 'sure0.99': {'acc': 0.961, 'mean_thoughts': 2.7}, 'second_try': {'wrong': 39, 'right_on_second': 1.0, 'after_two_tries': 1.0}}
+qa19_path-finding {'after_1': 0.072, 'after_2': 0.535, 'after_3': 0.978, 'after_4': 0.988, 'after_5': 0.991, 'sure0.9': {'acc': 0.988, 'mean_thoughts': 3.75}, 'sure0.99': {'acc': 0.991, 'mean_thoughts': 4.99}, 'second_try': {'wrong': 9, 'right_on_second': 0.7778, 'after_two_tries': 0.998}}
+qa20_agents-motivations {'after_1': 0.997, 'after_2': 0.999, 'after_3': 1.0, 'after_4': 1.0, 'after_5': 1.0, 'sure0.9': {'acc': 1.0, 'mean_thoughts': 2.01}, 'sure0.99': {'acc': 1.0, 'mean_thoughts': 2.02}}
+qa21_nested-containers {'after_1': 0.4308, 'after_2': 0.5842, 'after_3': 0.6967, 'after_4': 0.8133, 'after_5': 0.9025, 'sure0.9': {'acc': 0.9042, 'mean_thoughts': 3.49}, 'sure0.99': {'acc': 0.9042, 'mean_thoughts': 3.64}, 'second_try': {'wrong': 115, 'right_on_second': 0.4522, 'after_two_tries': 0.9475}, 'by_recalls': {1: {'n': 199, 'after_1': 1.0, 'after_2': 1.0, 'after_3': 1.0, 'after_4': 1.0, 'after_5': 1.0, 'sure': 1.0, 'thoughts': 2.04, 'links_all_right': 1.0, 'link_right': [1.0]}, 2: {'n': 195, 'after_1': 0.364, 'after_2': 1.0, 'after_3': 0.99, 'after_4': 0.99, 'after_5': 0.99, 'sure': 1.0, 'thoughts': 2.06, 'links_all_right': 1.0, 'link_right': [1.0, 1.0]}, 3: {'n': 190, 'after_1': 0.305, 'after_2': 0.332, 'after_3': 0.995, 'after_4': 0.995, 'after_5': 0.995, 'sure': 0.995, 'thoughts': 3.17, 'links_all_right': 0.989, 'link_right': [1.0, 1.0, 0.989]}, 4: {'n': 220, 'after_1': 0.282, 'after_2': 0.391, 'after_3': 0.386, 'after_4': 0.982, 'after_5': 0.959, 'sure': 0.959, 'thoughts': 4.46, 'links_all_right': 0.941, 'link_right': [1.0, 1.0, 0.955, 0.982]}, 5: {'n': 198, 'after_1': 0.298, 'after_2': 0.394, 'after_3': 0.364, 'after_4': 0.404, 'after_5': 0.944, 'sure': 0.944, 'thoughts': 4.99, 'links_all_right': 0.859, 'link_right': [1.0, 0.995, 0.965, 0.889, 0.924]}, 6: {'n': 198, 'after_1': 0.343, 'after_2': 0.404, 'after_3': 0.495, 'after_4': 0.5, 'after_5': 0.525, 'sure': 0.525, 'thoughts': 4.98, 'links_all_right': 0.722, 'link_right': [1.0, 0.995, 0.96, 0.864, 0.742]}}}
+qa22_tomi {'after_1': 0.6775, 'after_2': 0.7799, 'after_3': 0.7906, 'after_4': 0.7928, 'after_5': 0.7926, 'sure0.9': {'acc': 0.7916, 'mean_thoughts': 3.73}, 'sure0.99': {'acc': 0.7923, 'mean_thoughts': 4.77}, 'second_try': {'wrong': 1245, 'right_on_second': 0.2297, 'after_two_tries': 0.84}}
+qa1_single-supporting-fact 1.0 [0.999]
+qa2_two-supporting-facts 0.961 [0.97, 0.949]
+qa3_three-supporting-facts 0.928 [0.991, 0.932, 0.901]
+qa4_two-arg-relations 0.989 [0.963]
+qa5_three-arg-relations 0.993 [0.941]
+qa6_yes-no-questions 0.987 [0.987]
+qa7_counting 0.919 [0.985, 0.883, 0.767, 0.837, 0.968]
+qa8_lists-sets 0.95 [0.999, 0.921, 0.763, 0.783, 0.737]
+qa9_simple-negation 0.991 [0.991]
+qa10_indefinite-knowledge 0.982 [0.985]
+qa11_basic-coreference 0.996 [1.0, 0.997]
+qa12_conjunction 0.999 [1.0]
+qa13_compound-coreference 0.996 [1.0, 0.999]
+qa14_time-reasoning 0.957 [0.973, 0.943]
+qa15_basic-deduction 1.0 [1.0, 1.0]
+qa16_basic-induction 0.99 [0.999, 0.967, 0.973]
+qa17_positional-reasoning 0.892 [0.998, 0.998]
+qa18_size-reasoning 0.961 [0.653, 0.812]
+qa19_path-finding 0.991 [0.676, 0.987]
+qa20_agents-motivations 1.0 [1.0]
+qa21_nested-containers 0.9158 [1.0, 0.999, 0.969, 0.938, 0.924]
+qa22_tomi 0.7923 None
+speech: {}
+examples: {}
+{'passages': {'1': 0.2874, '2': 0.2418, '3': 0.26, '4': 0.2733, '5': 0.2433, '6': 0.2633, '7+': 0.23}, 'passages_reader': {'1': 0.4483, '2': 0.4508, '3': 0.3867, '4': 0.4267, '5': 0.3333, '6': 0.3433, '7+': 0.3233}, 'passages_both': {'1': 0.4406, '2': 0.4713, '3': 0.3567, '4': 0.4133, '5': 0.3767, '6': 0.4, '7+': 0.36}, 'passages_most_frequent': {'1': 0.1762, '2': 0.2869, '3': 0.2967, '4': 0.2833, '5': 0.2367, '6': 0.3233, '7+': 0.2733}}
+tomi {'group: first order, false belief': 0.1386, 'group: first order, true belief': 0.8821, 'group: memory': 0.956, 'group: reality': 0.98, 'group: second order, false belief': 0.0655, 'group: second order, true belief': 0.9095}
+haystack 50 mean 0.937 {'qa1_single-supporting-fact': 0.9667, 'qa2_two-supporting-facts': 0.91, 'qa3_three-supporting-facts': 0.9133, 'qa4_two-arg-relations': 0.9167, 'qa5_three-arg-relations': 0.99, 'qa6_yes-no-questions': 0.9667, 'qa7_counting': 0.88, 'qa8_lists-sets': 0.98, 'qa9_simple-negation': 0.99, 'qa10_indefinite-knowledge': 0.9533, 'qa11_basic-coreference': 0.9167, 'qa12_conjunction': 0.98, 'qa13_compound-coreference': 0.9567, 'qa14_time-reasoning': 0.9567, 'qa15_basic-deduction': 1.0, 'qa16_basic-induction': 0.98, 'qa17_positional-reasoning': 0.8, 'qa18_size-reasoning': 0.94, 'qa19_path-finding': 0.9567, 'qa20_agents-motivations': 1.0, 'qa21_nested-containers': 0.8733, 'qa22_tomi': 0.7867}
+haystack 100 mean 0.9318 {'qa1_single-supporting-fact': 0.9767, 'qa2_two-supporting-facts': 0.8933, 'qa3_three-supporting-facts': 0.88, 'qa4_two-arg-relations': 0.9267, 'qa5_three-arg-relations': 0.9667, 'qa6_yes-no-questions': 0.9633, 'qa7_counting': 0.8667, 'qa8_lists-sets': 0.9667, 'qa9_simple-negation': 0.9733, 'qa10_indefinite-knowledge': 0.94, 'qa11_basic-coreference': 0.92, 'qa12_conjunction': 0.98, 'qa13_compound-coreference': 0.95, 'qa14_time-reasoning': 0.9333, 'qa15_basic-deduction': 0.9967, 'qa16_basic-induction': 0.9833, 'qa17_positional-reasoning': 0.8033, 'qa18_size-reasoning': 0.9567, 'qa19_path-finding': 0.93, 'qa20_agents-motivations': 1.0, 'qa21_nested-containers': 0.8833, 'qa22_tomi': 0.81}
+haystack 200 mean 0.9232 {'qa1_single-supporting-fact': 0.9867, 'qa2_two-supporting-facts': 0.88, 'qa3_three-supporting-facts': 0.8133, 'qa4_two-arg-relations': 0.9267, 'qa5_three-arg-relations': 0.9767, 'qa6_yes-no-questions': 0.9633, 'qa7_counting': 0.8467, 'qa8_lists-sets': 0.9667, 'qa9_simple-negation': 0.9633, 'qa10_indefinite-knowledge': 0.9367, 'qa11_basic-coreference': 0.9167, 'qa12_conjunction': 0.9733, 'qa13_compound-coreference': 0.9367, 'qa14_time-reasoning': 0.94, 'qa15_basic-deduction': 0.99, 'qa16_basic-induction': 0.9733, 'qa17_positional-reasoning': 0.7767, 'qa18_size-reasoning': 0.9533, 'qa19_path-finding': 0.93, 'qa20_agents-motivations': 0.99, 'qa21_nested-containers': 0.8767, 'qa22_tomi': 0.7933}
+haystack 400 mean 0.8988 {'qa1_single-supporting-fact': 0.9733, 'qa2_two-supporting-facts': 0.8933, 'qa3_three-supporting-facts': 0.8267, 'qa4_two-arg-relations': 0.9133, 'qa5_three-arg-relations': 0.9867, 'qa6_yes-no-questions': 0.9167, 'qa7_counting': 0.8267, 'qa8_lists-sets': 0.93, 'qa9_simple-negation': 0.9433, 'qa10_indefinite-knowledge': 0.8833, 'qa11_basic-coreference': 0.9, 'qa12_conjunction': 0.9567, 'qa13_compound-coreference': 0.9433, 'qa14_time-reasoning': 0.8933, 'qa15_basic-deduction': 0.96, 'qa16_basic-induction': 0.9367, 'qa17_positional-reasoning': 0.7367, 'qa18_size-reasoning': 0.9333, 'qa19_path-finding': 0.8933, 'qa20_agents-motivations': 0.9567, 'qa21_nested-containers': 0.8267, 'qa22_tomi': 0.7433}
+novel names: qa1_single-supporting-fact {'n': 1000, 'acc': 0.941, 'copied': 1.0, 'gate': 0.9991, 'pointer_right': 0.941}
+novel names: qa2_two-supporting-facts {'n': 1000, 'acc': 0.879, 'copied': 0.994, 'gate': 0.9729, 'pointer_right': 0.879}
+novel names: qa3_three-supporting-facts {'n': 1000, 'acc': 0.807, 'copied': 0.624, 'gate': 0.5992, 'pointer_right': 0.808}
+novel names: qa5_three-arg-relations {'n': 1000, 'acc': 0.946, 'copied': 0.996, 'gate': 0.992, 'pointer_right': 0.946, 'n_off_list': 670, 'acc_off_list': 0.9313}
+novel names: qa6_yes-no-questions {'n': 1000, 'acc': 0.937, 'copied': 0.0, 'gate': 0.0003, 'pointer_right': 0.0}
+novel names: qa7_counting {'n': 1000, 'acc': 0.845, 'copied': 0.0, 'gate': 0.0004, 'pointer_right': 0.0}
+novel names: qa8_lists-sets {'n': 1000, 'acc': 0.918, 'copied': 0.0, 'gate': 0.0041, 'pointer_right': 0.575}
+novel names: qa9_simple-negation {'n': 1000, 'acc': 0.954, 'copied': 0.0, 'gate': 0.0001, 'pointer_right': 0.353}
+novel names: qa10_indefinite-knowledge {'n': 1000, 'acc': 0.903, 'copied': 0.0, 'gate': 0.0007, 'pointer_right': 0.0}
+novel names: qa11_basic-coreference {'n': 1000, 'acc': 0.961, 'copied': 1.0, 'gate': 0.9935, 'pointer_right': 0.961}
+novel names: qa12_conjunction {'n': 1000, 'acc': 0.875, 'copied': 1.0, 'gate': 0.9969, 'pointer_right': 0.875}
+novel names: qa13_compound-coreference {'n': 1000, 'acc': 0.964, 'copied': 0.991, 'gate': 0.9815, 'pointer_right': 0.964}
+novel names: qa14_time-reasoning {'n': 1000, 'acc': 0.879, 'copied': 0.989, 'gate': 0.9676, 'pointer_right': 0.879}
+novel names: qa15_basic-deduction {'n': 1000, 'acc': 0.965, 'copied': 0.0, 'gate': 0.0029, 'pointer_right': 0.618}
+novel names: qa16_basic-induction {'n': 1000, 'acc': 0.889, 'copied': 0.994, 'gate': 0.9837, 'pointer_right': 0.889}
+novel names: qa20_agents-motivations {'n': 1000, 'acc': 0.979, 'copied': 0.522, 'gate': 0.4975, 'pointer_right': 0.685}
+novel names: qa22_tomi {'n': 4812, 'acc': 0.7816, 'copied': 0.0012, 'gate': 0.0009, 'pointer_right': 0.0}
+novel names, world: {'world_carried': {'n': 500, 'acc': 0.97, 'copied': 0.998, 'gate': 0.9824, 'pointer_right': 0.97}, 'world_who_has': {'n': 250, 'acc': 0.992, 'copied': 0.988, 'gate': 0.9829, 'pointer_right': 0.992}, 'world_where_person': {'n': 250, 'acc': 0.944, 'copied': 1.0, 'gate': 0.9983, 'pointer_right': 0.944}}
+{"seed": 0, "questions": 480000, "tasks": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 0.961, "qa3_three-supporting-facts": 0.928, "qa4_two-arg-relations": 0.989, "qa5_three-arg-relations": 0.993, "qa6_yes-no-questions": 0.987, "qa7_counting": 0.919, "qa8_lists-sets": 0.95, "qa9_simple-negation": 0.991, "qa10_indefinite-knowledge": 0.982, "qa11_basic-coreference": 0.996, "qa12_conjunction": 0.999, "qa13_compound-coreference": 0.996, "qa14_time-reasoning": 0.957, "qa15_basic-deduction": 1.0, "qa16_basic-induction": 0.99, "qa17_positional-reasoning": 0.892, "qa18_size-reasoning": 0.961, "qa19_path-finding": 0.991, "qa20_agents-motivations": 1.0, "qa21_nested-containers": 0.9158, "qa22_tomi": 0.7923}, "step_hits": {"qa1_single-supporting-fact": [0.999], "qa2_two-supporting-facts": [0.97, 0.949], "qa3_three-supporting-facts": [0.991, 0.932, 0.901], "qa4_two-arg-relations": [0.963], "qa5_three-arg-relations": [0.941], "qa6_yes-no-questions": [0.987], "qa7_counting": [0.985, 0.883, 0.767, 0.837, 0.968], "qa8_lists-sets": [0.999, 0.921, 0.763, 0.783, 0.737], "qa9_simple-negation": [0.991], "qa10_indefinite-knowledge": [0.985], "qa11_basic-coreference": [1.0, 0.997], "qa12_conjunction": [1.0], "qa13_compound-coreference": [1.0, 0.999], "qa14_time-reasoning": [0.973, 0.943], "qa15_basic-deduction": [1.0, 1.0], "qa16_basic-induction": [0.999, 0.967, 0.973], "qa17_positional-reasoning": [0.998, 0.998], "qa18_size-reasoning": [0.653, 0.812], "qa19_path-finding": [0.676, 0.987], "qa20_agents-motivations": [1.0], "qa21_nested-containers": [1.0, 0.999, 0.969, 0.938, 0.924]}, "config": {"reader": "stage 73", "sup": 1, "roles": true, "sem": false, "space": true, "space_sup": true, "entities": false, "reward": false, "hindsight": false, "passages": true, "one_answer_list": 92, "hops": 5, "tag": "events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_r134w_stories_", "n_params": 2838398, "copy": 1, "novel": 1}, "speech": {}, "speech_examples": {}, "passed_95": 17, "mean_error": 3.68, "recipe": {"wd": 0.0, "sched": "cos", "drop": 0.0, "mix": true, "prio": true, "fade": 0.0, "aug": 0.0, "val": true, "rel": 0, "daystamp": false, "speak": true, "know": true, "monitor": true, "wm": 4, "think": false, "conclude": false, "seq": true}, "val": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 0.963, "qa3_three-supporting-facts": 0.919, "qa4_two-arg-relations": 0.988, "qa5_three-arg-relations": 0.993, "qa6_yes-no-questions": 0.991, "qa7_counting": 0.928, "qa8_lists-sets": 0.96, "qa9_simple-negation": 0.989, "qa10_indefinite-knowledge": 0.986, "qa11_basic-coreference": 0.999, "qa12_conjunction": 0.999, "qa13_compound-coreference": 0.996, "qa14_time-reasoning": 0.958, "qa15_basic-deduction": 1.0, "qa16_basic-induction": 0.992, "qa17_positional-reasoning": 0.889, "qa18_size-reasoning": 0.951, "qa19_path-finding": 0.978, "qa20_agents-motivations": 1.0, "qa21_nested-containers": 0.986, "qa22_tomi": 0.8548}, "val_mea

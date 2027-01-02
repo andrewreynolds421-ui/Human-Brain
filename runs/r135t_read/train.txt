@@ -1,0 +1,64 @@
+built {'page_nouns_det': 0.975, 'page_nouns_refl_number': 0.9975, 'page_nouns_refl_gender': 1.0, 'page_nouns_refl_across': 0.985, 'page_nouns_npi': 1.0, 'page_nouns_npi_scope': 0.055, 'page_nouns_gap_wh': 0.99, 'page_nouns_gap_that': 1.0, 'page_nouns_aux_agree_relative': 0.9575, 'page_nouns_verb_agree_relative': 0.7075, 'page_nouns_who_gap': 0.735, 'page_nouns_name_reflexive': 0.9625, 'page_nouns_question_ever': 0.0325, 'held_out_nouns_det': 0.8825, 'held_out_nouns_refl_number': 0.98, 'held_out_nouns_refl_gender': 1.0, 'held_out_nouns_refl_across': 0.8725, 'held_out_nouns_npi': 1.0, 'held_out_nouns_npi_scope': 0.31, 'held_out_nouns_gap_wh': 0.9525, 'held_out_nouns_gap_that': 0.98, 'held_out_nouns_aux_agree_relative': 0.825, 'held_out_nouns_verb_agree_relative': 0.7025, 'held_out_nouns_who_gap': 0.535, 'held_out_nouns_name_reflexive': 0.9625, 'held_out_nouns_question_ever': 0.0325}
+reading network: /home/runner/work/Human-Brain/Human-Brain/runs/r134_long_reader/long_reader_s0.pt
+VOCAB_GROW: 5000 new words, 50000 names read as names
+reading kinds: {61: (120000, 1000), 62: (120000, 1000), 63: (23782, 2000), 64: (12004, 1326)} (train, test items); {'articles_read': 286945, 'pages_used': 136978, 'download_s': 69.0, 'parse_s': 135.8, 'rss_mb_after': 1831, 'squad_train': {'questions': 80319, 'one_word_answers': 23782, 'share_one_word': 0.296, 'paragraphs_used': 12027, 'questions_on_too_long_paragraphs': 7280, 'download_s': 0.2}, 'squad_test': {'questions': 9490, 'one_word_answers': 2729, 'share_one_word': 0.288, 'paragraphs_used': 1329, 'questions_on_too_long_paragraphs': 1080, 'download_s': 0.1}, 'squad_build_s': 3.4} answers read as {'grown_row': 0.123, 'known': 0.485, 'name_row': 0.115, 'unknown': 0.278}
+yardsticks on the test pages (hand-written, not VEGA): {'wiki_cloze': {'page_most_frequent_word': 0.33, 'matcher_answer': 0.999, 'matcher_nearest': 0.999, 'matcher_source': 0.996}, 'wiki_two_pages': {'page_most_frequent_word': 0.119, 'matcher_answer': 0.999, 'matcher_nearest': 0.999, 'matcher_source': 0.997}, 'squad_one': {'page_most_frequent_word': 0.066, 'matcher_answer': 0.1045, 'matcher_nearest': 0.201, 'matcher_source': 0.7895}, 'squad_two': {'page_most_frequent_word': 0.0256, 'matcher_answer': 0.0995, 'matcher_nearest': 0.1983, 'matcher_source': 0.77}}
+made-up names, e.g. ['droolin', 'prinelle', 'pebroockwick', 'gebeko', 'koowornut', 'kleeg'] (training) ['daffnut', 'sewoolet', 'loopreeffet', 'plitainin', 'pooreepet', 'grepoobin'] (test)
+widened from 5 to 8 thoughts: ['mix.weight', 'mix.bias', 'dec.0.weight', 'recw.weight', 'recw.bias', 'know.0.weight']
+not carried over (size changed): []
+<All keys matched successfully>
+warm start from /home/runner/work/Human-Brain/Human-Brain/runs/r134M_read/events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h5_wiki_r134M_read_s0.pt
+qa1_single-supporting-fact 1.0 [0.999]
+qa2_two-supporting-facts 0.991 [0.994, 0.986]
+qa3_three-supporting-facts 0.948 [0.999, 0.968, 0.928]
+qa4_two-arg-relations 0.998 [0.978]
+qa5_three-arg-relations 0.995 [0.984]
+qa6_yes-no-questions 0.991 [0.992]
+qa7_counting 0.941 [0.984, 0.938, 0.821, 0.773, 0.542, 0.786, 0.5, 1.0]
+qa8_lists-sets 0.959 [0.999, 0.938, 0.764, 0.763, 0.583, 1.0]
+qa9_simple-negation 0.998 [0.994]
+qa10_indefinite-knowledge 0.981 [0.982]
+qa11_basic-coreference 0.997 [1.0, 0.997]
+qa12_conjunction 1.0 [1.0]
+qa13_compound-coreference 0.998 [0.999, 0.998]
+qa14_time-reasoning 0.991 [0.993, 0.989]
+qa15_basic-deduction 1.0 [1.0, 1.0]
+qa16_basic-induction 0.998 [1.0, 0.987, 0.986]
+qa17_positional-reasoning 0.932 [1.0, 0.999]
+qa18_size-reasoning 0.976 [0.637, 0.87]
+qa19_path-finding 0.98 [0.712, 0.996]
+qa20_agents-motivations 1.0 [1.0]
+qa21_nested-containers 0.9717 [1.0, 0.998, 0.98, 0.943, 0.851, 0.803]
+wq61_wiki_cloze 0.589 [0.963]
+wq62_wiki_two_pages 0.567 [0.967]
+wq63_squad_one 0.3225 [0.594]
+wq64_squad_two 0.2851 [0.525]
+wiki reading: wq61_wiki_cloze {'n': 1000, 'acc': 0.589, 'source_right': 0.963, 'copied': 0.994, 'gate': 0.9923, 'pointer_right': 0.592, 'acc_answer_recurs': 0.5917, 'acc_answer_once': 0.5742, 'acc_capital': 0.6374, 'acc_reader_unknown': 0.6856, 'acc_when_source_right': 0.5929}
+wiki reading: wq62_wiki_two_pages {'n': 1000, 'acc': 0.567, 'source_right': 0.967, 'copied': 0.992, 'gate': 0.9911, 'pointer_right': 0.571, 'acc_answer_recurs': 0.5916, 'acc_answer_once': 0.4424, 'acc_capital': 0.6426, 'acc_reader_unknown': 0.6224, 'acc_when_source_right': 0.576, 'page_right': 0.997}
+wiki reading: wq63_squad_one {'n': 2000, 'acc': 0.3225, 'source_right': 0.594, 'copied': 0.996, 'gate': 0.9961, 'pointer_right': 0.323, 'acc_answer_recurs': 0.2998, 'acc_answer_once': 0.3285, 'acc_capital': 0.2325, 'acc_reader_unknown': 0.3771, 'acc_when_source_right': 0.4091}
+wiki reading: wq64_squad_two {'n': 1326, 'acc': 0.2851, 'source_right': 0.5249, 'copied': 0.9977, 'gate': 0.9975, 'pointer_right': 0.2851, 'acc_answer_recurs': 0.2405, 'acc_answer_once': 0.2976, 'acc_capital': 0.1941, 'acc_reader_unknown': 0.3268, 'acc_when_source_right': 0.3922, 'page_right': 0.862}
+speech: {}
+examples: {}
+{'passages': {'1': 0.3525, '2': 0.2787, '3': 0.2633, '4': 0.2633, '5': 0.27, '6': 0.27, '7+': 0.2633}, 'passages_reader': {'1': 0.4444, '2': 0.5, '3': 0.41, '4': 0.4267, '5': 0.3467, '6': 0.38, '7+': 0.3233}, 'passages_both': {'1': 0.5172, '2': 0.4549, '3': 0.4367, '4': 0.4533, '5': 0.41, '6': 0.3933, '7+': 0.36}, 'passages_most_frequent': {'1': 0.1762, '2': 0.2869, '3': 0.2967, '4': 0.2833, '5': 0.2367, '6': 0.3233, '7+': 0.2733}}
+novel names: qa1_single-supporting-fact {'n': 1000, 'acc': 0.95, 'copied': 0.771, 'gate': 0.7475, 'pointer_right': 0.95}
+novel names: qa2_two-supporting-facts {'n': 1000, 'acc': 0.91, 'copied': 0.746, 'gate': 0.7272, 'pointer_right': 0.91}
+novel names: qa3_three-supporting-facts {'n': 1000, 'acc': 0.858, 'copied': 0.643, 'gate': 0.6322, 'pointer_right': 0.851}
+novel names: qa5_three-arg-relations {'n': 1000, 'acc': 0.966, 'copied': 0.982, 'gate': 0.9779, 'pointer_right': 0.966, 'n_off_list': 670, 'acc_off_list': 0.9597}
+novel names: qa6_yes-no-questions {'n': 1000, 'acc': 0.958, 'copied': 0.0, 'gate': 0.0004, 'pointer_right': 0.0}
+novel names: qa7_counting {'n': 1000, 'acc': 0.829, 'copied': 0.002, 'gate': 0.0026, 'pointer_right': 0.0}
+novel names: qa8_lists-sets {'n': 1000, 'acc': 0.916, 'copied': 0.001, 'gate': 0.0025, 'pointer_right': 0.582}
+novel names: qa9_simple-negation {'n': 1000, 'acc': 0.955, 'copied': 0.0, 'gate': 0.0001, 'pointer_right': 0.353}
+novel names: qa10_indefinite-knowledge {'n': 1000, 'acc': 0.921, 'copied': 0.0, 'gate': 0.0009, 'pointer_right': 0.0}
+novel names: qa11_basic-coreference {'n': 1000, 'acc': 0.966, 'copied': 0.12, 'gate': 0.1409, 'pointer_right': 0.965}
+novel names: qa12_conjunction {'n': 1000, 'acc': 0.912, 'copied': 0.969, 'gate': 0.9603, 'pointer_right': 0.912}
+novel names: qa13_compound-coreference {'n': 1000, 'acc': 0.957, 'copied': 0.551, 'gate': 0.5439, 'pointer_right': 0.956}
+novel names: qa14_time-reasoning {'n': 1000, 'acc': 0.917, 'copied': 0.81, 'gate': 0.7943, 'pointer_right': 0.916}
+novel names: qa15_basic-deduction {'n': 1000, 'acc': 0.96, 'copied': 0.0, 'gate': 0.0, 'pointer_right': 0.616}
+novel names: qa16_basic-induction {'n': 1000, 'acc': 0.913, 'copied': 0.376, 'gate': 0.3849, 'pointer_right': 0.915}
+novel names: qa20_agents-motivations {'n': 1000, 'acc': 0.989, 'copied': 0.138, 'gate': 0.1572, 'pointer_right': 0.694}
+novel names: wq61_wiki_cloze {'n': 116, 'acc': 0.5517, 'copied': 0.9914, 'gate': 0.9912, 'pointer_right': 0.5517, 'n_off_list': 114, 'acc_off_list': 0.5614}
+novel names: wq62_wiki_two_pages {'n': 213, 'acc': 0.5775, 'copied': 0.9953, 'gate': 0.9943, 'pointer_right': 0.5822, 'n_off_list': 211, 'acc_off_list': 0.5735}
+novel names: wq63_squad_one {'n': 214, 'acc': 0.3785, 'copied': 1.0, 'gate': 0.9997, 'pointer_right': 0.3785, 'n_off_list': 206, 'acc_off_list': 0.3835}
+novel names: wq64_squad_two {'n': 273, 'acc': 0.3004, 'copied': 0.9963, 'gate': 0.9974, 'pointer_right': 0.3004, 'n_off_list': 268, 'acc_off_list': 0.3022}
+novel names, world: {'world_carried': {'n': 500, 'acc': 0.972, 'copied': 0.788, 'gate': 0.7566, 'pointer_right': 0.972}, 'world_who_has': {'n': 250, 'acc': 0.992, 'copied': 0.988, 'gate': 0.9774, 'pointer_right': 0.992}, 'world_where_person': {'n': 250, 'acc': 0.952, 'copied': 0.804, 'gate': 0.7782, 'pointer_right': 0.952}}
+{"seed": 0, "questions": 0, "tasks": {"qa1_single-supporting-fact": 1.0, "qa2_two-supporting-facts": 0.991, "qa3_three-supporting-facts": 0.948, "qa4_two-arg-relations": 0.998, "qa5_three-arg-relations": 0.995, "qa6_yes-no-questions": 0.991, "qa7_counting": 0.941, "qa8_lists-sets": 0.959, "qa9_simple-negation": 0.998, "qa10_indefinite-knowledge": 0.981, "qa11_basic-coreference": 0.997, "qa12_conjunction": 1.0, "qa13_compound-coreference": 0.998, "qa14_time-reasoning": 0.991, "qa15_basic-deduction": 1.0, "qa16_basic-induction": 0.998, "qa17_positional-reasoning": 0.932, "qa18_size-reasoning": 0.976, "qa19_path-finding": 0.98, "qa20_agents-motivations": 1.0, "qa21_nested-containers": 0.9717, "wq61_wiki_cloze": 0.589, "wq62_wiki_two_pages": 0.567, "wq63_squad_one": 0.3225, "wq64_squad_two": 0.2851}, "step_hits": {"qa1_single-supporting-fact": [0.999], "qa2_two-supporting-facts": [0.994, 0.986], "qa3_three-supporting-facts": [0.999, 0.968, 0.928], "qa4_two-arg-relations": [0.978], "qa5_three-arg-relations": [0.984], "qa6_yes-no-questions": [0.992], "qa7_counting": [0.984, 0.938, 0.821, 0.773, 0.542, 0.786, 0.5, 1.0], "qa8_lists-sets": [0.999, 0.938, 0.764, 0.763, 0.583, 1.0], "qa9_simple-negation": [0.994], "qa10_indefinite-knowledge": [0.982], "qa11_basic-coreference": [1.0, 0.997], "qa12_conjunction": [1.0], "qa13_compound-coreference": [0.999, 0.998], "qa14_time-reasoning": [0.993, 0.989], "qa15_basic-deduction": [1.0, 1.0], "qa16_basic-induction": [1.0, 0.987, 0.986], "qa17_positional-reasoning": [1.0, 0.999], "qa18_size-reasoning": [0.637, 0.87], "qa19_path-finding": [0.712, 0.996], "qa20_agents-motivations": [1.0], "qa21_nested-containers": [1.0, 0.998, 0.98, 0.943, 0.851, 0.803], "wq61_wiki_cloze": [0.963], "wq62_wiki_two_pages": [0.967], "wq63_squad_one": [0.594], "wq64_squad_two": [0.525]}, "config": {"reader": "stage 73", "sup": 1, "roles": true, "sem": false, "space": true, "space_sup": true, "entities": false, "reward": false, "hindsight": false, "passages": true, "one_answer_list": 62, "hops": 8, "tag": "events_sup1_roles_spacesup_val_cos_mix_prio_speak_know_monitor_wm4_seq_ponder_chain_h8_wiki_r135t_read_", "n_params": 3039239, "copy": 1, "novel": 1, "wiki_qa": 1}, "wiki": {"wq61_wiki_cloze": {"n": 1000, "acc": 0.589, "source_right": 0.963, "copied": 0.994, "gate": 0.9923, "pointer_right": 0.592, "acc_answer_recurs": 0.5917, "acc_answer_once": 0.5742, "acc_capital": 0.6374, "acc_reader_unknown": 0.6856, "acc_when_source_right": 0.5929}, "wq62_wiki_two_pages": {"n": 1000, "acc": 0.567, "source_right": 0.967, "copied": 0.992, "gate": 0.9911, "pointer_right": 0.571, "acc_answer_recurs": 0.5916, "acc_answer_once": 0.4424, "acc_capital": 0.6426, "acc_reader_unknown": 0.6224, "acc_when_source_right": 0.576, "page_right": 0.997}, "wq63_squad_one": {"n": 2000, "acc": 0.3225, "source_right": 0.594, "copied": 0.996, "gate": 0.9961, "pointer_right": 0.323, "acc_answer_recurs": 0.2998, "acc_answer_once": 0.3285, "acc_capital": 0.2325, "acc_reader_u

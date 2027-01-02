@@ -1,0 +1,137 @@
+# A TEST BUILD of the VEGA app with the new VEGA networks (Stage 146 baseline), started by a push of runs/app_test.json
+# on this branch. Linux package, its check and the screenshots only; no release. Results go to runs/app_test_new_vega/.
+# Below: the main workflow (vega-app.yml), otherwise unchanged.
+name: vega-app-test
+on:
+  push:
+    branches: [claude/project-thread-hauqvq]
+    paths: [runs/app_test.json]
+permissions:
+  contents: write
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: the reader (VEGA bundle) and the networks
+        run: |
+          git fetch -q --depth 1 origin vega-bundle && mkdir -p /tmp/b && git archive FETCH_HEAD | tar x -C /tmp/b
+          cd /tmp/b && sha256sum -c vega_hippo_bundle.tar.gz.sha256 --ignore-missing && cat vega_hippo_bundle.tar.gz.part* > b.tgz
+          tar xzf b.tgz home/claude/models/day_night/year4_cycle/books/awake_s0.pt && rm b.tgz
+          cd "$GITHUB_WORKSPACE" && pip install -q numpy
+          python models/release.py fetch v119_grow_vocab_s0 r134_long_reader $(python -c 'import sys;sys.path.insert(0,"synthetic-connectome/scripts");import vega_chat as V;print(" ".join(v["run"] for v in V.NETS.values()))')
+          # VEGA's ears (Stage 143) and eyes (Stage 144, seed batch 4), kept in models-archive (runs/senses_*/models.json)
+          python models/release.py fetch senses_ears senses_eyes
+          # 30 s of a held-out story (LeBel et al. 2023, OpenNeuro ds003020, CC0) to check the ears; its transcript is app/check/hear_check.txt
+          pip install -q soundfile
+          curl -sf --retry 4 -o /tmp/story.wav https://s3.amazonaws.com/openneuro.org/ds003020/stimuli/wheretheressmoke.wav
+          python -c "import soundfile as sf; x, fs = sf.read('/tmp/story.wav', dtype='float32'); sf.write('/tmp/hear_check.wav', x[20 * fs:50 * fs], fs)"
+          cp app/check/hear_check.txt /tmp/hear_check.txt
+          python app/assemble.py --reader /tmp/b/home/claude/models/day_night/year4_cycle/books/awake_s0.pt --out vega \
+            --ears runs/senses_ears/ears_vega_s0.pt --hear-sample /tmp/hear_check.wav --eyes runs/senses_eyes/eyes_vega_s0.pt
+      - name: each network's answer list, made from its own switches (compared with app/answers_*.json)
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p res && cd synthetic-connectome/scripts && D=$GITHUB_WORKSPACE/vega && R=$GITHUB_WORKSPACE/res && A=$GITHUB_WORKSPACE/app
+          for k in conversation stories reading; do
+            python vega_chat.py --export $k --data $D --out $R/answers_$k.json > $R/export_$k.log 2>&1 || { tail -5 $R/export_$k.log; echo "$k: not exported here (needs the bAbI lesson files); app list kept" | tee -a $R/answers_diff.txt; continue; }
+            python -c "import json,sys; a=json.load(open('$A/answers_$k.json'));b=json.load(open('$R/answers_$k.json')); print('$k', len(a), len(b), 'same' if a==b else 'DIFFERENT')" | tee -a $R/answers_diff.txt
+            cp $R/answers_$k.json $D/answers_$k.json
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: vega-data, path: vega, retention-days: 7}
+      - uses: actions/upload-artifact@v4
+        with: {name: res-gather, path: res, retention-days: 7}
+
+  build:
+    needs: gather
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # macOS (macos-14) is left out: on 16 Dec its jobs were cancelled without ever getting a machine
+          - {os: ubuntu-22.04, pkg: VEGA-linux, torch: "--index-url https://download.pytorch.org/whl/cpu"}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: app}
+      - uses: actions/download-artifact@v4
+        with: {name: vega-data, path: vega}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: libraries
+        run: |
+          pip install -q torch ${{ matrix.torch }}
+          pip install -q numpy pyinstaller scipy soundfile rapidfuzz pillow sounddevice
+          if [ "${{ runner.os }}" = Linux ]; then sudo apt-get install -y -q libportaudio2 > /dev/null || true; fi
+      - name: build
+        run: python app/build.py --data vega
+      - name: check the package (each network answers one question)
+        timeout-minutes: 20
+        run: |
+          case "${{ runner.os }}" in
+            Windows) EXE=dist/VEGA/VEGA.exe ;;
+            macOS)   EXE=dist/VEGA.app/Contents/MacOS/VEGA ;;
+            *)       EXE=dist/VEGA/VEGA ;;
+          esac
+          export VEGA_SEE_CHECK="$PWD/app/check/see_check.png" VEGA_SEE_EXPECT="$(cat app/check/see_check.txt)"   # a held-out COCO photo
+          "$EXE" --check "$PWD/check.json" || true
+          cat check.json; python -c "import json,sys; sys.exit(0 if json.load(open('check.json'))['ok'] else 1)"
+      - name: worker logs (if the check failed)
+        if: failure()
+        run: cat ~/.vega/worker_*.log || true
+      - name: package
+        run: |
+          mkdir -p out
+          case "${{ runner.os }}" in
+            Windows) (cd dist && 7z a -tzip -mx=5 "../out/${{ matrix.pkg }}.zip" VEGA > /dev/null) ;;
+            macOS)   (cd dist && ditto -c -k --keepParent VEGA.app "../out/${{ matrix.pkg }}.zip") ;;
+            *)       (cd dist && tar czf "../out/${{ matrix.pkg }}.tar.gz" VEGA) ;;
+          esac
+          ls -la out; cp check.json "out/${{ matrix.pkg }}-check.json"
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.pkg }}", path: out, retention-days: 7}
+
+  screenshots:
+    needs: gather
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: app}
+      - uses: actions/download-artifact@v4
+        with: {name: vega-data, path: vega}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: the window, run through its self-test under a virtual screen
+        timeout-minutes: 20
+        run: |
+          sudo apt-get install -y -q xvfb python3-tk > /dev/null
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy pillow scipy soundfile rapidfuzz
+          export VEGA_SEE_CHECK="$PWD/app/check/see_check.png"
+          xvfb-run -s "-screen 0 1280x800x24" python app/vega_app.py --data vega --selftest shots
+          ls -la shots; cat shots/transcript.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: vega-app-screenshots, path: shots, retention-days: 7}
+
+  report:
+    needs: [build, screenshots]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: got}
+      - name: results back to this branch (runs/app_test_new_vega/)
+        run: |
+          D=runs/app_test_new_vega; rm -rf $D; mkdir -p $D
+          cp got/res-gather/answers_diff.txt got/res-gather/export_*.log $D/ 2>/dev/null || true
+          cp got/VEGA-linux/*check.json $D/ 2>/dev/null || true
+          cp -r got/vega-app-screenshots $D/shots 2>/dev/null || true
+          echo "build=${{ needs.build.result }} screenshots=${{ needs.screenshots.result }}" > $D/status.txt
+          git config user.name vega-app-test && git config user.email vega-app-test@users.noreply.github.com
+          git add $D && git commit -qm "app test: new VEGA ($GITHUB_SHA)" && for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i*10)); done

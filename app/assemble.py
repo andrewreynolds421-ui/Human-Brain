@@ -24,6 +24,8 @@ for f in CODE: shutil.copy(os.path.join(SCRIPTS, f), os.path.join(out, "code", f
 shutil.copy(a.reader, os.path.join(out, "reader_s0.pt"))
 shutil.copy(os.path.join(ROOT, "synthetic-connectome", "data", "reader_vocab_s0.txt"), out)
 shutil.copy(os.path.join(ROOT, "runs", "v119_grow_vocab_s0", "grown_vocab_s0.pt"), out)
+if any("LONG_READER" in v["env"] for v in VC.NETS.values()):                  # Stage 134: the reader taught on whole passages
+    shutil.copy(os.path.join(ROOT, "runs", "r134_long_reader", "long_reader_s0.pt"), out)
 nets = {}
 for k, v in VC.NETS.items():
     pts = [p for p in glob.glob(os.path.join(ROOT, "runs", v["run"], "*.pt")) if not os.path.basename(p).startswith("think_") and not p.endswith("_reader.pt")]
