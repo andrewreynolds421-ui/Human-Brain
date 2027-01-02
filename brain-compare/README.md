@@ -212,3 +212,15 @@ Andrew made the best Stage 145 seeds the baseline: **r145_s2_read** (error 8.23)
 **r145_s1_conv** (11.39, 11 passed), with reader v1 (r134_long_reader), 8 thought slots, the question-word gain on reading,
 and gate-only dopamine. Stage 146 trains three new seeds of each (TRAIN_SEED 4-6, 480k questions, same settings).
 (Main's senses work also used the numbers 143-145; run names keep the two apart.)
+
+Stage 146 results (error / passed 95 %):
+
+| | baseline | seed 4 | seed 5 | seed 6 |
+|---|---|---|---|---|
+| reading | 8.23 / 17 | **8.01 / 19** | 8.06 / 18 | 8.14 / 18 |
+| stories | **2.09 / 21** | 2.14 / 19 | 2.19 / 19 | 2.06 / 21 (dev error worse: 1.78 vs 1.65) |
+| conversation | **11.39 / 11** | 11.80 / 9 | 12.29 / 9 | 12.29 / 10 |
+
+Reading seed 4: Wikipedia fill-in .894, two pages .908, SQuAD .337 / .304. Only reading improved, so the **new main VEGA**
+(Andrew, 2 Jan 2027) is r146_s4_read + r145_s2_stories + r145_s1_conv: the app (vega_chat.NETS) and the battery
+(eval/battery.json, baseline.json) now use them. App test build (vega-app-test.yml): all checks pass, runs/app_test_new_vega/.
