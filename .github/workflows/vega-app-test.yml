@@ -34,11 +34,11 @@ jobs:
       - name: each network's answer list, made from its own switches (compared with app/answers_*.json)
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          mkdir -p res && cd vega/code
+          mkdir -p res && cd synthetic-connectome/scripts && D=$GITHUB_WORKSPACE/vega && R=$GITHUB_WORKSPACE/res && A=$GITHUB_WORKSPACE/app
           for k in conversation stories reading; do
-            python vega_chat.py --export $k --data .. --out ../../res/answers_$k.json > ../../res/export_$k.log 2>&1 || { tail -30 ../../res/export_$k.log; exit 1; }
-            python -c "import json,sys; a=json.load(open('../../app/answers_$k.json'));b=json.load(open('../../res/answers_$k.json')); print('$k', len(a), len(b), 'same' if a==b else 'DIFFERENT')" | tee -a ../../res/answers_diff.txt
-            cp ../../res/answers_$k.json ../answers_$k.json
+            python vega_chat.py --export $k --data $D --out $R/answers_$k.json > $R/export_$k.log 2>&1 || { tail -30 $R/export_$k.log; exit 1; }
+            python -c "import json,sys; a=json.load(open('$A/answers_$k.json'));b=json.load(open('$R/answers_$k.json')); print('$k', len(a), len(b), 'same' if a==b else 'DIFFERENT')" | tee -a $R/answers_diff.txt
+            cp $R/answers_$k.json $D/answers_$k.json
           done
       - uses: actions/upload-artifact@v4
         with: {name: vega-data, path: vega, retention-days: 7}
