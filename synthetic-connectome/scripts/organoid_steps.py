@@ -12,7 +12,8 @@ Unlike Stage 145's Pong, the culture is told where the ball is RELATIVE to its p
 its own paddle was. Dopamine follows each answer: up when it was right, down when wrong, minus the recent average.
 
 Arms: untrained, by_hand (right links strong, wrong ones weak: can this be solved at all?), dopamine, shuffled (fake
-dopamine), and for `lessons` also in_turn (all of lesson 1, then all of lesson 2: is the first one forgotten?).
+dopamine); for `pong` also track_first (taught the moving target, then tested on Pong), track_first_fake (the same
+with fake dopamine) and track_then_pong (taught the moving target, then Pong), and long / long_fake (Pong alone for the same total time as track_then_pong); and for `lessons` also in_turn (all of lesson 1, then all of lesson 2: is the first one forgotten?).
 """
 from __future__ import annotations
 
@@ -177,6 +178,15 @@ def one(a):
                 play(d, lay, Lessons(np.random.default_rng(70 + seed + k), only=k), np.random.default_rng(80 + seed), n // 2, arm)
                 if k == 0:
                     out["in_turn_halfway"] = test(d)
+        elif arm.startswith("long"):
+            play(d, lay, WORLDS[world](np.random.default_rng(7 + seed)), np.random.default_rng(8 + seed), 2 * n,
+                 "shuffled" if arm == "long_fake" else "dopamine")
+        elif arm.startswith("track_"):
+            kind = "shuffled" if arm.endswith("fake") else "dopamine"
+            play(d, lay, Track(np.random.default_rng(7 + seed)), np.random.default_rng(8 + seed), n, kind)
+            if arm == "track_then_pong":                            # one culture gives both results
+                out["track_first"] = test(d)
+                play(d, lay, Pong(np.random.default_rng(9 + seed)), np.random.default_rng(10 + seed), n, kind)
         elif arm != "untrained":
             r = play(d, lay, WORLDS[world](np.random.default_rng(7 + seed)), np.random.default_rng(8 + seed), n, arm)
             curve[arm] = [float(np.mean(x)) for x in np.array_split(r, 6)]
