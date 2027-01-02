@@ -28,6 +28,7 @@ from synth.organoid import grown
 
 SPOTS = [(-150, -120), (150, -120), (-150, 480), (150, 480)]        # A, B below the outputs; C, D above
 GROUPS = [(-150, 180), (150, 180)]
+GROW = (20, 0.2)            # how often (questions) weak links are replaced, and how weak
 
 
 class Lessons:
@@ -121,8 +122,8 @@ def setup(c, seed, world):
     return els, [np.flatnonzero((at(*g) < 140) & c.is_e) for g in GROUPS], cross
 
 
-def play(c, lay, w, rng, n, arm=None, eta=.3):
-    """Ask n questions, one a second. arm=None: synapses fixed."""
+def play(c, lay, w, rng, n, arm=None, eta=.3, grow=None):
+    """Ask n questions, one a second. arm=None: synapses fixed. grow=(every, weak): new links sprout (Stage 148)."""
     els, groups, cross = lay
     mode = "dopamine" if arm else False
     c.tau_elig = 500.0
@@ -145,6 +146,8 @@ def play(c, lay, w, rng, n, arm=None, eta=.3):
             c.dopamine(da if arm != "shuffled" else past[rng.integers(len(past))], eta)
         right.append(bool(good))
         c.run(840, plastic=False)
+        if grow and arm and len(right) % grow[0] == 0:
+            c.sprouted = getattr(c, "sprouted", 0) + c.turnover(np.random.default_rng(len(right)), grow[1])
     return right
 
 
@@ -168,10 +171,17 @@ def one(a):
         w = WORLDS[world](np.random.default_rng(50 + seed))
         play(x, lay, w, np.random.default_rng(60 + seed), n_test)
         return w.score()
-    out, curve = {}, {}
+    out, curve, sprouted = {}, {}, {}
     for arm in arms:
         d = copy.deepcopy(c)
-        if arm == "by_hand":
+        if "+grow" in arm:                                          # dopamine+grow, shuffled+grow[:every:weak]
+            kind, _, opt = arm.partition("+grow")
+            every, weak = (float(x) for x in opt.split(":")[1:]) if opt else GROW
+            r = play(d, lay, WORLDS[world](np.random.default_rng(7 + seed)), np.random.default_rng(8 + seed), n, kind,
+                     grow=(int(every), weak))
+            curve[arm] = [float(np.mean(x)) for x in np.array_split(r, 6)]
+            sprouted[arm] = d.sprouted / int(c.ee.sum())
+        elif arm == "by_hand":
             by_hand(d, lay)
         elif arm == "in_turn":
             for k in (0, 1):
@@ -194,7 +204,7 @@ def one(a):
         if arm == "dopamine":
             out["trained_gluoff"] = test(d, True)
     print(f"{world} culture {seed}: {time.time() - t0:.0f} s", flush=True)
-    return dict(seed=seed, cross=lay[2], arms=out, curve=curve)
+    return dict(seed=seed, cross=lay[2], arms=out, curve=curve, sprouted=sprouted)
 
 
 if __name__ == "__main__":
@@ -214,5 +224,11 @@ if __name__ == "__main__":
         print(f"  {k:16s} " + "  ".join(f"{f} {np.nanmean([r['arms'][k][f] for r in R]):.3f}" for f in R[0]["arms"][k]) +
               f"  minus untrained {d.mean():+.3f} (se {d.std(ddof=1) / len(d) ** .5:.3f})" +
               ("  training " + " ".join("%.2f" % x for x in np.mean([r["curve"][k] for r in R], 0)) if k in R[0]["curve"] else ""))
+    for k in R[0]["sprouted"]:
+        print(f"  {k}: links replaced, as a share of all: {np.mean([r['sprouted'][k] for r in R]):.2f}")
+    for name, pick in (("straight", 0), ("crossed", 1)):           # by pairing; for `lessons`, by lesson
+        v = {k: [r["arms"][k][f"lesson{j + 1}"] if a.world == "lessons" else r["arms"][k]["score"]
+                 for r in R for j in range(2 if a.world == "lessons" else 1) if r["cross"][j] == pick] for k in R[0]["arms"]}
+        print(f"  {name}: " + "  ".join(f"{k} {np.mean(x):.3f}" for k, x in v.items() if x))
     if a.out:
         json.dump(dict(args=vars(a), rows=R), open(a.out, "w"), indent=1)

@@ -49,3 +49,21 @@ def test_dopamine_gates_learning():
         c.dopamine(da, 0.1)
         assert np.sign(round(c.w[k] - before[k], 9)) == sign
         assert np.isclose(c.w.sum(), before.sum())      # the cell's total input is held
+
+
+def test_turnover_keeps_each_cells_input_count_and_spares_strong_links():
+    c = Culture(0, n=200, diameter=600)
+    c.radius[:] = 100
+    c.wire()
+    count = np.bincount(c.post[c.ee], minlength=c.n)
+    strong = {(i, j): w for i, j, w in zip(c.pre, c.post, c.w) if w >= 0.5 * c.w_e}
+    other = ~c.ee
+    inhibitory = sorted(zip(c.pre[other], c.post[other], c.w[other]))
+    n = c.turnover(np.random.default_rng(0), weak=0.5)
+    after = dict(zip(zip(c.pre, c.post), c.w))
+    assert n > 0 and np.array_equal(count, np.bincount(c.post[c.ee], minlength=c.n))
+    assert len(after) == len(c.w)                                   # no doubled links
+    assert all(after[k] == w for k, w in strong.items())
+    assert inhibitory == sorted(zip(c.pre[~c.ee], c.post[~c.ee], c.w[~c.ee]))
+    assert np.array_equal(np.repeat(np.arange(c.n), np.diff(c.out_ptr)), c.pre)
+    c.run(50)

@@ -172,6 +172,11 @@ class Culture:
         pre, post = np.nonzero(on)
         self.pre, self.post = pre, post
         self.w = self.W[pre, post].copy()
+        self._index()
+
+    def _index(self):
+        """Look-up tables for the synapse list, which must be sorted by sending cell."""
+        pre, post = self.pre, self.post
         self.out_ptr = np.r_[0, np.cumsum(np.bincount(pre, minlength=self.n))]
         self.delay = np.clip(1 + self.D[pre, post] / 300.0, 1, MAX_DELAY - 1).astype(np.int64)  # 0.3 m/s + synapse
         self.ee = self.is_e[pre] & self.is_e[post]
@@ -179,6 +184,32 @@ class Culture:
         k = k[np.argsort(post[k], kind="stable")]
         self.in_syn, self.in_pre = k, pre[k]
         self.in_ptr = np.r_[0, np.cumsum(np.bincount(post[k], minlength=self.n))]
+
+    def turnover(self, rng, weak=0.2, reach=400.0, start=0.5):
+        """Excitatory links weaker than `weak` (x the usual strength) are dropped and as many new ones sprout.
+
+        Each cell keeps its number and total strength of inputs. New partners are drawn by distance with the reach of
+        the grown culture (two neurite fields of about 200 um), and start at `start` x the usual strength
+        (spine turnover: Holtmaat & Svoboda 2009). After this, `wire()` must not be called again.
+        """
+        old = np.flatnonzero(self.ee & (self.w < weak * self.w_e))
+        linked = np.zeros((self.n, self.n), bool)
+        linked[self.pre, self.post] = True
+        for k in old:
+            j = self.post[k]
+            p = np.exp(-(self.D[:, j] / reach) ** 2) * (self.is_e & ~linked[:, j])
+            p[j] = 0
+            i = rng.choice(self.n, p=p / p.sum())
+            linked[i, j] = True
+            self.pre[k], self.w[k] = i, start * self.w_e
+        o = np.lexsort((self.post, self.pre))
+        self.pre, self.post, self.w = self.pre[o], self.post[o], self.w[o]
+        self._index()
+        if getattr(self, "elig", None) is not None:                 # keep each cell's input total; clear old tags
+            self.elig = np.zeros(len(self.w))
+            t = np.bincount(self.post[self.ee], self.w[self.ee], self.n)
+            self.w[self.ee] = np.minimum(self.w[self.ee] * (self.in_total / np.maximum(t, 1e-9))[self.post[self.ee]], self.w_max)
+        return len(old)
 
     # --------------------------------------------------------- activity
     def run(self, ms, pulses=(), plastic=True):
