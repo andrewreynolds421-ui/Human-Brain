@@ -1,0 +1,31 @@
+{
+ "config": {
+  "seed": 0,
+  "readable_words": 26865,
+  "targets": 4108,
+  "test_tokens": 25486
+ },
+ "recognise": {
+  "top1_among_1109_stage135_words": 0.5587775735294118,
+  "top1_among_all_readable": 0.5519552124862159,
+  "top10_among_all_readable": 0.7178301806769022,
+  "tokens_heard_words": 23578
+ },
+ "unheard": {
+  "tokens": 1168,
+  "words": 757,
+  "median_rank_of_right_word": 5839.5,
+  "top10": 0.0025684931506849314,
+  "chance_median_rank": 13432.5
+ },
+ "listen": {
+  "text": 6.92916997273763,
+  "heard": 7.436207453409831,
+  "heard_snapped": 7.711888988812764,
+  "heard_soft": 8.155712127685547,
+  "nothing_heard": 10.29707956314087,
+  "cos_state_heard_vs_text": 0.3951598604520162,
+  "stories": 12,
+  "note": "next-word loss in nats per word (known words); lower = reader predicts better"
+ }
+}

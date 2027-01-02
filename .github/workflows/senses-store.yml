@@ -1,0 +1,52 @@
+# Keep VEGA's trained ears and eyes for good (workflow artifacts expire after 90 days), the way every other network is kept:
+# models/release.py upload-run -> release models-archive, listed in runs/<name>/models.json. Also keeps the two small
+# check samples the app build uses (the transcript of 30 s of a held-out story, one held-out COCO photo) in app/check/.
+# Started by a push of runs/store_jobs.json: {"ears_run": <run id>, "ears_tag": "raw1", "eyes_run": <run id>, "eyes_tag": "see2-s1"}
+name: senses-store
+on:
+  push:
+    branches: [claude/project-thread-39nmw0]
+    paths: [runs/store_jobs.json]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: ears and eyes -> models-archive
+        run: |
+          c() { python -c "import json;print(json.load(open('runs/store_jobs.json'))['$1'])"; }
+          gh run download $(c ears_run) -n ears-vega-$(c ears_tag) -D /tmp/ears -R ${{ github.repository }}
+          gh run download $(c eyes_run) -n eyes-see-$(c eyes_tag) -D /tmp/eyes -R ${{ github.repository }}
+          mkdir -p runs/senses_ears runs/senses_eyes
+          cp /tmp/ears/ears_vega_s0.pt runs/senses_ears/ears_vega_s0.pt
+          cp $(ls /tmp/eyes/eyes_vega_s*.pt | head -1) runs/senses_eyes/eyes_vega_s0.pt
+          ls -la runs/senses_ears runs/senses_eyes
+          python models/release.py upload-run senses_ears && python models/release.py upload-run senses_eyes
+      - name: check samples -> app/check/
+        run: |
+          pip install -q numpy pillow; mkdir -p app/check
+          gh run download 50734731463 -n ears-data -D /tmp/ed -R ${{ github.repository }} && mkdir -p /tmp/ed/x && tar xf /tmp/ed/ears.tar -C /tmp/ed/x tg/wheretheressmoke.TextGrid
+          EARS_DATA=/tmp/ed/x python - <<'PY'
+          import sys; sys.path.insert(0, "synthetic-connectome/scripts"); import ears as E
+          a, b = 20.0, 50.0
+          open("app/check/hear_check.txt", "w").write(" ".join(w for s, e, w in E.words_of("wheretheressmoke") if s >= a and e <= b))
+          PY
+          gh run download 51878902469 -n coco-val -D /tmp/cv -R ${{ github.repository }}
+          python - <<'PY'
+          import json, numpy as np
+          from PIL import Image
+          X = np.load("/tmp/cv/val_img.npy", mmap_mode="r"); m = json.load(open("/tmp/cv/val_meta.json")); i = 7
+          Image.fromarray(np.asarray(X[i])).save("app/check/see_check.png"); open("app/check/see_check.txt", "w").write(m["captions"][i][0])
+          PY
+          cat app/check/*.txt
+      - name: commit
+        run: |
+          git add runs/senses_ears/models.json runs/senses_eyes/models.json app/check
+          git -c user.name=vega-runs -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Keep VEGA's ears and eyes in models-archive; app check samples"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin claude/project-thread-39nmw0 && git push -q origin HEAD:claude/project-thread-39nmw0 && break; sleep 10; done

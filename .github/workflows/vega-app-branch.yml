@@ -1,0 +1,158 @@
+# A TEST BUILD of the VEGA app on this branch (Stage 143: with VEGA's ears), started by a push of runs/app_jobs.json:
+#   {"ears_run": <run id holding ears-vega-<ears_tag>>, "ears_tag": "raw1", "eyes_run": <run id holding eyes-see-<eyes_tag>>, "eyes_tag": "see1"}. Linux package, check and screenshots only; no release.
+# Below: the main workflow's description.
+# The VEGA app (app/): a desktop window for talking to VEGA's trained networks, built for Windows and Linux.
+# Triggered by pushing a change under app/ on main. (macOS: see the matrix note.) Steps: gather the networks (app/assemble.py), build one
+# package per system with PyInstaller (app/build.py), check every package by asking each network one question
+# (VEGA --check), take screenshots of the window on Linux, and publish the packages as a GitHub release.
+name: vega-app-branch
+on:
+  push:
+    branches: [claude/project-thread-39nmw0]
+    paths: [runs/app_jobs.json]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: the reader (VEGA bundle) and the networks
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          git fetch -q --depth 1 origin vega-bundle && mkdir -p /tmp/b && git archive FETCH_HEAD | tar x -C /tmp/b
+          cd /tmp/b && sha256sum -c vega_hippo_bundle.tar.gz.sha256 --ignore-missing && cat vega_hippo_bundle.tar.gz.part* > b.tgz
+          tar xzf b.tgz home/claude/models/day_night/year4_cycle/books/awake_s0.pt && rm b.tgz
+          cd "$GITHUB_WORKSPACE" && pip install -q numpy
+          python models/release.py fetch v119_grow_vocab_s0 $(python -c 'import sys;sys.path.insert(0,"synthetic-connectome/scripts");import vega_chat as V;print(" ".join(v["run"] for v in V.NETS.values()))')
+          # Stage 143: VEGA's ears, and 30 s of a held-out story (LeBel et al. 2023, OpenNeuro ds003020, CC0) to check them
+          ER=$(python -c 'import json;print(json.load(open("runs/app_jobs.json"))["ears_run"])'); ET=$(python -c 'import json;print(json.load(open("runs/app_jobs.json"))["ears_tag"])')
+          gh run download $ER -n ears-vega-$ET -D /tmp/ears -R ${{ github.repository }}
+          gh run download 50734731463 -n ears-data -D /tmp/ed -R ${{ github.repository }} && mkdir -p /tmp/ed/x && tar xf /tmp/ed/ears.tar -C /tmp/ed/x tg/wheretheressmoke.TextGrid
+          pip install -q soundfile
+          curl -sf --retry 4 -o /tmp/story.wav https://s3.amazonaws.com/openneuro.org/ds003020/stimuli/wheretheressmoke.wav
+          EARS_DATA=/tmp/ed/x python - <<'PY'
+          import sys, soundfile as sf; sys.path.insert(0, "synthetic-connectome/scripts"); import ears as E
+          x, fs = sf.read("/tmp/story.wav", dtype="float32"); a, b = 20.0, 50.0
+          sf.write("/tmp/hear_check.wav", x[int(a * fs):int(b * fs)], fs)
+          open("/tmp/hear_check.txt", "w").write(" ".join(w for s, e, w in E.words_of("wheretheressmoke") if s >= a and e <= b))
+          print(open("/tmp/hear_check.txt").read())
+          PY
+          # Stage 144: VEGA's eyes, and one held-out COCO photo to check them (kept out of the package)
+          YR=$(python -c 'import json;print(json.load(open("runs/app_jobs.json")).get("eyes_run") or "")'); YT=$(python -c 'import json;print(json.load(open("runs/app_jobs.json")).get("eyes_tag") or "")')
+          EYES=""
+          if [ -n "$YR" ]; then
+            gh run download $YR -n eyes-see-$YT -D /tmp/eyes -R ${{ github.repository }} && EYES="--eyes $(ls /tmp/eyes/eyes_vega_s*.pt | head -1)"
+            gh run download 51878902469 -n coco-val -D /tmp/cv -R ${{ github.repository }}
+            pip install -q pillow
+            python - <<'PY'
+          import json, numpy as np
+          from PIL import Image
+          X = np.load("/tmp/cv/val_img.npy", mmap_mode="r"); m = json.load(open("/tmp/cv/val_meta.json")); i = 7
+          Image.fromarray(np.asarray(X[i])).save("/tmp/see_check.png"); open("/tmp/see_check.txt", "w").write(m["captions"][i][0])
+          print(m["captions"][i][0], m["objects"][i])
+          PY
+            mkdir -p see_check && cp /tmp/see_check.png /tmp/see_check.txt see_check/
+          fi
+          python app/assemble.py --reader /tmp/b/home/claude/models/day_night/year4_cycle/books/awake_s0.pt --out vega --ears /tmp/ears/ears_vega_s0.pt --hear-sample /tmp/hear_check.wav $EYES
+      - uses: actions/upload-artifact@v4
+        with: {name: vega-data, path: vega, retention-days: 7}
+      - uses: actions/upload-artifact@v4
+        with: {name: see-check, path: see_check, retention-days: 7, if-no-files-found: ignore}
+
+  build:
+    needs: gather
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # macOS (macos-14) is left out: on 16 Dec its jobs were cancelled without ever getting a machine
+          - {os: windows-latest, pkg: VEGA-windows, torch: "--index-url https://download.pytorch.org/whl/cpu"}
+          - {os: ubuntu-22.04, pkg: VEGA-linux, torch: "--index-url https://download.pytorch.org/whl/cpu"}
+    runs-on: ${{ matrix.os }}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: app}
+      - uses: actions/download-artifact@v4
+        with: {name: vega-data, path: vega}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {name: see-check, path: see_check}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: libraries
+        run: |
+          pip install -q torch ${{ matrix.torch }}
+          pip install -q numpy pyinstaller scipy soundfile rapidfuzz pillow sounddevice
+          if [ "${{ runner.os }}" = Linux ]; then sudo apt-get install -y -q libportaudio2 > /dev/null || true; fi
+      - name: build
+        run: python app/build.py --data vega
+      - name: check the package (each network answers one question)
+        timeout-minutes: 20
+        run: |
+          case "${{ runner.os }}" in
+            Windows) EXE=dist/VEGA/VEGA.exe ;;
+            macOS)   EXE=dist/VEGA.app/Contents/MacOS/VEGA ;;
+            *)       EXE=dist/VEGA/VEGA ;;
+          esac
+          [ -f see_check/see_check.png ] && export VEGA_SEE_CHECK="$PWD/see_check/see_check.png" VEGA_SEE_EXPECT="$(cat see_check/see_check.txt)"
+          "$EXE" --check "$PWD/check.json" || true
+          cat check.json; python -c "import json,sys; sys.exit(0 if json.load(open('check.json'))['ok'] else 1)"
+      - name: keep the check on this branch (runs/app_test/)
+        if: always()
+        run: |
+          cd /tmp && git clone -q --depth 1 -b claude/project-thread-39nmw0 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r && cd r
+          D=runs/app_test/${{ matrix.pkg }}; mkdir -p $D; cp "$GITHUB_WORKSPACE"/check.json "$GITHUB_WORKSPACE"/heard_check.json "$GITHUB_WORKSPACE"/seen_check.json ~/.vega/hear.log ~/.vega/see.log $D/ 2>/dev/null || true; git add runs/app_test
+          git -c user.name=vega-runs -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "VEGA app test build: hear.log"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin claude/project-thread-39nmw0 && git push -q origin HEAD:claude/project-thread-39nmw0 && break; sleep 10; done
+      - name: worker logs (if the check failed)
+        if: failure()
+        run: cat ~/.vega/worker_*.log || true
+      - name: package
+        run: |
+          mkdir -p out
+          case "${{ runner.os }}" in
+            Windows) (cd dist && 7z a -tzip -mx=5 "../out/${{ matrix.pkg }}.zip" VEGA > /dev/null) ;;
+            macOS)   (cd dist && ditto -c -k --keepParent VEGA.app "../out/${{ matrix.pkg }}.zip") ;;
+            *)       (cd dist && tar czf "../out/${{ matrix.pkg }}.tar.gz" VEGA) ;;
+          esac
+          ls -la out; cp check.json "out/${{ matrix.pkg }}-check.json"
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.pkg }}", path: out, retention-days: 30}
+
+  screenshots:
+    needs: gather
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: app}
+      - uses: actions/download-artifact@v4
+        with: {name: vega-data, path: vega}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {name: see-check, path: see_check}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: the window, run through its self-test under a virtual screen
+        timeout-minutes: 20
+        run: |
+          sudo apt-get install -y -q xvfb python3-tk > /dev/null
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy pillow scipy soundfile rapidfuzz
+          [ -f see_check/see_check.png ] && export VEGA_SEE_CHECK="$PWD/see_check/see_check.png"
+          xvfb-run -s "-screen 0 1280x800x24" python app/vega_app.py --data vega --selftest shots
+          ls -la shots; cat shots/transcript.txt
+      - name: keep the screenshots on this branch (runs/app_test/)
+        if: always()
+        run: |
+          cd /tmp && git clone -q --depth 1 -b claude/project-thread-39nmw0 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r && cd r
+          mkdir -p runs/app_test; cp "$GITHUB_WORKSPACE"/shots/* runs/app_test/ 2>/dev/null || true; git add runs/app_test
+          git -c user.name=vega-runs -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "VEGA app test build: *"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin claude/project-thread-39nmw0 && git push -q origin HEAD:claude/project-thread-39nmw0 && break; sleep 10; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: vega-app-screenshots, path: shots, retention-days: 7}

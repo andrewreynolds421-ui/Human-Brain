@@ -1,7 +1,7 @@
 # The VEGA app (app/): a desktop window for talking to VEGA's trained networks, built for Windows and Linux.
 # Triggered by pushing a change under app/ on main. (macOS: see the matrix note.) Steps: gather the networks (app/assemble.py), build one
 # package per system with PyInstaller (app/build.py), check every package by asking each network one question
-# (VEGA --check), take screenshots of the window on Linux, and publish the packages as a GitHub release.
+# and letting it hear 30 s of a story and look at one photo (VEGA --check), take screenshots of the window on Linux, and publish the packages as a GitHub release.
 name: vega-app
 on:
   push:
@@ -23,7 +23,15 @@ jobs:
           tar xzf b.tgz home/claude/models/day_night/year4_cycle/books/awake_s0.pt && rm b.tgz
           cd "$GITHUB_WORKSPACE" && pip install -q numpy
           python models/release.py fetch v119_grow_vocab_s0 $(python -c 'import sys;sys.path.insert(0,"synthetic-connectome/scripts");import vega_chat as V;print(" ".join(v["run"] for v in V.NETS.values()))')
-          python app/assemble.py --reader /tmp/b/home/claude/models/day_night/year4_cycle/books/awake_s0.pt --out vega
+          # VEGA's ears (Stage 143) and eyes (Stage 144, seed batch 4), kept in models-archive (runs/senses_*/models.json)
+          python models/release.py fetch senses_ears senses_eyes
+          # 30 s of a held-out story (LeBel et al. 2023, OpenNeuro ds003020, CC0) to check the ears; its transcript is app/check/hear_check.txt
+          pip install -q soundfile
+          curl -sf --retry 4 -o /tmp/story.wav https://s3.amazonaws.com/openneuro.org/ds003020/stimuli/wheretheressmoke.wav
+          python -c "import soundfile as sf; x, fs = sf.read('/tmp/story.wav', dtype='float32'); sf.write('/tmp/hear_check.wav', x[20 * fs:50 * fs], fs)"
+          cp app/check/hear_check.txt /tmp/hear_check.txt
+          python app/assemble.py --reader /tmp/b/home/claude/models/day_night/year4_cycle/books/awake_s0.pt --out vega \
+            --ears runs/senses_ears/ears_vega_s0.pt --hear-sample /tmp/hear_check.wav --eyes runs/senses_eyes/eyes_vega_s0.pt
       - uses: actions/upload-artifact@v4
         with: {name: vega-data, path: vega, retention-days: 7}
 
@@ -48,7 +56,8 @@ jobs:
       - name: libraries
         run: |
           pip install -q torch ${{ matrix.torch }}
-          pip install -q numpy pyinstaller
+          pip install -q numpy pyinstaller scipy soundfile rapidfuzz pillow sounddevice
+          if [ "${{ runner.os }}" = Linux ]; then sudo apt-get install -y -q libportaudio2 > /dev/null || true; fi
       - name: build
         run: python app/build.py --data vega
       - name: check the package (each network answers one question)
@@ -59,6 +68,7 @@ jobs:
             macOS)   EXE=dist/VEGA.app/Contents/MacOS/VEGA ;;
             *)       EXE=dist/VEGA/VEGA ;;
           esac
+          export VEGA_SEE_CHECK="$PWD/app/check/see_check.png" VEGA_SEE_EXPECT="$(cat app/check/see_check.txt)"   # a held-out COCO photo
           "$EXE" --check "$PWD/check.json" || true
           cat check.json; python -c "import json,sys; sys.exit(0 if json.load(open('check.json'))['ok'] else 1)"
       - name: worker logs (if the check failed)
@@ -91,7 +101,8 @@ jobs:
         run: |
           sudo apt-get install -y -q xvfb python3-tk > /dev/null
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q numpy pillow
+          pip install -q numpy pillow scipy soundfile rapidfuzz
+          export VEGA_SEE_CHECK="$PWD/app/check/see_check.png"
           xvfb-run -s "-screen 0 1280x800x24" python app/vega_app.py --data vega --selftest shots
           ls -la shots; cat shots/transcript.txt
       - name: keep the screenshots on branch vega-app-shots (to look at them without downloading artifacts)
@@ -114,4 +125,4 @@ jobs:
         run: |
           ls -la pkgs; test -f pkgs/VEGA-windows.zip; TAG="vega-app-$(date -u +%Y%m%d-%H%M)"
           gh release create "$TAG" pkgs/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "VEGA app ($(date -u "+%d %b %Y"))" \
-            --notes "A window for talking to VEGA's trained networks (conversation, stories, reading). Unzip and run VEGA. See app/README.md."
+            --notes "A window for talking to VEGA's trained networks (conversation, stories, reading), with ears (a sound file or the microphone) and eyes (a picture). Unzip and run VEGA. See app/README.md."
