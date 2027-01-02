@@ -57,5 +57,4 @@ tried after an hour of training levelled off low. It did not earn its place, so 
 
 ## Next
 
-Make the tags pickier, so that only links that fired just before the answering cells get credit. The pairing window is now 20 ms.
-The check is whether the right spots' share of input climbs well past 10 %.
+Make the tags pickier. Done in [Stage 149](stage-149-organoid-credit.md): the suspicion about stray credit holds, but it is not what limits learning.

@@ -32,7 +32,8 @@ GROUPS = [(-150, 180), (150, 180)]
 # The strength is scaled so that a typical tag has the same effect under every rule.
 TAGS = dict(w10=(10, 0, False, 0.43), w5=(5, 0, False, 0.7), signed=(20, 1, False, 0.53), signed10=(10, 1, False, 0.79),
             signed5=(5, 1, False, 1.15), unusual=(20, 0, True, 0.21), w40=(40, 0, False, 0.21),
-            slow=(20, 0, False, 0.1), same=(20, 0, False, 0.3))
+            slow=(20, 0, False, 0.1), same=(20, 0, False, 0.3), perfect=(20, 0, False, 0.3))
+# perfect: code wipes every tag except those on links from the pulsed spot into the two groups (a test, not a rule)
 GROW = (20, 0.2)            # how often (questions) weak links are replaced, and how weak
 
 
@@ -148,6 +149,9 @@ def play(c, lay, w, rng, n, arm=None, eta=.3, grow=None):
         if arm:
             da = good - (np.mean(right[-20:]) if right else .5)
             past.append(da)
+            if getattr(c, "perfect_credit", False):
+                near = np.hypot(*(c.pos - c.el_pos[els[s]]).T) < 120
+                c.elig *= near[c.pre] & np.isin(c.post, np.concatenate(groups))
             c.dopamine(da if arm != "shuffled" else past[rng.integers(len(past))], eta)
         right.append(bool(good))
         c.run(840, plastic=False)
@@ -194,6 +198,7 @@ def one(a):
         if "@" in arm:                                              # dopamine@rule, shuffled@rule
             kind, rule, *times = arm.split("@")                     # dopamine@slow@3 = three times the practice
             d.tau_pair, d.tag_minus, d.only_unusual, eta = TAGS[rule]
+            d.perfect_credit = rule == "perfect"
             r = play(d, lay, WORLDS[world](np.random.default_rng(7 + seed)), np.random.default_rng(8 + seed),
                      n * int(times[0]) if times else n, kind, eta)
             curve[arm] = [float(np.mean(x)) for x in np.array_split(r, 6)]
